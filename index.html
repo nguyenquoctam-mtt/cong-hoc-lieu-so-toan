@@ -2340,7 +2340,7 @@ const $=id=>document.getElementById(id);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const LETTERS=['A','B','C','D','E','F'];
-function gbSave(){localStorage.setItem(GB_KEY,JSON.stringify(gb));try{if(window.__soDiemSyncClasses)window.__soDiemSyncClasses(true);}catch(e){}}
+function gbSave(){gbPruneDeleted();gbDeletedSave();localStorage.setItem(GB_KEY,JSON.stringify(gb));try{if(window.__soDiemSyncClasses)window.__soDiemSyncClasses(true);}catch(e){}}
 function parseStudents(text){return text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const p=l.split(/[;,]/).map(x=>x.trim());return{id:uid(),name:p[0],code:p[1]||''};}).filter(x=>x.name);}
 function classById(id){return gb.classes.find(c=>c.id===id);}
 function examById(id){return gb.exams.find(e=>e.id===id);}
@@ -2573,7 +2573,7 @@ function azOwnerFolders(){
   const o=map.get(key);o.name=azOwnerName(key,item);if(kind)o[kind]++;};
  add(null);map.set('__owner__',map.get('__owner__')||{key:'__owner__',name:'Thầy Tâm',folders:0,exams:0,classes:0,assignments:0,groups:0});
  azFolders().forEach(f=>add(f,'folders'));
- (gb.exams||[]).forEach(e=>add(e,'exams'));
+ (gb.exams||[]).filter(e=>!gbIsDeleted('exams',e&&e.id)).forEach(e=>add(e,'exams'));
  (gb.classes||[]).forEach(c=>add(c,'classes'));
  (gb.assignments||[]).forEach(a=>add(a,'assignments'));
  (gb.groups||[]).forEach(g=>add(g,'groups'));
@@ -2599,7 +2599,7 @@ function azFolders(){const saved=gb.folders||[];
  const merged=AZ_DEFAULT_FOLDERS.map((d,i)=>{const o=saved.find(f=>f&&f.id===d.id);return {...d,...(o||{}),order:(o&&typeof o.order==='number')?o.order:i*10};});
  const custom=saved.filter(f=>f&&f.name&&!AZ_DEFAULT_FOLDERS.some(d=>d.id===f.id)).map((f,i)=>({...f,order:typeof f.order==='number'?f.order:100+i*10}));
  return [...merged,...custom].filter(f=>f.name&&!f.deleted&&!gbIsDeleted('folders',f.id)).sort((a,b)=>a.order-b.order);}
-function azFolderSave(folder){const i=(gb.folders||[]).findIndex(f=>f.id===folder.id);if(i>=0)gb.folders[i]=folder;else gb.folders.push(folder);gbSave();}
+function azFolderSave(folder){if(folder&&gbIsDeleted('folders',folder.id))return;const i=(gb.folders||[]).findIndex(f=>f.id===folder.id);if(i>=0)gb.folders[i]=folder;else gb.folders.push(folder);gbSave();}
 let azFolderMenuId='';
 function azCloseFolderMenu(){const m=$('az-folder-menu');if(m)m.classList.add('hidden');azFolderMenuId='';document.querySelectorAll('[data-az-folder-menu]').forEach(b=>b.setAttribute('aria-expanded','false'));}
 function azOpenFolderMenu(id,btn){const m=$('az-folder-menu');if(!m)return;
@@ -2610,6 +2610,21 @@ function azOpenFolderMenu(id,btn){const m=$('az-folder-menu');if(!m)return;
  m.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';
  m.style.top=(r.bottom+6+h>innerHeight?Math.max(8,r.top-h-6):r.bottom+6)+'px';
  const first=m.querySelector('button');if(first)first.focus({preventScroll:true});}
+/* Xóa vĩnh viễn thư mục (kể cả thư mục con trong thư mục Thầy Tâm):
+   tệp đề nằm trong thư mục/thư mục con cũng xóa vĩnh viễn theo, ghi sổ
+   đen cả hai loại nên cập nhật trang không hiện lại. Tài nguyên ngoài
+   thư mục bị xóa giữ nguyên. */
+function azFolderCascade(ids){const allF=azFolders(),gone=[...new Set(ids.filter(Boolean))];let grew=true;
+ while(grew){grew=false;allF.forEach(x=>{if(x.parentId&&gone.includes(x.parentId)&&!gone.includes(x.id)){gone.push(x.id);grew=true;}});}
+ const goneFolders=gone.map(id=>allF.find(f=>f.id===id)).filter(Boolean);
+ const examIds=(gb.exams||[]).filter(e=>e&&!gbIsDeleted('exams',e.id)&&(gone.includes(e.folderId)||goneFolders.some(f=>azExamInFolder(e,f)))).map(e=>e.id);
+ return{folderIds:gone,examIds};}
+function azDeleteFoldersCascade(ids){const c=azFolderCascade(ids);
+ if(goneDashIn(c.folderIds))azDashFolder='';
+ if(gb.cutFolderId&&c.folderIds.includes(gb.cutFolderId))delete gb.cutFolderId;
+ if(gb.cutExamId&&c.examIds.includes(gb.cutExamId))delete gb.cutExamId;
+ gbMarkDeleted('folders',c.folderIds);gbMarkDeleted('exams',c.examIds);gbPruneDeleted();return c;}
+function goneDashIn(ids){return ids.includes(azDashFolder);}
 async function azFolderAction(action,id){const f=azFolders().find(x=>x.id===id);azCloseFolderMenu();if(!f)return;if(window.azPermRequire&&!window.azPermRequire('exam',action==='delete'?'admin':'edit',f.id,'thư mục thi này'))return;
  const st=$('az-dash-status');
  if(action==='share'){const url=location.origin+location.pathname+'#giao-bai';const text='Thư mục đề thi “'+f.name+'” — Cổng Học Liệu Số Toán của Thầy Tâm: '+url;
@@ -2625,11 +2640,9 @@ async function azFolderAction(action,id){const f=azFolders().find(x=>x.id===id);
   azDashRender();st.textContent='Đã sao chép thư mục thành “'+name+'” (sao chép thư mục lọc, đề thi giữ nguyên).';}
  else if(action==='cut'){gb.cutFolderId=f.id;gbSave();azDashRender();
   st.textContent='Đã cắt thư mục “'+f.name+'”. Bấm “Dán vào cuối danh sách” ở thanh phía trên bảng để dán, hoặc Hủy cắt.';}
- else if(action==='delete'){if(!confirm('Xóa vĩnh viễn thư mục “'+f.name+'” cùng thư mục con? Cập nhật trang cũng không tự hiện lại. Đề thi trong thư mục không bị xóa nghen.'))return;
-  if(azDashFolder===f.id)azDashFolder='';if(gb.cutFolderId===f.id)delete gb.cutFolderId;
-  const allF=azFolders(),goneIds=[f.id];let grew=true;
-  while(grew){grew=false;allF.forEach(x=>{if(x.parentId&&goneIds.includes(x.parentId)&&!goneIds.includes(x.id)){goneIds.push(x.id);grew=true;}});}
-  gbMarkDeleted('folders',goneIds);gbPruneDeleted();gbSave();azDashRender();st.textContent='Đã xóa vĩnh viễn thư mục “'+f.name+'”, cập nhật trang cũng không tự hiện lại. Đề thi vẫn còn trong danh sách Tất cả.';}}
+ else if(action==='delete'){const c=azFolderCascade([f.id]);
+  if(!confirm('Xóa vĩnh viễn thư mục “'+f.name+'” cùng '+(c.folderIds.length-1)+' thư mục con và '+c.examIds.length+' tệp đề bên trong? Cập nhật trang cũng không tự hiện lại. Tài nguyên ngoài thư mục này giữ nguyên nghen.'))return;
+  azDeleteFoldersCascade([f.id]);gbSave();azDashRender();st.textContent='Đã xóa vĩnh viễn thư mục “'+f.name+'” cùng thư mục con và '+c.examIds.length+' tệp đề bên trong, cập nhật trang cũng không tự hiện lại.';}}
 document.querySelectorAll('[data-az-folder-action]').forEach(b=>b.onclick=()=>azFolderAction(b.dataset.azFolderAction,azFolderMenuId));
 $('az-folder-paste').onclick=()=>{const f=azFolders().find(x=>x.id===gb.cutFolderId);if(!f)return;
  const maxOrder=Math.max(0,...azFolders().map(x=>x.order||0));azFolderSave({...f,order:maxOrder+10});delete gb.cutFolderId;gbSave();azDashRender();
@@ -2647,7 +2660,7 @@ function azSeedTo12Phan1(){
  gb.exams.forEach(e=>{if(!Array.isArray(e.questions)){e.questions=[];changed=true;}});
  if(!gb.seededTo12Phan1V2){gb.seededTo12Phan1=true;gb.seededTo12Phan1V2=true;changed=true;
   const titles=['T012-CK1-PHẦN 1-CÂU 1-TÂM ĐỐI XỨNG','T012-CK1-PHẦN 1-CÂU 2-TIỆM CẬN XIÊN','T012-CK1-PHẦN 1-CÂU 3-TOẠ ĐỘ VÉCTƠ','T012-CK1-PHẦN 1-CÂU 4-CHO HÀM SỐ','T012-CK1-PHẦN 1-CÂU 5-CHO BBT-TÍNH','T012-CK1-PHẦN 1-CÂU 6-CHO VECTO','T012-CK1-PHẦN 1-CÂU 7-CHO ĐỒ THỊ','T012-CK1-PHẦN 1-CÂU 8-CHO ĐỒ THỊ','T012-CK1-PHẦN 1-CÂU 9-TÌM TOẠ ĐỘ ĐIỂM THOẢ YÊU CẦU','T012-CK1-PHẦN 1-CÂU 10-KHOẢNG CÁCH','T012-CK1-PHẦN 1-CÂU 11-CHO 2 VECTO-TÌM TỔNG HIỆU CỦA 2 VT','T012-CK1-PHẦN 1-CÂU 12-HỢP LỰC'];
-  titles.forEach((title,i)=>{if(gbIsDeleted('exams','seed-to12-ck1-phan1-'+(i+1)))return;const old=gb.exams.find(e=>e.title===title||e.id==='seed-to12-ck1-phan1-'+(i+1));
+  titles.forEach((title,i)=>{if(gbIsDeleted('folders','folder-to12-ck1-phan-1')||gbIsDeleted('exams','seed-to12-ck1-phan1-'+(i+1)))return;const old=gb.exams.find(e=>e.title===title||e.id==='seed-to12-ck1-phan1-'+(i+1));
    if(old){if(!old.folderId)old.folderId='folder-to12-ck1-phan-1';if(!old.grade)old.grade='Toán 12';}
    else gb.exams.push({id:'seed-to12-ck1-phan1-'+(i+1),title,grade:'Toán 12',duration:0,questions:[],folderId:'folder-to12-ck1-phan-1',published:false,createdAt:new Date(Date.now()-(12-i)*60000).toISOString()});});}
  if(changed)gbSave();}
@@ -2809,7 +2822,7 @@ function azDashRender(){azSeedTo12Phan1();azFillFolderSelects();
  const folderRows=ownerFolderRows+visibleFolders.map(f=>{
   const list=exams.filter(e=>azExamInFolder(e,f));
   const submitted=list.reduce((n,e)=>n+azExamSubmitted(e),0);
-  return `<tr${gb.cutFolderId===f.id?' class="azcut"':''}><td><input type="checkbox" class="az-row-check" aria-label="Chọn ${esc(f.name)}"></td><td><div class="aznamecell"><button type="button" class="azname" data-az-folder="${f.id}"><span class="azfolder">${f.icon||'📁'}</span>${esc(f.name)}${f.tag?` <span class="aztag">${esc(f.tag)}</span>`:''}</button><button type="button" class="azfolder-dots" data-az-folder-menu="${f.id}" aria-haspopup="menu" aria-expanded="false" aria-label="Menu thư mục ${esc(f.name)}: Chia sẻ, Sửa, Sao chép, Cắt, Xóa" title="Chia sẻ · Sửa · Sao chép · Cắt · Xóa">⋮</button></div></td><td>${submitted||''}</td><td>${list.length?'<span class="azstatus">Có '+list.length+' đề</span>':''}</td><td></td><td></td><td></td><td></td></tr>`;}).join('');
+  return `<tr${gb.cutFolderId===f.id?' class="azcut"':''}><td><input type="checkbox" class="az-row-check az-folder-check" data-az-check-folder="${f.id}" aria-label="Chọn ${esc(f.name)}"></td><td><div class="aznamecell"><button type="button" class="azname" data-az-folder="${f.id}"><span class="azfolder">${f.icon||'📁'}</span>${esc(f.name)}${f.tag?` <span class="aztag">${esc(f.tag)}</span>`:''}</button><button type="button" class="azfolder-dots" data-az-folder-menu="${f.id}" aria-haspopup="menu" aria-expanded="false" aria-label="Menu thư mục ${esc(f.name)}: Chia sẻ, Sửa, Sao chép, Cắt, Xóa" title="Chia sẻ · Sửa · Sao chép · Cắt · Xóa">⋮</button></div></td><td>${submitted||''}</td><td>${list.length?'<span class="azstatus">Có '+list.length+' đề</span>':''}</td><td></td><td></td><td></td><td></td></tr>`;}).join('');
  const examRows=((activeChildren.length&&!q)||ownerRoot?'':shown.map(e=>{const as=azExamAssignments(e);const classes=[...new Set(as.map(a=>classById(a.classId)?.name).filter(Boolean))];
   const lastAssign=[...as].sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')))[0];
   return `<tr${gb.cutExamId===e.id?' class="azcut-exam"':''}><td><input type="checkbox" class="az-row-check az-exam-check" data-az-check-exam="${e.id}" aria-label="Chọn ${esc(e.title)}"></td><td><div class="aznamecell"><button type="button" class="azname" data-az-open-exam="${e.id}"><span class="azfolder">📄</span>${esc(e.title)} <span class="aztag">${esc(e.grade||'')}</span></button><button type="button" class="azfolder-dots az-exam-dots" data-az-exam-menu="${e.id}" aria-haspopup="menu" aria-expanded="false" aria-label="Mở chức năng file đề ${esc(e.title)}" title="Chức năng file đề">⋮</button></div></td><td>${azExamSubmitted(e)}</td><td><span class="azstatus ${as.length||e.published?'':'wait'}">${as.length?'Đã giao':(e.published?'Đã xuất bản':'Chưa giao')}</span></td><td>${esc(classes.join(', ')||'—')}</td><td>${lastAssign?azDate(lastAssign.createdAt):'—'}</td><td>${azDate(e.createdAt)}</td><td>${e.price?esc(e.price):'Miễn phí'}</td></tr>`;}).join(''));
@@ -2928,14 +2941,20 @@ const azScanBtn=$('az-scan-online-btn');if(azScanBtn)azScanBtn.onclick=()=>windo
 const homeScanBtn=$('home-scan-btn');if(homeScanBtn)homeScanBtn.onclick=()=>{if(window.azPermRequire&&!window.azPermRequire('scan','view','*','chấm bài bằng file scan'))return;q.value='';cards.forEach(c=>c.classList.remove('hidden'));document.querySelectorAll('.home-card,.home-scan-card').forEach(c=>c.classList.remove('hidden'));history.pushState(null,'','#giao-bai');showView('giao-bai');window.azOpenScanOnline();window.azScanFromHome=true;const backLabel=$('scan-back-label');if(backLabel)backLabel.textContent='Quay về Mục khác';const scanBackBtn=$('scan-back-top');if(scanBackBtn){scanBackBtn.setAttribute('aria-label','Quay về Mục khác');scanBackBtn.title='Quay về Mục khác';};};
 const scanBackTop=$('scan-back-top');if(scanBackTop)scanBackTop.onclick=()=>{const b=$('az-back');if(b){b.click();return;}if(window.goBackPage)window.goBackPage();else location.hash='#trang-chu';};
 function azBulkSelected(){return [...document.querySelectorAll('[data-az-check-exam]:checked')].map(c=>examById(c.dataset.azCheckExam)).filter(Boolean);}
-function azBulkRefresh(){const n=azBulkSelected().length,bar=$('az-bulkbar');if(bar)bar.classList.toggle('hidden',!n);const c=$('az-bulk-count');if(c)c.textContent='Đã chọn '+n+' đề';}
-document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('[data-az-check-exam]'))azBulkRefresh();});
-document.querySelectorAll('[data-az-bulk]').forEach(b=>b.onclick=()=>{const list=azBulkSelected(),st=$('az-dash-status');if(b.dataset.azBulk==='clear'){document.querySelectorAll('.az-row-check').forEach(c=>c.checked=false);azBulkRefresh();return;}if(!list.length)return;
+function azBulkSelectedFolders(){return [...document.querySelectorAll('[data-az-check-folder]:checked')].map(c=>azFolders().find(f=>f.id===c.dataset.azCheckFolder)).filter(Boolean);}
+function azBulkRefresh(){const n=azBulkSelected().length,m=azBulkSelectedFolders().length,bar=$('az-bulkbar');if(bar)bar.classList.toggle('hidden',!(n||m));const c=$('az-bulk-count');if(c)c.textContent='Đã chọn '+(m?m+' thư mục':'')+(m&&n?' · ':'')+(n?n+' đề':'');}
+document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('[data-az-check-exam],[data-az-check-folder]'))azBulkRefresh();});
+document.querySelectorAll('[data-az-bulk]').forEach(b=>b.onclick=()=>{const list=azBulkSelected(),folders=azBulkSelectedFolders(),st=$('az-dash-status');if(b.dataset.azBulk==='clear'){document.querySelectorAll('.az-row-check').forEach(c=>c.checked=false);azBulkRefresh();return;}if(b.dataset.azBulk!=='delete'&&!list.length)return;if(b.dataset.azBulk==='delete'&&!list.length&&!folders.length)return;
  if(b.dataset.azBulk==='publish'){list.forEach(e=>e.published=true);st.textContent='Đã xuất bản '+list.length+' đề đã chọn.';}
  else if(b.dataset.azBulk==='move-folder'){const folder=azPickedFolder('az-bulk-folder');list.forEach(e=>{e.folderId=folder?folder.id:undefined;if(folder&&folder.grade)e.grade=folder.grade;});st.textContent='Đã chuyển '+list.length+' đề đã chọn vào '+azFolderDestText(folder)+'.';}
  else if(b.dataset.azBulk==='copy'){const destFolder=azPickedFolder('az-bulk-folder');list.forEach(e=>{const copy=JSON.parse(JSON.stringify(e));copy.id=uid();copy.title=e.title+' - Bản sao';copy.published=false;copy.createdAt=new Date().toISOString();copy.questions.forEach(q=>q.id=uid());if(destFolder){copy.folderId=destFolder.id;if(destFolder.grade)copy.grade=destFolder.grade;}gb.exams.push(copy);});st.textContent='Đã sao chép '+list.length+' đề đã chọn'+(destFolder?' vào '+azFolderDestText(destFolder):'')+'.';}
  else if(b.dataset.azBulk==='export'){const rows=[['Đề thi','Khối','Số câu','Trạng thái','Số bài đã nộp','Thời gian tạo','Giá đề thi']];list.forEach(e=>rows.push([e.title,e.grade||'',e.questions.length,azExamStatusText(e),azExamSubmitted(e),e.createdAt||'',e.price||'Miễn phí']));download('de-thi-da-chon.csv',csv(rows),'text/csv;charset=utf-8');st.textContent='Đã xuất CSV '+list.length+' đề đã chọn.';return;}
- else if(b.dataset.azBulk==='delete'){if(!confirm('Xóa '+list.length+' đề đã chọn?'))return;const ids=new Set(list.map(e=>e.id));gbMarkDeleted('exams',[...ids]);gb.exams=gb.exams.filter(e=>!ids.has(e.id));st.textContent='Đã xóa vĩnh viễn '+list.length+' đề đã chọn, cập nhật trang cũng không tự hiện lại.';}
+ else if(b.dataset.azBulk==='delete'){const c=folders.length?azFolderCascade(folders.map(f=>f.id)):{folderIds:[],examIds:[]};
+  const examIds=[...new Set([...list.map(e=>e.id),...c.examIds])];
+  if(!confirm('Xóa vĩnh viễn '+(folders.length?folders.length+' thư mục đã chọn (kèm thư mục con) và ':'')+examIds.length+' tệp đề? Cập nhật trang cũng không tự hiện lại. Tài nguyên chưa chọn giữ nguyên nghen.'))return;
+  if(folders.length)azDeleteFoldersCascade(folders.map(f=>f.id));
+  gbMarkDeleted('exams',examIds);gbPruneDeleted();
+  st.textContent='Đã xóa vĩnh viễn '+(folders.length?folders.length+' thư mục cùng thư mục con và ':'')+examIds.length+' tệp đề, cập nhật trang cũng không tự hiện lại.';}
  gbSave();gbRender();azBulkRefresh();});
 $('az-check-all').onchange=e=>{document.querySelectorAll('.az-row-check').forEach(c=>c.checked=e.target.checked);azBulkRefresh();};
 $('az-view-list').onclick=()=>{gb.azView='list';gbSave();azDashRender();};
@@ -4172,6 +4191,7 @@ $('az-on-link').onclick=async()=>{const exam=examById($('az-on-exam').value);if(
  try{await navigator.clipboard.writeText(link);$('az-on-status').innerHTML='🔗 Đã copy link đề gửi học sinh ('+link.length+' ký tự). Học sinh mở link sẽ tự nhập đề vào trang của em.';}
  catch(e){$('az-on-status').innerHTML='Link đề: <a href="'+esc(link)+'">'+esc(link)+'</a>';}};
 (function azImportFromLink(){if(!location.hash.startsWith('#de='))return;try{const exam=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(4)))));
+ if(exam&&exam.questions&&gbIsDeleted('exams',exam.id)){setTimeout(()=>alert('Đề này đã bị xóa vĩnh viễn trên thiết bị này nghen.'),300);return;}
  if(exam&&exam.questions&&!gb.exams.some(e=>e.id===exam.id)){gb.exams.push(exam);gbSave();gbRender();}
  setTimeout(()=>{azScroll('giao-bai');alert('Đã nhận đề: '+exam.title+'. Em chọn lớp, gõ tên ở mục 4 (sau khi thầy giao bài) hoặc xem đề ở mục 2 nghen.');},300);}catch(e){}})();
 $('az-analyze').onclick=()=>{const exam=examById($('az-offline-exam').value)||examById($('az-on-exam').value);
