@@ -839,7 +839,7 @@ body.az-panel-open #az-back{visibility:hidden}
 .scan-wrap{max-width:780px;margin-inline:auto}
 
 /* ===== PWA + link giao bài ===== */
-body.in-section #pwa-install-btn{display:none!important}
+body.in-section #pwa-install-btn,body.in-section #apk-download-btn{display:none!important}
 .assign-link-box{margin-top:14px;padding:14px;border:1px dashed rgba(87,230,255,.55);border-radius:14px;background:rgba(8,24,48,.65)}
 .assign-link-box h4{margin:0 0 8px}.assign-link-out{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;margin-top:10px}
 .assign-qr{width:220px;min-height:220px;padding:10px;background:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#123;text-align:center}
@@ -1012,6 +1012,7 @@ window.zaloShare=function(text,url,statusEl){
 <div class="auth-bar" id="auth-bar">
 <button class="who hidden" type="button" id="auth-who" title="Mở hồ sơ tài khoản" aria-label="Mở hồ sơ tài khoản"></button>
 <button class="btn small alt" type="button" id="pwa-install-btn">📱 Cài app</button>
+<a class="btn small alt" id="apk-download-btn" href="Toan-Thay-Tam.apk" download="Toan-Thay-Tam.apk" title="Tải file APK Android Toán Thầy Tâm">⬇ Tải APK Android</a>
 <button class="btn small" type="button" id="auth-open">Đăng nhập</button>
 <button class="btn small alt hidden" type="button" id="members-open">📋 Danh sách đăng ký</button>
 <button class="btn small alt hidden" type="button" id="auth-logout">Đăng xuất</button>
