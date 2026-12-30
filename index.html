@@ -848,12 +848,13 @@ body.in-section #pwa-install-btn{display:none!important}
 .incoming-banner{margin:0 0 12px;padding:12px 14px;border:1px solid rgba(46,230,168,.6);border-radius:12px;background:rgba(46,230,168,.1)}
 @media(max-width:640px){.assign-qr{margin:auto}}
 
-.auth-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;margin:8px 0 2px}
+.auth-bar{position:relative;z-index:120;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;margin:8px 0 2px}
 .auth-bar .who{margin-right:auto;color:var(--mut);font-size:14px}.auth-bar .who b{color:var(--ink)}
-.auth-modal{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;background:rgba(2,6,16,.72);padding:16px}
-.auth-modal.open{display:flex}.auth-box{width:min(560px,100%);max-height:92vh;overflow:auto;background:#0a1a33;border:1px solid var(--line);border-radius:18px;padding:20px}
+.auth-modal{position:fixed;inset:0;z-index:10000;pointer-events:auto;display:none;align-items:center;justify-content:center;background:rgba(2,6,16,.72);padding:16px}
+.auth-modal.open{display:flex}.auth-box{position:relative;z-index:1;width:min(560px,100%);max-height:92vh;overflow:auto;background:#0a1a33;border:1px solid var(--line);border-radius:18px;padding:20px}
 .auth-box h3{margin:0 0 6px}.auth-box label{display:grid;gap:4px;margin:10px 0;font-weight:700;font-size:14px}
 .auth-box input,.auth-box select,.auth-box textarea{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:#071224;color:var(--ink);font:inherit}
+.pass-wrap{position:relative;display:block}.pass-wrap input{padding-right:44px!important}.pass-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:var(--muted,#9fb3c8);cursor:pointer;font-size:17px;line-height:1;display:grid;place-items:center}.pass-eye:hover,.pass-eye:focus-visible{color:var(--ink);background:rgba(255,255,255,.08);outline:none}
 .auth-row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.auth-status{color:var(--mut);font-size:14px;white-space:pre-line}
 .auth-perm{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;font-size:14px}.auth-perm.expired{opacity:.6}
 #share-qr{display:flex;justify-content:center;margin:12px}#share-qr img,#share-qr canvas{background:#fff;padding:8px;border-radius:12px}
@@ -923,7 +924,7 @@ body.in-section footer.copyright-footer,body.in-giao-bai footer.copyright-footer
 <p class="auth-status" id="auth-status">Đang kiểm tra kết nối…</p>
 <div class="auth-row"><button class="btn" type="button" id="auth-google">Đăng nhập bằng Google</button></div>
 <label>Email<input id="auth-email" type="email" autocomplete="email" placeholder="email@example.com"></label>
-<label>Mật khẩu<input id="auth-pass" type="password" autocomplete="current-password" placeholder="Ít nhất 6 ký tự"></label>
+<label>Mật khẩu<span class="pass-wrap"><input id="auth-pass" type="password" autocomplete="current-password" placeholder="Ít nhất 6 ký tự"><button class="pass-eye" type="button" id="auth-pass-eye" aria-label="Hiện mật khẩu" aria-pressed="false" title="Hiện mật khẩu">👁️</button></span></label>
 <div class="auth-row"><button class="btn" type="button" id="auth-login">Đăng nhập</button><button class="btn alt" type="button" id="auth-create">Tạo tài khoản</button><button class="btn alt" type="button" id="auth-reset">Quên mật khẩu</button></div>
 <div class="auth-row"><button class="btn alt" type="button" id="auth-close">Đóng</button></div>
 <div id="auth-admin" class="hidden">
@@ -963,6 +964,27 @@ body.in-section footer.copyright-footer,body.in-giao-bai footer.copyright-footer
 <p class="auth-status" id="share-status"></p>
 </div>
 </div>
+<script>
+/* Mở hộp đăng nhập ngay khi bấm, không chờ Firebase/Supabase tải xong */
+(function(){
+ function openAuth(){
+  var m=document.getElementById('auth-modal');if(!m)return;
+  var g=document.getElementById('gate-notice-modal');if(g)g.classList.remove('open');
+  m.classList.add('open');
+  var st=document.getElementById('auth-status');
+  if(st&&/Đang kiểm tra kết nối/.test(st.textContent))st.textContent='Đăng nhập bằng Google hoặc email/mật khẩu nghen. Nếu nút Google chưa phản hồi, chờ vài giây rồi bấm lại nhé.';
+  var em=document.getElementById('auth-email');if(em)setTimeout(function(){try{em.focus({preventScroll:true});}catch(e){}},30);
+ }
+ window.__openAuthModal=openAuth;
+ document.addEventListener('click',function(e){
+  var t=e.target&&e.target.closest?e.target:null;if(!t)return;
+  if(t.closest('#auth-open')||t.closest('#gate-notice-login')){e.preventDefault();openAuth();return;}
+  if(t.closest('#auth-pass-eye')){e.preventDefault();var pw=document.getElementById('auth-pass'),eye=t.closest('#auth-pass-eye');if(pw&&eye){var show=pw.type==='password';pw.type=show?'text':'password';eye.textContent=show?'🙈':'👁️';eye.setAttribute('aria-label',show?'Ẩn mật khẩu':'Hiện mật khẩu');eye.setAttribute('aria-pressed',show?'true':'false');eye.title=show?'Ẩn mật khẩu':'Hiện mật khẩu';pw.focus();}return;}
+  if(t.closest('#auth-close')){e.preventDefault();var m=document.getElementById('auth-modal');if(m)m.classList.remove('open');return;}
+  if(t.id==='auth-modal'){t.classList.remove('open');}
+ },true);
+})();
+</script>
 <p>Thầy Tâm chào các em nghen! Đây là kho học liệu số Toán 10, Toán 11 và Toán 12: video bài giảng từng tiết, luyện tập 10 câu tương tác, đề thi làm bài trực tuyến và mô phỏng học bằng trải nghiệm. Chọn môn, tìm bài, bấm mở học liệu là học ngay.</p>
 <nav class="menu" aria-label="Menu chính">
 <a class="nav-logo" href="#trang-chu" aria-label="Trang chủ" title="Trang chủ"><span aria-hidden="true">△</span></a>
@@ -5739,7 +5761,7 @@ var $=function(id){return document.getElementById(id);};
 var cfg=FIREBASE_CONFIG;
 try{var saved=JSON.parse(localStorage.getItem('cong-firebase-config')||'null');if(saved&&saved.apiKey)cfg=saved;}catch(e){}
 var auth=null,db=null,user=null,myPerms=[],lastSyncHash='';
-var authReady=false,permsReady=false,pendingScope='';
+var authReady=false,permsReady=false,pendingScope='',authLoading=false,authLoadError='';
 function status(t){var el=$('auth-status');if(el)el.textContent=t;}
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function isOwner(){return !!(user&&user.email&&user.email.toLowerCase()===OWNER_EMAIL);}
@@ -5907,7 +5929,14 @@ function loadSdk(cb){
  if(window.firebase&&firebase.auth)return cb();
  var base='https://www.gstatic.com/firebasejs/10.12.2/';
  var files=['firebase-app-compat.js','firebase-auth-compat.js','firebase-firestore-compat.js'];
- (function next(i){if(i>=files.length)return cb();var sc=document.createElement('script');sc.src=base+files[i];sc.onload=function(){next(i+1);};sc.onerror=function(){status('Không tải được thư viện Firebase, kiểm tra mạng rồi thử lại nghen.');};document.head.appendChild(sc);})(0);
+ (function next(i){
+  if(i>=files.length)return cb();
+  var done=false,sc=document.createElement('script');sc.src=base+files[i];
+  var timer=setTimeout(function(){if(done)return;done=true;authLoading=false;authLoadError='Tải thư viện đăng nhập quá lâu (hơn 12 giây). Kiểm tra mạng rồi bấm Đăng nhập bằng Google để thử lại nghen.';status(authLoadError);},12000);
+  sc.onload=function(){if(done)return;done=true;clearTimeout(timer);next(i+1);};
+  sc.onerror=function(){if(done)return;done=true;clearTimeout(timer);authLoading=false;authLoadError='Không tải được thư viện đăng nhập Firebase. Kiểm tra mạng rồi bấm Đăng nhập bằng Google để thử lại nghen.';status(authLoadError);};
+  document.head.appendChild(sc);
+ })(0);
 }
 function mergePermsIntoLocal(perms){
  /* Đưa quyền Firestore vào danh sách quyền sẵn có để các nút thư mục
@@ -5965,12 +5994,14 @@ function renderPermList(perms){
  box.querySelectorAll('[data-fb-extend]').forEach(function(b){b.onclick=function(){var g=myPerms.find(function(x){return x.id===b.dataset.fbExtend;});var base=g&&g.endsAt&&new Date(g.endsAt)>new Date()?new Date(g.endsAt):new Date();db.collection('permissions').doc(b.dataset.fbExtend).update({endsAt:new Date(base.getTime()+30*86400000).toISOString()}).then(pullPerms);};});
 }
 function init(){
+ if(authLoading||auth)return;
+ authLoading=true;authLoadError='';
  renderWho();
- if(!cfg||!cfg.apiKey){authReady=true;status('Chưa kết nối Firebase nên chưa đăng nhập thật được. Hai menu Chấm bài online và Đề thi · Giao bài đang khóa; menu khác mở công khai. ');enforceGate();return;}
+ if(!cfg||!cfg.apiKey){authLoading=false;authReady=true;status('Chưa kết nối Firebase nên chưa đăng nhập thật được. Hai menu Chấm bài online và Đề thi · Giao bài đang khóa; menu khác mở công khai. ');enforceGate();return;}
  loadSdk(function(){
   try{
    if(!firebase.apps.length)firebase.initializeApp(cfg);
-   auth=firebase.auth();db=firebase.firestore();
+   auth=firebase.auth();db=firebase.firestore();authLoading=false;
    status('Đang kiểm tra phiên đăng nhập nghen…');
    auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){}).then(function(){return auth.getRedirectResult();}).then(function(r){
     var pending=false;try{pending=sessionStorage.getItem('auth-google-pending')==='1';sessionStorage.removeItem('auth-google-pending');}catch(e){}
@@ -5988,19 +6019,25 @@ function init(){
     }
     });
    });
-  }catch(e){status('Kết nối Firebase lỗi: '+e.message);}
+  }catch(e){authLoading=false;authLoadError='Kết nối Firebase lỗi: '+e.message;status(authLoadError+' Bấm Đăng nhập bằng Google để thử lại nghen.');}
  });
 }
-function needAuth(){if(auth)return true;status('Chưa kết nối Firebase. Thử lại sau nghen.');return false;}
-function authErr(e){status('Chưa đăng nhập được: '+e.message);}
+function needAuth(){
+ if(auth)return true;
+ if(window.__openAuthModal)window.__openAuthModal();
+ if(authLoading)status('Đang kết nối đăng nhập nghen… chờ vài giây rồi bấm lại nhé.');
+ else{status((authLoadError||'Chưa kết nối được đăng nhập.')+' Đang thử kết nối lại, chờ vài giây rồi bấm lại nghen.');init();}
+ return false;
+}
+function authErr(e){status('Chưa đăng nhập được: '+((e&&e.message)||e)+' ('+((e&&e.code)||'không rõ mã lỗi')+')');}
 if($('gate-notice-back'))$('gate-notice-back').onclick=gateGoBack;
 if($('gate-notice-login'))$('gate-notice-login').onclick=function(){closeGateNotice();var m=$('auth-modal');if(m)m.classList.add('open');};
 if($('gate-notice-modal'))$('gate-notice-modal').addEventListener('click',function(e){if(e.target===this)gateGoBack();});
 $('auth-open').onclick=function(){$('auth-modal').classList.add('open');};
 $('auth-close').onclick=function(){$('auth-modal').classList.remove('open');};
 $('auth-modal').addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});
-$('auth-google').onclick=function(){if(!needAuth())return;try{sessionStorage.setItem('auth-return-hash',location.hash||'');}catch(e){}status('Đang mở Google để đăng nhập nghen…');var prov=new firebase.auth.GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){}).then(function(){return auth.signInWithPopup(prov);}).then(function(r){if(r&&r.user){user=r.user;authReady=true;renderWho();$('auth-modal').classList.remove('open');status('Đăng nhập Google xong nghen!');pullPerms();enforceGate();}}).catch(function(e){if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')){try{sessionStorage.setItem('auth-google-pending','1');}catch(x){}status('Cửa sổ Google bị chặn, đang chuyển sang Google nghen…');auth.signInWithRedirect(prov).catch(function(e2){status('Đăng nhập Google chưa được: '+(e2&&e2.message?e2.message:e2)+' ('+(e2&&e2.code?e2.code:'không rõ mã lỗi')+')');});}else if(e&&e.code==='auth/popup-closed-by-user'){status('Bạn đã đóng cửa sổ Google, bấm Đăng nhập bằng Google để thử lại nghen.');}else status('Đăng nhập Google chưa được: '+(e&&e.message?e.message:e)+' ('+(e&&e.code?e.code:'không rõ mã lỗi')+')');});};
-$('auth-login').onclick=function(){if(!needAuth())return;auth.signInWithEmailAndPassword($('auth-email').value.trim(),$('auth-pass').value).catch(authErr);};
+$('auth-google').onclick=function(){status('Đang mở Google để đăng nhập nghen…');if(!needAuth())return;try{sessionStorage.setItem('auth-return-hash',location.hash||'');}catch(e){}var prov=new firebase.auth.GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){}).then(function(){return auth.signInWithPopup(prov);}).then(function(r){if(r&&r.user){user=r.user;authReady=true;renderWho();$('auth-modal').classList.remove('open');status('Đăng nhập Google xong nghen!');pullPerms();enforceGate();}}).catch(function(e){if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')){try{sessionStorage.setItem('auth-google-pending','1');}catch(x){}status('Cửa sổ Google bị chặn, đang chuyển sang Google nghen…');auth.signInWithRedirect(prov).catch(function(e2){status('Đăng nhập Google chưa được: '+(e2&&e2.message?e2.message:e2)+' ('+(e2&&e2.code?e2.code:'không rõ mã lỗi')+')');});}else if(e&&e.code==='auth/popup-closed-by-user'){status('Bạn đã đóng cửa sổ Google, bấm Đăng nhập bằng Google để thử lại nghen.');}else status('Đăng nhập Google chưa được: '+(e&&e.message?e.message:e)+' ('+(e&&e.code?e.code:'không rõ mã lỗi')+')');});};
+$('auth-login').onclick=function(){var em=$('auth-email').value.trim(),pw=$('auth-pass').value;if(!em)return status('Nhập email trước nghen.');if(!pw)return status('Nhập mật khẩu trước nghen.');status('Đang đăng nhập nghen…');if(!needAuth())return;auth.signInWithEmailAndPassword(em,pw).then(function(){status('Đăng nhập xong nghen!');$('auth-modal').classList.remove('open');}).catch(authErr);};
 $('auth-create').onclick=function(){if(!needAuth())return;var em=$('auth-email').value.trim(),pw=$('auth-pass').value;if(!em)return status('Nhập email trước nghen.');if(pw.length<6)return status('Mật khẩu ít nhất 6 ký tự nghen.');auth.createUserWithEmailAndPassword(em,pw).then(function(){status('Tạo tài khoản xong, đã tự đăng nhập nghen.');}).catch(authErr);};
 $('auth-reset').onclick=function(){if(!needAuth())return;var em=$('auth-email').value.trim();if(!em)return status('Nhập email trước rồi bấm Quên mật khẩu nghen.');auth.sendPasswordResetEmail(em).then(function(){status('Đã gửi thư đặt lại mật khẩu tới '+em);}).catch(authErr);};
 $('auth-logout').onclick=function(){if(auth)auth.signOut();};
