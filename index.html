@@ -855,7 +855,7 @@ body.in-section #pwa-install-btn{display:none!important}
 .auth-box h3{margin:0 0 6px}.auth-box label{display:grid;gap:4px;margin:10px 0;font-weight:700;font-size:14px}
 .auth-box input,.auth-box select,.auth-box textarea{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:#071224;color:var(--ink);font:inherit}
 .pass-wrap{position:relative;display:block}.pass-wrap input{padding-right:44px!important}.pass-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:var(--muted,#9fb3c8);cursor:pointer;font-size:17px;line-height:1;display:grid;place-items:center}.pass-eye:hover,.pass-eye:focus-visible{color:var(--ink);background:rgba(255,255,255,.08);outline:none}
-.auth-row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.auth-status{color:var(--mut);font-size:14px;white-space:pre-line}
+.auth-row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.auth-phone{border-top:1px solid rgba(255,255,255,.12);margin-top:14px;padding-top:4px}.auth-phone h4{margin:10px 0 2px;font-size:15px}.auth-otp-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}.auth-otp-row label{margin:10px 0 0}@media(max-width:520px){.auth-otp-row{grid-template-columns:1fr}}.auth-status{color:var(--mut);font-size:14px;white-space:pre-line}
 .auth-toast{position:fixed;z-index:11000;top:18px;left:50%;transform:translate(-50%,-18px);opacity:0;pointer-events:none;width:min(520px,calc(100vw - 28px));display:flex;gap:12px;align-items:flex-start;background:#087f4d;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:16px;padding:16px 18px;box-shadow:0 18px 46px rgba(0,0,0,.38);transition:opacity .22s,transform .22s}
 .auth-toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .auth-toast.error{background:#b42318}
@@ -981,10 +981,17 @@ body.in-section footer.copyright-footer,body.in-giao-bai footer.copyright-footer
 <div class="auth-box">
 <h3>🔐 Đăng nhập Cổng Học Liệu Số Toán</h3>
 <p class="auth-status" id="auth-status">Đang kiểm tra kết nối…</p>
-<div class="auth-row"><button class="btn" type="button" id="auth-google">Đăng nhập bằng Google</button></div>
+<div class="auth-row"><button class="btn" type="button" id="auth-google">Đăng ký / Đăng nhập bằng Gmail (Google)</button></div>
 <label>Email<input id="auth-email" type="email" autocomplete="email" placeholder="email@example.com"></label>
 <label>Mật khẩu<span class="pass-wrap"><input id="auth-pass" type="password" autocomplete="current-password" placeholder="Ít nhất 6 ký tự"><button class="pass-eye" type="button" id="auth-pass-eye" aria-label="Hiện mật khẩu" aria-pressed="false" title="Hiện mật khẩu">👁️</button></span></label>
 <div class="auth-row"><button class="btn" type="button" id="auth-login">Đăng nhập</button><button class="btn alt" type="button" id="auth-create">Tạo tài khoản</button><button class="btn alt" type="button" id="auth-reset">Quên mật khẩu</button></div>
+<div class="auth-phone">
+<h4>📱 Đăng ký / Đăng nhập bằng số điện thoại</h4>
+<p class="auth-status">Nhập số điện thoại, bấm Gửi mã OTP, rồi nhập mã trong tin nhắn SMS để vào trang nghen.</p>
+<label>Số điện thoại<input id="auth-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09xxxxxxxx hoặc +849xxxxxxxx"></label>
+<div class="auth-row"><button class="btn alt" type="button" id="auth-phone-send">Gửi mã OTP</button></div>
+<div class="auth-otp-row"><label>Mã OTP<input id="auth-phone-otp" inputmode="numeric" autocomplete="one-time-code" placeholder="Nhập mã OTP trong SMS"></label><button class="btn" type="button" id="auth-phone-verify">Xác nhận OTP</button></div>
+</div>
 <div class="auth-row"><button class="btn alt" type="button" id="auth-close">Đóng</button></div>
 <div id="auth-admin" class="hidden">
 <h3>👑 Cấp quyền có thời hạn (chủ trang)</h3>
@@ -6014,7 +6021,7 @@ var auth=null,db=null,user=null,myPerms=[],sbPerms=[],fbPerms=[],lastSyncHash=''
 var sb=null,sbLoading=false,sbReady=false,sbQueue=[],authProvider='',supabaseUser=null,firebaseUser=null;
 var authReady=false,permsReady=false,pendingScope='',authLoading=false,authLoadError='';
 function status(t){var el=$('auth-status');if(el)el.textContent=t;}
-function userLabel(u){if(!u)return'';var name=(u.displayName||'').trim(),email=(u.email||'').trim();return name&&email?name+' ('+email+')':(name||email||'tài khoản của bạn');}
+function userLabel(u){if(!u)return'';var name=(u.displayName||'').trim(),email=(u.email||'').trim(),phone=(u.phone||'').trim();if(name&&email&&name!==email)return name+' ('+email+')';return email||name||phone||'tài khoản của bạn';}
 function loginSuccess(u,method){
  var label=userLabel(u);
  var msg='Xin chào '+label+' nghen!'+(u&&u.email&&u.email.toLowerCase()===OWNER_EMAIL?' Bạn là chủ trang, toàn quyền.':'');
@@ -6032,7 +6039,7 @@ function loginError(prefix,e){
 function normalizeSbUser(u){
  if(!u)return null;
  var md=u.user_metadata||{};
- return {uid:u.id,id:u.id,email:(u.email||'').toLowerCase(),displayName:md.full_name||md.name||md.display_name||'',photoURL:md.avatar_url||md.picture||'',provider:'supabase',raw:u};
+ return {uid:u.id,id:u.id,email:(u.email||'').toLowerCase(),phone:u.phone||'',displayName:md.full_name||md.name||md.display_name||u.phone||'',photoURL:md.avatar_url||md.picture||'',provider:'supabase',raw:u};
 }
 function normalizePerm(g,source){
  g=g||{};
@@ -6515,6 +6522,51 @@ $('auth-reset').onclick=function(){
    if(r.error)return fallback();
    status('Đã gửi thư đặt lại mật khẩu tới '+em+', bạn mở email làm theo hướng dẫn nghen.');
   }).catch(fallback);
+ });
+};
+function normalizePhone(raw){
+ var v=String(raw||'').trim().replace(/[\s.\-()]/g,'');
+ if(/^0\d{8,10}$/.test(v))return '+84'+v.slice(1);
+ if(/^84\d{8,10}$/.test(v))return '+'+v;
+ if(/^\+\d{8,15}$/.test(v))return v;
+ return '';
+}
+function phoneAuthError(prefix,e){
+ var msg=((e&&e.message)||e||'Không rõ lỗi')+'';
+ if(/phone|otp|sms|provider|disabled|not enabled|unsupported/i.test(msg)){
+  status('⚠️ '+prefix+': '+msg+' — Chủ trang cần bật Phone trong Supabase (Authentication → Providers → Phone) và cấu hình nhà cung cấp SMS thì mã OTP mới gửi được nghen. Trong lúc chờ, bạn đăng ký bằng Gmail (Google) hoặc email/mật khẩu nhé.');
+  if(window.__showAuthToast)window.__showAuthToast('error','Đăng ký số điện thoại chưa được','Supabase chưa bật Phone/SMS nên chưa gửi mã OTP được. Bạn dùng Gmail (Google) trước nghen.','error:phone-provider');
+  var m=$('auth-modal');if(m)m.classList.add('open');
+ }else loginError(prefix,e);
+}
+if($('auth-phone-send'))$('auth-phone-send').onclick=function(){
+ var phone=normalizePhone($('auth-phone').value);
+ if(!phone)return status('Nhập số điện thoại đúng dạng 09xxxxxxxx hoặc +849xxxxxxxx trước nghen.');
+ $('auth-phone').value=phone;
+ status('Đang gửi mã OTP tới '+phone+' qua Supabase nghen…');
+ ensureSupabase(function(client){
+  if(!client)return phoneAuthError('Gửi mã OTP chưa được',authLoadError||'Supabase chưa kết nối được');
+  client.auth.signInWithOtp({phone:phone,options:{shouldCreateUser:true,channel:'sms'}}).then(function(r){
+   if(r.error)return phoneAuthError('Gửi mã OTP chưa được',r.error);
+   status('Đã gửi mã OTP tới '+phone+' nghen. Bạn nhập mã trong tin nhắn SMS rồi bấm Xác nhận OTP nhé.');
+   if(window.__showAuthToast)window.__showAuthToast('success','Đã gửi mã OTP','Mã OTP đã gửi tới '+phone+'. Bạn nhập mã rồi bấm Xác nhận OTP nghen.','otp-sent:'+phone);
+   var otp=$('auth-phone-otp');if(otp)otp.focus();
+  }).catch(function(e){phoneAuthError('Gửi mã OTP chưa được',e);});
+ });
+};
+if($('auth-phone-verify'))$('auth-phone-verify').onclick=function(){
+ var phone=normalizePhone($('auth-phone').value),token=($('auth-phone-otp').value||'').trim().replace(/\s/g,'');
+ if(!phone)return status('Nhập số điện thoại trước nghen.');
+ if(!token)return status('Nhập mã OTP trong tin nhắn SMS trước nghen.');
+ status('Đang xác nhận mã OTP nghen…');
+ ensureSupabase(function(client){
+  if(!client)return phoneAuthError('Xác nhận OTP chưa được',authLoadError||'Supabase chưa kết nối được');
+  client.auth.verifyOtp({phone:phone,token:token,type:'sms'}).then(function(r){
+   if(r.error)return phoneAuthError('Xác nhận OTP chưa được',r.error);
+   var raw=(r.data&&r.data.user)||null;
+   if(!raw)return phoneAuthError('Xác nhận OTP chưa được','Supabase chưa trả về tài khoản, bạn bấm Gửi mã OTP lại nghen.');
+   var u=normalizeSbUser(raw);supabaseUser=u;finishLogin(u,'supabase-phone-otp');
+  }).catch(function(e){phoneAuthError('Xác nhận OTP chưa được',e);});
  });
 };
 $('auth-logout').onclick=function(){
