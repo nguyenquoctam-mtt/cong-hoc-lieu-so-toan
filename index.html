@@ -6297,7 +6297,7 @@ function normalizePerm(g,source){
   email:String(g.email||'').toLowerCase(),scope:g.scope||'',targetId:g.target_id||g.targetId||'*',
   targetName:g.target_name||g.targetName||'',role:g.role||'view',
   startsAt:g.starts_at||g.startsAt||'',endsAt:g.ends_at||g.endsAt||'',
-  createdAt:g.created_at||g.createdAt||'',createdBy:g.created_by||g.createdBy||'',source:source||g.source||''};
+  createdAt:g.created_at||g.createdAt||'',createdBy:g.createdBy||'',source:source||g.source||''};
 }
 function refreshMyPerms(){
  var seen={},out=[];
@@ -6954,9 +6954,21 @@ $('fb-perm-add').onclick=function(){
  var ends=$('fb-perm-end').value?new Date($('fb-perm-end').value).toISOString():null;
  var done=function(){status('Đã cấp quyền cho '+email+', hết hạn tự ngưng.');pullPerms();};
  if(sb&&authProvider==='supabase'){
-  sb.from('permissions').insert({email:email,scope:$('fb-perm-scope').value,target_id:target||'*',target_name:target,role:$('fb-perm-role').value,starts_at:starts,ends_at:ends,created_by:user.email}).then(function(r){
-   if(r.error)loginError('Cấp quyền Supabase chưa được',r.error);else done();
-  }).catch(authErr);
+  /* Bảng permissions thật không có cột created_by (lỗi PGRST204 ngày 30/12/2026).
+     Chỉ gửi các cột thật: email, scope, target_id, target_name, role, starts_at, ends_at.
+     Nếu schema còn thiếu cột phụ nào, tự bỏ đúng cột Supabase báo rồi thử lại. */
+  var payload={email:email,scope:$('fb-perm-scope').value,target_id:target||'*',target_name:target,role:$('fb-perm-role').value,starts_at:starts,ends_at:ends};
+  var tryInsert=function(left){
+   sb.from('permissions').insert(payload).then(function(r){
+    if(!r.error)return done();
+    var m=String((r.error&&r.error.message)||'').match(/'([a-zA-Z0-9_]+)' column of 'permissions'/);
+    if(left>0&&r.error&&r.error.code==='PGRST204'&&m&&Object.prototype.hasOwnProperty.call(payload,m[1])&&['email','scope','role'].indexOf(m[1])<0){
+     delete payload[m[1]];return tryInsert(left-1);
+    }
+    loginError('Cấp quyền Supabase chưa được',r.error);
+   }).catch(authErr);
+  };
+  tryInsert(4);
  }else if(db&&firebaseUser){
   db.collection('permissions').add({email:email,scope:$('fb-perm-scope').value,targetId:target||'*',targetName:target,role:$('fb-perm-role').value,startsAt:starts||'',endsAt:ends||'',createdAt:new Date().toISOString(),createdBy:user.email}).then(done).catch(authErr);
  }else status('Chưa kết nối được Supabase/Firebase để cấp quyền, chờ vài giây rồi bấm lại nghen.');
