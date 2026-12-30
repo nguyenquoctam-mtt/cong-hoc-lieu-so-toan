@@ -1372,7 +1372,7 @@ window.zaloShare=function(text,url,statusEl){
 <button type="button" role="menuitem" data-az-create-folder="book"><span aria-hidden="true">📚</span><span><b>Tạo thư mục theo sách</b><small>Tạo cây thư mục theo khối, bộ sách và số chương</small></span></button>
 </span></span>
 <input class="hidden" id="az-folder-excel-file" type="file" accept=".xlsx,.xls,.csv">
-<button class="azbtn scan" type="button" id="az-scan-online-btn" title="Chấm bài online bằng file scan mẫu phiếu BGD 2025">🖨&nbsp; Chấm bài online bằng file scan</button>
+<button class="azbtn scan" type="button" id="az-scan-online-btn" aria-controls="az-scan-panel" title="Chấm bài online bằng file scan mẫu phiếu BGD 2025">🖨&nbsp; Chấm bài online bằng file scan</button>
 <button class="azbtn primary" type="button" id="az-create-btn">＋&nbsp; Tạo đề thi</button>
 </div>
 <div class="azquick hidden" id="az-quick-exam-form">
@@ -2165,6 +2165,20 @@ window.zaloShare=function(text,url,statusEl){
    document.querySelectorAll('[data-azrail]').forEach(function(x){x.classList.toggle('active',x.dataset.azrail===rail);});
    return v;
  };
+ /* Nút Chấm bài online trong Đề thi · Giao bài (nút cam–đỏ và biểu tượng
+    thanh bên) luôn mở đúng panel chấm scan. Handler chính đã xử lý thì
+    không làm lại; handler chính chưa gắn/lỗi thì đường dự phòng này mở
+    panel. Lớp khóa quyền bắt sự kiện ở pha capture chạy trước nên người
+    chưa có quyền vẫn bị chặn như cũ. */
+ document.addEventListener('click',function(e){
+   var b=e.target&&e.target.closest?e.target.closest('#az-scan-online-btn,[data-azrail="scan"]'):null;
+   if(!b||window.azOpenScanOnline)return;
+   e.preventDefault();
+   if(window.azShowPanel('az-scan-panel')){
+     var top=document.getElementById('scan-back-top')||document.getElementById('az-scan-panel');
+     if(top)top.scrollIntoView({behavior:'auto',block:'start'});
+   }
+ });
  /* Bấm tab nào hiện đúng panel đó, kể cả khi handler chính lỗi/chưa kịp gắn */
  document.addEventListener('click',function(e){
    var t=e.target&&e.target.closest?e.target.closest('#az-tab-exams,#az-tab-classes,#az-tab-teachers'):null;
@@ -2941,7 +2955,7 @@ $('az-back').onclick=()=>{
 };
 $('az-bell').onclick=()=>{const pending=gb.assignments.reduce((n,a)=>n+targets(a).filter(st=>!subOf(a.id,st.id)?.done).length,0);
  alert(pending?('Còn '+pending+' lượt học sinh chưa nộp bài.'): 'Không có thông báo mới. Các bài đã giao đều đã nộp đủ hoặc chưa giao bài nào.');};
-window.azOpenScanOnline=function(examId){if(window.azPermRequire&&!window.azPermRequire('scan','view',examId&&examById(examId)?(examById(examId).folderId||'*'):'*','chấm bài bằng file scan'))return;window.azScanFromHome=false;const backLabel=$('scan-back-label');if(backLabel)backLabel.textContent='Quay về trang trước';const backBtn0=$('scan-back-top');if(backBtn0){backBtn0.setAttribute('aria-label','Quay về trang trước');backBtn0.title='Quay về trang trước';}azFillFolderSelects();const scanFolder=$('scan-folder');if(scanFolder){const pickedExam=examId?examById(examId):null;scanFolder.value=(pickedExam&&pickedExam.folderId)||azDashFolder||'';scanFolder.dataset.touched='1';if(typeof azRender==='function')azRender();if(window.scanSyncFolderWorkspace)window.scanSyncFolderWorkspace();}const panel=document.getElementById('az-scan-panel');if(window.azShowPanel)window.azShowPanel(panel);if(examId){const sel=document.getElementById('scan-exam');if(sel){sel.value=examId;sel.dispatchEvent(new Event('change'));const e=examById(examId);if(e&&e.questions.length){const key=document.getElementById('scan-key1');if(key)key.value=e.questions.map(q=>LETTERS[q.answer]).join('');const n1=document.getElementById('scan-n1');if(n1&&e.questions.length<=40)n1.value=e.questions.length;const st=document.getElementById('scan-status');if(st)st.innerHTML='Đã chọn đề <b>'+esc(e.title)+'</b> và lấy sẵn đáp án Phần I ('+e.questions.length+' câu). Thầy bấm Thêm thư mục để tạo/mở thư mục chấm, tải file/thư mục scan vào trong thư mục đó rồi căn khung, bấm Nhận dạng & chấm nghen.';}}}const scanTop=$('scan-back-top')||panel;scanTop.scrollIntoView({behavior:'auto',block:'start'});panel.style.outline='3px solid #f59e0b';setTimeout(()=>panel.style.outline='',1800);};
+window.azOpenScanOnline=function(examId){if(window.azPermRequire&&!window.azPermRequire('scan','view',examId&&examById(examId)?(examById(examId).folderId||'*'):'*','chấm bài bằng file scan'))return;window.azScanFromHome=false;const backLabel=$('scan-back-label');if(backLabel)backLabel.textContent='Quay về trang trước';const backBtn0=$('scan-back-top');if(backBtn0){backBtn0.setAttribute('aria-label','Quay về trang trước');backBtn0.title='Quay về trang trước';}try{azFillFolderSelects();const scanFolder=$('scan-folder');if(scanFolder){const pickedExam=examId?examById(examId):null;scanFolder.value=(pickedExam&&pickedExam.folderId)||azDashFolder||'';scanFolder.dataset.touched='1';if(typeof azRender==='function')azRender();if(window.scanSyncFolderWorkspace)window.scanSyncFolderWorkspace();}}catch(err){}const panel=document.getElementById('az-scan-panel');if(panel&&!(window.azShowPanel&&window.azShowPanel(panel))){panel.classList.remove('hidden');panel.classList.add('az-panel-active');}try{if(examId){const sel=document.getElementById('scan-exam');if(sel){sel.value=examId;sel.dispatchEvent(new Event('change'));const e=examById(examId);if(e&&e.questions.length){const key=document.getElementById('scan-key1');if(key)key.value=e.questions.map(q=>LETTERS[q.answer]).join('');const n1=document.getElementById('scan-n1');if(n1&&e.questions.length<=40)n1.value=e.questions.length;const st=document.getElementById('scan-status');if(st)st.innerHTML='Đã chọn đề <b>'+esc(e.title)+'</b> và lấy sẵn đáp án Phần I ('+e.questions.length+' câu). Thầy bấm Thêm thư mục để tạo/mở thư mục chấm, tải file/thư mục scan vào trong thư mục đó rồi căn khung, bấm Nhận dạng & chấm nghen.';}}}}catch(err){}const scanTop=$('scan-back-top')||panel;scanTop.scrollIntoView({behavior:'auto',block:'start'});panel.style.outline='3px solid #f59e0b';setTimeout(()=>panel.style.outline='',1800);};
 const azScanBtn=$('az-scan-online-btn');if(azScanBtn)azScanBtn.onclick=()=>window.azOpenScanOnline();
 const homeScanBtn=$('home-scan-btn');if(homeScanBtn)homeScanBtn.onclick=()=>{if(window.azPermRequire&&!window.azPermRequire('scan','view','*','chấm bài bằng file scan'))return;q.value='';cards.forEach(c=>c.classList.remove('hidden'));document.querySelectorAll('.home-card,.home-scan-card').forEach(c=>c.classList.remove('hidden'));history.pushState(null,'','#giao-bai');showView('giao-bai');window.azOpenScanOnline();window.azScanFromHome=true;const backLabel=$('scan-back-label');if(backLabel)backLabel.textContent='Quay về Mục khác';const scanBackBtn=$('scan-back-top');if(scanBackBtn){scanBackBtn.setAttribute('aria-label','Quay về Mục khác');scanBackBtn.title='Quay về Mục khác';};};
 const scanBackTop=$('scan-back-top');if(scanBackTop)scanBackTop.onclick=()=>{const b=$('az-back');if(b){b.click();return;}if(window.goBackPage)window.goBackPage();else location.hash='#trang-chu';};
