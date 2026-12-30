@@ -876,6 +876,22 @@ img.auth-avatar{display:block}
 img.profile-avatar{display:block}
 .profile-role{display:inline-block;margin-top:5px;padding:3px 10px;border-radius:999px;background:rgba(46,230,168,.14);color:#2ee6a8;font-weight:800;font-size:13px}
 .profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.members-box{width:min(980px,100%)}
+.members-tools{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
+.members-tools label{margin:0}
+@media(max-width:560px){.members-tools{grid-template-columns:1fr}}
+.members-wrap{overflow:auto;border:1px solid var(--line);border-radius:14px;margin-top:12px}
+.members-table{width:100%;border-collapse:collapse;min-width:860px;font-size:14px}
+.members-table th,.members-table td{border-bottom:1px solid var(--line);padding:10px;text-align:left;vertical-align:top}
+.members-table th{background:rgba(56,189,248,.14);white-space:nowrap}
+.members-person{display:flex;gap:10px;align-items:center;min-width:190px}
+.members-person .auth-avatar{width:40px;height:40px;flex-basis:40px}
+.members-muted{color:var(--mut);font-size:13px;overflow-wrap:anywhere}
+.members-role{display:inline-block;padding:3px 9px;border-radius:999px;background:rgba(46,230,168,.14);color:#2ee6a8;font-weight:800;white-space:nowrap}
+.members-perm{display:block;margin:0 0 7px;padding:7px 9px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.04)}
+.members-perm.expired,.members-perm.future{opacity:.65}
+.members-actions{display:flex;flex-wrap:wrap;gap:7px;min-width:150px}
+.members-empty{padding:24px;text-align:center;color:var(--mut)}
 @media(max-width:560px){.profile-grid{grid-template-columns:1fr}.profile-head{align-items:flex-start}}
 #share-qr{display:flex;justify-content:center;margin:12px}#share-qr img,#share-qr canvas{background:#fff;padding:8px;border-radius:12px}
 body.gate-locked #giao-bai{display:none!important}
@@ -981,6 +997,7 @@ body.in-section footer.copyright-footer,body.in-giao-bai footer.copyright-footer
 <button class="who hidden" type="button" id="auth-who" title="Mở hồ sơ tài khoản" aria-label="Mở hồ sơ tài khoản"></button>
 <button class="btn small alt" type="button" id="pwa-install-btn">📱 Cài app</button>
 <button class="btn small" type="button" id="auth-open">Đăng nhập</button>
+<button class="btn small alt hidden" type="button" id="members-open">📋 Danh sách đăng ký</button>
 <button class="btn small alt hidden" type="button" id="auth-logout">Đăng xuất</button>
 <button class="btn small alt" type="button" id="share-open">↗ Chia sẻ</button>
 </div>
@@ -1040,6 +1057,22 @@ body.in-section footer.copyright-footer,body.in-giao-bai footer.copyright-footer
 <label>Vai trò<input id="profile-role" type="text" readonly></label>
 <p class="auth-status" id="profile-status">Ảnh đại diện và tên hiển thị lưu trên thiết bị này và đồng bộ lên tài khoản đăng nhập khi kết nối được nghen.</p>
 <div class="auth-row"><button class="btn" type="button" id="profile-save">💾 Lưu hồ sơ</button><button class="btn alt" type="button" id="profile-close">Đóng</button></div>
+</div>
+</div>
+<div class="auth-modal" id="members-modal" role="dialog" aria-modal="true" aria-label="Danh sách đăng ký trang">
+<div class="auth-box members-box">
+<h3>📋 Danh sách đăng ký trang</h3>
+<p class="auth-status">Chỉ chủ trang xem được danh sách này nghen. Dữ liệu lấy từ hồ sơ Supabase/Firebase và quyền đã cấp; tài khoản chưa lưu hồ sơ vẫn hiện theo email được cấp quyền nếu có.</p>
+<div class="members-tools">
+<label>Tìm theo tên, email hoặc số điện thoại<input id="members-search" type="search" placeholder="Nhập tên, email hoặc số điện thoại…"></label>
+<button class="btn alt" type="button" id="members-refresh">↻ Tải lại danh sách</button>
+</div>
+<p class="auth-status" id="members-status">Đang chờ tải danh sách…</p>
+<div class="members-wrap"><table class="members-table">
+<thead><tr><th>Người đăng ký</th><th>Email / Số điện thoại</th><th>Ngày đăng ký</th><th>Vai trò</th><th>Quyền còn hạn</th><th>Thao tác</th></tr></thead>
+<tbody id="members-list"><tr><td colspan="6" class="members-empty">Chưa tải danh sách nghen.</td></tr></tbody>
+</table></div>
+<div class="auth-row"><button class="btn alt" type="button" id="members-close">Đóng</button></div>
 </div>
 </div>
 <div class="auth-modal" id="gate-notice-modal" role="dialog" aria-modal="true" aria-label="Thông báo chưa có quyền">
@@ -6128,7 +6161,7 @@ var $=function(id){return document.getElementById(id);};
 var cfg=FIREBASE_CONFIG;
 try{var saved=JSON.parse(localStorage.getItem('cong-firebase-config')||'null');if(saved&&saved.apiKey)cfg=saved;}catch(e){}
 var auth=null,db=null,user=null,myPerms=[],sbPerms=[],fbPerms=[],lastSyncHash='';
-var sb=null,sbLoading=false,sbReady=false,sbQueue=[],authProvider='',supabaseUser=null,firebaseUser=null;
+var sb=null,sbLoading=false,sbReady=false,sbQueue=[],authProvider='',supabaseUser=null,firebaseUser=null,profileSyncedUid='';
 var authReady=false,permsReady=false,pendingScope='',authLoading=false,authLoadError='';
 function status(t){var el=$('auth-status');if(el)el.textContent=t;}
 function userLabel(u){if(!u)return'';var name=(u.displayName||'').trim(),email=(u.email||'').trim(),phone=(u.phone||'').trim();if(name&&email&&name!==email)return name+' ('+email+')';return email||name||phone||'tài khoản của bạn';}
@@ -6213,6 +6246,7 @@ function handleSupabaseSession(session,event){
   if(pendingScopeSaved&&!pendingScope)pendingScope=pendingScopeSaved;
   var wasUser=user&&user.uid===u.uid&&authProvider==='supabase';
   setSessionUser(u,'supabase');
+  if(sb&&profileSyncedUid!==u.uid){profileSyncedUid=u.uid;sb.from('profiles').upsert({id:u.uid,email:u.email||null,display_name:u.displayName||'',avatar_url:u.photoURL||'',phone:u.phone||'',role:(u.email&&u.email.toLowerCase()===OWNER_EMAIL)?'owner':'member'}).then(function(){}).catch(function(){});}
   if(pending||event==='SIGNED_IN'){
    try{sessionStorage.removeItem('auth-supabase-pending');sessionStorage.removeItem('auth-pending-scope');}catch(e){}
    var m=$('auth-modal');if(m)m.classList.remove('open');closeGateNotice();
@@ -6427,7 +6461,9 @@ window.azPermRequire=function(scope,need,targetId,label){
 /* Hết hạn quyền là tự khóa ngay cả khi đang mở mục */
 setInterval(function(){if(authReady)enforceGate();},20000);
 function renderWho(){
- var who=$('auth-who'),open=$('auth-open'),out=$('auth-logout'),adm=$('auth-admin');
+ var who=$('auth-who'),open=$('auth-open'),out=$('auth-logout'),adm=$('auth-admin'),membersBtn=$('members-open');
+ if(membersBtn)membersBtn.classList.toggle('hidden',!isOwner());
+ if(!isOwner()){var mm=$('members-modal');if(mm)mm.classList.remove('open');}
  if(user){
   var av=user.photoURL?'<img class="auth-avatar" src="'+esc(user.photoURL)+'" alt="">':'<span class="auth-avatar" aria-hidden="true">'+esc(initialsOf(user))+'</span>';
   who.innerHTML=av+'<span>👋 <b>'+esc(user.displayName||user.email||user.phone||'Tài khoản')+'</b>'+(isOwner()?' · 👑 Chủ trang':' · '+myPerms.filter(function(g){return permState(g)==='active';}).length+' quyền còn hạn')+'</span>';
@@ -6515,6 +6551,7 @@ function pushLocalPerms(){
 setInterval(pushLocalPerms,5000);
 setInterval(function(){if(user)pullPerms();},60000);
 function renderPermList(perms){
+ if(isOwner()&&$('members-modal')&&$('members-modal').classList.contains('open')&&typeof renderMembers==='function')renderMembers();
  var box=$('fb-perm-list');if(!box||!isOwner())return;
  var list=perms||myPerms;
  box.innerHTML=list.length?list.map(function(g){
@@ -6812,6 +6849,126 @@ $('fb-perm-add').onclick=function(){
  }else status('Chưa kết nối được Supabase/Firebase để cấp quyền, chờ vài giây rồi bấm lại nghen.');
 };
 $('fb-perm-refresh').onclick=function(){pullPerms();};
+
+/* ===== Danh sách đăng ký trang: chỉ chủ trang ===== */
+var membersData=[],membersLoading=false;
+function membersStatus(t){var el=$('members-status');if(el)el.textContent=t;}
+function memberDate(v){
+ if(!v)return 'Chưa ghi';
+ var d=new Date(v);if(isNaN(d.getTime()))return String(v);
+ return d.toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+function memberKey(x){
+ var email=String(x.email||'').trim().toLowerCase(),phone=String(x.phone||'').replace(/\D/g,'');
+ return email?'email:'+email:(phone?'phone:'+phone:'id:'+String(x.id||x.uid||''));
+}
+function mergeMember(map,raw,source){
+ if(!raw)return;
+ var item={
+  id:String(raw.id||raw.uid||''),name:String(raw.display_name||raw.displayName||raw.name||raw.full_name||'').trim(),
+  email:String(raw.email||'').trim().toLowerCase(),phone:String(raw.phone||'').trim(),
+  avatar:String(raw.avatar_url||raw.photoURL||raw.picture||''),role:String(raw.role||''),
+  createdAt:raw.created_at||raw.createdAt||raw.created||raw.lastLoginAt||raw.updatedAt||'',source:source||''
+ };
+ var k=memberKey(item);if(k==='id:')return;
+ var old=map[k];
+ if(!old){map[k]=item;return;}
+ ['id','name','email','phone','avatar','role','createdAt'].forEach(function(f){if(!old[f]&&item[f])old[f]=item[f];});
+ if(item.source&&old.source.indexOf(item.source)<0)old.source=old.source?old.source+', '+item.source:item.source;
+}
+function memberPerms(m){
+ if(!m.email)return [];
+ return myPerms.filter(function(g){return String(g.email||'').toLowerCase()===m.email;});
+}
+function memberRole(m,perms){
+ if(m.email===OWNER_EMAIL||m.role==='owner')return '👑 Chủ trang';
+ var active=perms.filter(function(g){return permState(g)==='active';}).length;
+ if(active)return 'Giáo viên được cấp quyền';
+ if(m.role==='teacher')return 'Giáo viên';
+ return 'Thành viên';
+}
+function scopeLabel(scope){return scope==='scan'?'Thư mục chấm bài':scope==='exam'?'Thư mục thi':scope==='students'?'Quản lý học sinh':scope||'Quyền';}
+function rolePermLabel(role){return role==='admin'?'Quản trị':role==='edit'?'Sửa':'Xem';}
+function renderMembers(){
+ var box=$('members-list');if(!box)return;
+ if(!isOwner()){box.innerHTML='<tr><td colspan="6" class="members-empty">Chỉ chủ trang mới xem được danh sách đăng ký nghen.</td></tr>';return;}
+ var q=String(($('members-search')||{}).value||'').trim().toLowerCase();
+ var rows=membersData.filter(function(m){
+  if(!q)return true;
+  return [m.name,m.email,m.phone,memberRole(m,memberPerms(m))].join(' ').toLowerCase().indexOf(q)>=0;
+ });
+ if(!rows.length){box.innerHTML='<tr><td colspan="6" class="members-empty">'+(membersData.length?'Không tìm thấy người đăng ký phù hợp nghen.':'Chưa có hồ sơ đăng ký nào đọc được. Tài khoản mới đăng nhập/lưu hồ sơ sẽ hiện tại đây nghen.')+'</td></tr>';return;}
+ box.innerHTML=rows.map(function(m){
+  var perms=memberPerms(m),active=perms.filter(function(g){return permState(g)==='active';});
+  var av=m.avatar?'<img class="auth-avatar" src="'+esc(m.avatar)+'" alt="">':'<span class="auth-avatar" aria-hidden="true">'+esc(initialsOf({displayName:m.name,email:m.email,phone:m.phone}))+'</span>';
+  var permHtml=m.email===OWNER_EMAIL?'<span class="members-role">Toàn quyền</span>':(perms.length?perms.map(function(g){
+   var st=permState(g);
+   return '<span class="members-perm '+st+'"><b>'+esc(scopeLabel(g.scope))+'</b> · '+esc(rolePermLabel(g.role))+' · '+esc(g.targetName||g.targetId||'Tất cả')+'<br><span class="members-muted">'+(st==='active'?'Còn hạn':st==='future'?'Chưa bắt đầu':'Đã hết hạn')+' · đến '+esc(memberDate(g.endsAt))+'</span><br><button class="btn small alt" type="button" data-member-delete-perm="'+esc(g.id)+'" data-perm-source="'+esc(g.source||'')+'">Xóa quyền</button></span>';
+  }).join(''):'<span class="members-muted">Chưa có quyền</span>');
+  return '<tr><td><div class="members-person">'+av+'<span><b>'+esc(m.name||m.email||m.phone||'Chưa ghi tên')+'</b><br><span class="members-muted">'+esc(m.source||'')+'</span></span></div></td>'+
+   '<td>'+(m.email?esc(m.email):'<span class="members-muted">Chưa có email</span>')+'<br><span class="members-muted">'+esc(m.phone||'Chưa có số điện thoại')+'</span></td>'+
+   '<td>'+esc(memberDate(m.createdAt))+'</td><td><span class="members-role">'+esc(memberRole(m,perms))+'</span></td>'+
+   '<td>'+(active.length?'<b>'+active.length+' quyền còn hạn</b><br>':'')+permHtml+'</td>'+
+   '<td><div class="members-actions">'+(m.email&&m.email!==OWNER_EMAIL?'<button class="btn small" type="button" data-member-grant="'+esc(m.email)+'">✓ Cấp quyền</button>':'<span class="members-muted">'+(m.email===OWNER_EMAIL?'Quyền cao nhất':'Cần email để cấp quyền')+'</span>')+'</div></td></tr>';
+ }).join('');
+ box.querySelectorAll('[data-member-grant]').forEach(function(b){b.onclick=function(){
+  $('members-modal').classList.remove('open');
+  $('auth-modal').classList.add('open');
+  var adm=$('auth-admin');if(adm)adm.classList.remove('hidden');
+  $('fb-perm-email').value=b.dataset.memberGrant;
+  status('Đang cấp quyền cho '+b.dataset.memberGrant+' nghen. Chọn phạm vi, thời hạn rồi bấm Thêm quyền nhé.');
+  setTimeout(function(){var el=$('fb-perm-scope');if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.focus();}},80);
+ };});
+ box.querySelectorAll('[data-member-delete-perm]').forEach(function(b){b.onclick=function(){
+  if(!confirm('Xóa quyền này? Người được cấp sẽ bị ngưng ngay nghen.'))return;
+  var done=function(){pullPerms().then(loadMembers);};
+  if(b.dataset.permSource==='supabase'&&sb)sb.from('permissions').delete().eq('id',b.dataset.memberDeletePerm).then(function(r){if(r.error)membersStatus('⚠️ Xóa quyền chưa được: '+(r.error.message||r.error));else done();});
+  else if(db)db.collection('permissions').doc(b.dataset.memberDeletePerm).delete().then(done).catch(function(e){membersStatus('⚠️ Xóa quyền chưa được: '+(e.message||e));});
+  else membersStatus('⚠️ Chưa kết nối được nơi lưu quyền, thử tải lại danh sách nghen.');
+ };});
+}
+function loadMembers(){
+ if(!isOwner()){membersStatus('Chỉ chủ trang mới xem được danh sách đăng ký nghen.');renderMembers();return Promise.resolve();}
+ if(membersLoading)return Promise.resolve();
+ membersLoading=true;membersStatus('Đang tải danh sách đăng ký…');
+ return pullPerms().then(function(){
+  var map={},jobs=[],notes=[];
+  mergeMember(map,{id:user.uid,email:user.email,phone:user.profilePhone||user.phone,displayName:user.displayName,photoURL:user.photoURL,role:'owner'},'Chủ trang');
+  myPerms.forEach(function(g){if(g.email)mergeMember(map,{email:g.email},'Đã cấp quyền');});
+  if(sb&&supabaseUser){
+   jobs.push(sb.from('profiles').select('*').then(function(r){
+    if(r.error)throw r.error;
+    (r.data||[]).forEach(function(x){mergeMember(map,x,'Supabase');});
+   }).catch(function(e){notes.push('Supabase profiles: '+(e.message||e));}));
+  }
+  if(db&&firebaseUser){
+   jobs.push(db.collection('users').get().then(function(snap){
+    snap.forEach(function(d){var x=d.data()||{};x.id=d.id;mergeMember(map,x,'Firebase');});
+   }).catch(function(e){notes.push('Firebase users: '+(e.message||e));}));
+  }
+  return Promise.all(jobs).then(function(){
+   membersData=Object.keys(map).map(function(k){return map[k];}).sort(function(a,b){
+    if(a.email===OWNER_EMAIL)return -1;if(b.email===OWNER_EMAIL)return 1;
+    return String(b.createdAt||'').localeCompare(String(a.createdAt||''))||String(a.name||a.email).localeCompare(String(b.name||b.email),'vi');
+   });
+   membersLoading=false;
+   membersStatus('Có '+membersData.length+' tài khoản trong danh sách đăng ký.'+(notes.length?' Chưa đọc được một phần: '+notes.join(' | '):''));
+   renderMembers();
+  });
+ }).catch(function(e){
+  membersLoading=false;membersStatus('⚠️ Tải danh sách đăng ký chưa được: '+(e.message||e));renderMembers();
+ });
+}
+function openMembers(){
+ if(!isOwner()){alert('Chỉ chủ trang mới xem được danh sách đăng ký nghen.');return;}
+ $('members-modal').classList.add('open');
+ loadMembers();
+}
+if($('members-open'))$('members-open').onclick=openMembers;
+if($('members-close'))$('members-close').onclick=function(){$('members-modal').classList.remove('open');};
+if($('members-modal'))$('members-modal').addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});
+if($('members-refresh'))$('members-refresh').onclick=loadMembers;
+if($('members-search'))$('members-search').addEventListener('input',renderMembers);
 /* Chia sẻ trang + QR */
 var shareUrl='https://nguyenquoctam-mtt.github.io/cong-hoc-lieu-so-toan/';
 $('share-open').onclick=function(){
