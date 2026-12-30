@@ -865,6 +865,18 @@ body.in-section #pwa-install-btn{display:none!important}
 .auth-toast-close{flex:0 0 auto;width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:20px;line-height:1;cursor:pointer}
 .auth-toast-close:hover,.auth-toast-close:focus-visible{background:rgba(255,255,255,.32);outline:2px solid #fff;outline-offset:2px}
 .auth-perm{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;font-size:14px}.auth-perm.expired{opacity:.6}
+/* ===== Hồ sơ tài khoản + ảnh đại diện ===== */
+.auth-bar .who{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:999px;padding:5px 13px 5px 6px;cursor:pointer;font:inherit;text-align:left}
+.auth-bar .who:hover,.auth-bar .who:focus-visible{border-color:var(--cyan);outline:none;background:rgba(87,230,255,.1)}
+.auth-avatar{width:36px;height:36px;flex:0 0 36px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;font-weight:900;font-size:15px;overflow:hidden}
+img.auth-avatar{display:block}
+.profile-head{display:flex;gap:16px;align-items:center;margin:8px 0 4px}
+.profile-avatar-wrap{position:relative;flex:0 0 auto}
+.profile-avatar{width:96px;height:96px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;font-weight:900;font-size:36px;overflow:hidden;border:3px solid rgba(87,230,255,.55)}
+img.profile-avatar{display:block}
+.profile-role{display:inline-block;margin-top:5px;padding:3px 10px;border-radius:999px;background:rgba(46,230,168,.14);color:#2ee6a8;font-weight:800;font-size:13px}
+.profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media(max-width:560px){.profile-grid{grid-template-columns:1fr}.profile-head{align-items:flex-start}}
 #share-qr{display:flex;justify-content:center;margin:12px}#share-qr img,#share-qr canvas{background:#fff;padding:8px;border-radius:12px}
 body.gate-locked #giao-bai{display:none!important}
 .gate-notice-box{text-align:left}.gate-notice-box .gate-lock-ic{font-size:42px;line-height:1;margin-bottom:8px}
@@ -966,7 +978,7 @@ body.in-section footer.copyright-footer,body.in-giao-bai footer.copyright-footer
 <h1>Cổng Học Liệu Số <span class="hl">Toán</span></h1>
 <div class="hero-sub"><b>Thầy Tâm</b> — Trường THPT Mai Thanh Thế, TP Cần Thơ</div>
 <div class="auth-bar" id="auth-bar">
-<span class="who hidden" id="auth-who"></span>
+<button class="who hidden" type="button" id="auth-who" title="Mở hồ sơ tài khoản" aria-label="Mở hồ sơ tài khoản"></button>
 <button class="btn small alt" type="button" id="pwa-install-btn">📱 Cài app</button>
 <button class="btn small" type="button" id="auth-open">Đăng nhập</button>
 <button class="btn small alt hidden" type="button" id="auth-logout">Đăng xuất</button>
@@ -1006,6 +1018,28 @@ body.in-section footer.copyright-footer,body.in-giao-bai footer.copyright-footer
 <div id="fb-perm-list"></div>
 </div>
 
+</div>
+</div>
+<div class="auth-modal" id="profile-modal" role="dialog" aria-modal="true" aria-label="Hồ sơ tài khoản">
+<div class="auth-box">
+<h3>👤 Hồ sơ tài khoản</h3>
+<div class="profile-head">
+<div class="profile-avatar-wrap"><span class="profile-avatar" id="profile-avatar-fallback" aria-hidden="true">?</span><img class="profile-avatar hidden" id="profile-avatar-img" alt="Ảnh đại diện"></div>
+<div>
+<div id="profile-head-name" style="font-size:19px;font-weight:900">Tài khoản</div>
+<div class="auth-status" id="profile-head-contact"></div>
+<span class="profile-role" id="profile-role-badge">Thành viên</span>
+<div class="auth-row"><label class="btn small" for="profile-avatar-file" style="margin:0;cursor:pointer">🖼️ Đổi ảnh đại diện</label><input class="hidden" id="profile-avatar-file" type="file" accept="image/*"><button class="btn small alt" type="button" id="profile-avatar-remove">Xóa ảnh</button></div>
+</div>
+</div>
+<label>Tên hiển thị<input id="profile-name" type="text" autocomplete="name" maxlength="80" placeholder="Tên hiển thị trên trang"></label>
+<div class="profile-grid">
+<label>Email đăng nhập<input id="profile-email" type="email" readonly placeholder="Chưa có email"></label>
+<label>Số điện thoại<input id="profile-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09xxxxxxxx"></label>
+</div>
+<label>Vai trò<input id="profile-role" type="text" readonly></label>
+<p class="auth-status" id="profile-status">Ảnh đại diện và tên hiển thị lưu trên thiết bị này và đồng bộ lên tài khoản đăng nhập khi kết nối được nghen.</p>
+<div class="auth-row"><button class="btn" type="button" id="profile-save">💾 Lưu hồ sơ</button><button class="btn alt" type="button" id="profile-close">Đóng</button></div>
 </div>
 </div>
 <div class="auth-modal" id="gate-notice-modal" role="dialog" aria-modal="true" aria-label="Thông báo chưa có quyền">
@@ -6130,8 +6164,29 @@ function refreshMyPerms(){
  sbPerms.concat(fbPerms).forEach(function(g){var k=g.source+':'+g.id;if(seen[k])return;seen[k]=1;out.push(g);});
  myPerms=out;mergePermsIntoLocal(out);renderWho();renderPermList(out);permsReady=true;enforceGate();
 }
+function profileKey(u){u=u||user;if(!u)return'';return 'cong-profile-v1:'+String(u.uid||u.email||u.phone||'').toLowerCase();}
+function loadLocalProfile(u){try{return JSON.parse(localStorage.getItem(profileKey(u))||'null')||{};}catch(e){return{};}}
+function applyLocalProfile(u){
+ if(!u)return u;
+ var pr=loadLocalProfile(u);
+ if(pr.displayName)u.displayName=pr.displayName;
+ if(Object.prototype.hasOwnProperty.call(pr,'avatar'))u.photoURL=pr.avatar||'';
+ if(pr.phone)u.profilePhone=pr.phone;
+ return u;
+}
+function initialsOf(u){
+ var t=String((u&&(u.displayName||u.email||u.phone))||'?').trim();
+ var parts=t.replace(/@.*$/,'').split(/\s+/).filter(Boolean);
+ if(parts.length>=2)return (parts[0][0]+parts[parts.length-1][0]).toUpperCase();
+ return (parts[0]||'?').slice(0,2).toUpperCase();
+}
+function roleLabel(){
+ if(isOwner())return '👑 Chủ trang — quyền cao nhất';
+ var n=myPerms.filter(function(g){return permState(g)==='active';}).length;
+ return n?('Giáo viên được cấp quyền · '+n+' quyền còn hạn'):'Thành viên';
+}
 function setSessionUser(u,provider){
- user=u||null;authProvider=user?provider:'';authReady=true;renderWho();
+ user=applyLocalProfile(u||null);authProvider=user?provider:'';authReady=true;renderWho();
  if(!user){sbPerms=[];fbPerms=[];myPerms=[];permsReady=true;enforceGate();}
 }
 function finishLogin(u,method){
@@ -6305,7 +6360,7 @@ function enforceGate(){
  else if(pendingScope&&authReady&&permsReady){var m=$('auth-modal'),gm=$('gate-notice-modal');if((m&&m.classList.contains('open'))||(gm&&gm.classList.contains('open')))openLogin(pendingScope);}
 }
 window.__gateCanOpen=canOpen;window.__gateOpenLogin=openLogin;window.__gateEnforce=enforceGate;window.__gateIsOwner=isOwner;
-window.__gateUser=function(){return user?{uid:user.uid||'',email:(user.email||'').toLowerCase(),phone:user.phone||'',displayName:user.displayName||''}:null;};
+window.__gateUser=function(){return user?{uid:user.uid||'',email:(user.email||'').toLowerCase(),phone:user.profilePhone||user.phone||'',displayName:user.displayName||'',photoURL:user.photoURL||''}:null;};
 /* Chặn mọi đường vào mục giao bài qua showView (menu, hash, quay lại) */
 if(typeof showView==='function'&&!window.__gateShowView){
  window.__gateShowView=showView;
@@ -6374,7 +6429,8 @@ setInterval(function(){if(authReady)enforceGate();},20000);
 function renderWho(){
  var who=$('auth-who'),open=$('auth-open'),out=$('auth-logout'),adm=$('auth-admin');
  if(user){
-  who.innerHTML='👋 <b>'+esc(user.displayName||user.email)+'</b>'+(isOwner()?' · 👑 Chủ trang':' · '+myPerms.filter(function(g){return permState(g)==='active';}).length+' quyền còn hạn');
+  var av=user.photoURL?'<img class="auth-avatar" src="'+esc(user.photoURL)+'" alt="">':'<span class="auth-avatar" aria-hidden="true">'+esc(initialsOf(user))+'</span>';
+  who.innerHTML=av+'<span>👋 <b>'+esc(user.displayName||user.email||user.phone||'Tài khoản')+'</b>'+(isOwner()?' · 👑 Chủ trang':' · '+myPerms.filter(function(g){return permState(g)==='active';}).length+' quyền còn hạn')+'</span>';
   who.classList.remove('hidden');
   open.classList.add('hidden');out.classList.remove('hidden');
   if(adm)adm.classList.toggle('hidden',!isOwner());
@@ -6513,6 +6569,77 @@ function authErr(e){loginError('Chưa đăng nhập được',e);}
 if($('gate-notice-back'))$('gate-notice-back').onclick=gateGoBack;
 if($('gate-notice-login'))$('gate-notice-login').onclick=function(){closeGateNotice();var m=$('auth-modal');if(m)m.classList.add('open');};
 if($('gate-notice-modal'))$('gate-notice-modal').addEventListener('click',function(e){if(e.target===this)gateGoBack();});
+/* ===== Hồ sơ tài khoản: ảnh đại diện, tên, email/số điện thoại, vai trò ===== */
+var profilePendingAvatar=null;
+function profileStatus(t){var el=$('profile-status');if(el)el.textContent=t;}
+function renderProfilePreview(){
+ var img=$('profile-avatar-img'),fb=$('profile-avatar-fallback');
+ var av=profilePendingAvatar!==null?profilePendingAvatar:(user&&user.photoURL||'');
+ if(av){img.src=av;img.classList.remove('hidden');fb.classList.add('hidden');}
+ else{img.removeAttribute('src');img.classList.add('hidden');fb.classList.remove('hidden');fb.textContent=initialsOf(user);}
+}
+function openProfile(){
+ if(!user){$('auth-modal').classList.add('open');return;}
+ profilePendingAvatar=null;
+ $('profile-name').value=user.displayName||'';
+ $('profile-email').value=user.email||'';
+ $('profile-phone').value=user.profilePhone||user.phone||'';
+ $('profile-role').value=roleLabel();
+ $('profile-role-badge').textContent=roleLabel();
+ $('profile-head-name').textContent=user.displayName||user.email||user.phone||'Tài khoản';
+ $('profile-head-contact').textContent=[user.email,user.profilePhone||user.phone].filter(Boolean).join(' · ');
+ profileStatus('Ảnh đại diện và tên hiển thị lưu trên thiết bị này và đồng bộ lên tài khoản đăng nhập khi kết nối được nghen.');
+ renderProfilePreview();
+ $('profile-modal').classList.add('open');
+}
+function closeProfile(){$('profile-modal').classList.remove('open');}
+if($('auth-who'))$('auth-who').onclick=openProfile;
+if($('profile-close'))$('profile-close').onclick=closeProfile;
+if($('profile-modal'))$('profile-modal').addEventListener('click',function(e){if(e.target===this)closeProfile();});
+if($('profile-avatar-remove'))$('profile-avatar-remove').onclick=function(){profilePendingAvatar='';renderProfilePreview();profileStatus('Đã bỏ ảnh đại diện, bấm Lưu hồ sơ để áp dụng nghen.');};
+if($('profile-avatar-file'))$('profile-avatar-file').onchange=function(){
+ var f=this.files&&this.files[0];this.value='';if(!f)return;
+ if(!/^image\//.test(f.type)){profileStatus('⚠️ File này không phải ảnh nghen, chọn ảnh JPG/PNG nhé.');return;}
+ if(f.size>12*1024*1024){profileStatus('⚠️ Ảnh lớn quá (hơn 12 MB), chọn ảnh nhỏ hơn nghen.');return;}
+ profileStatus('Đang xử lý ảnh đại diện…');
+ var rd=new FileReader();
+ rd.onload=function(){
+  var im=new Image();
+  im.onload=function(){
+   try{
+    var side=Math.min(im.naturalWidth,im.naturalHeight),cv=document.createElement('canvas');
+    cv.width=256;cv.height=256;
+    cv.getContext('2d').drawImage(im,(im.naturalWidth-side)/2,(im.naturalHeight-side)/2,side,side,0,0,256,256);
+    profilePendingAvatar=cv.toDataURL('image/jpeg',0.85);
+    renderProfilePreview();profileStatus('Ảnh mới đã sẵn sàng, bấm Lưu hồ sơ để áp dụng nghen.');
+   }catch(e){profileStatus('⚠️ Chưa xử lý được ảnh này, thử ảnh khác nghen.');}
+  };
+  im.onerror=function(){profileStatus('⚠️ Chưa đọc được ảnh này, thử ảnh JPG/PNG khác nghen.');};
+  im.src=rd.result;
+ };
+ rd.onerror=function(){profileStatus('⚠️ Chưa đọc được file ảnh, thử lại nghen.');};
+ rd.readAsDataURL(f);
+};
+if($('profile-save'))$('profile-save').onclick=function(){
+ if(!user)return;
+ var name=$('profile-name').value.trim(),phone=$('profile-phone').value.trim();
+ var avatar=profilePendingAvatar!==null?profilePendingAvatar:(user.photoURL||'');
+ user.displayName=name||user.displayName||'';user.photoURL=avatar;user.profilePhone=phone;
+ try{localStorage.setItem(profileKey(user),JSON.stringify({displayName:user.displayName,avatar:avatar,phone:phone,updatedAt:new Date().toISOString()}));}catch(e){}
+ renderWho();openProfile();profilePendingAvatar=null;renderProfilePreview();
+ profileStatus('✅ Đã lưu hồ sơ trên thiết bị này, đang đồng bộ lên tài khoản…');
+ if(window.__showAuthToast)window.__showAuthToast('success','Đã lưu hồ sơ','Hồ sơ của '+(user.displayName||user.email||user.phone||'bạn')+' đã được cập nhật nghen.','profile:'+(user.uid||user.email||''));
+ var jobs=[];
+ if(sb&&supabaseUser){
+  jobs.push(sb.auth.updateUser({data:{full_name:user.displayName,display_name:user.displayName,avatar_url:avatar,phone:phone}}).then(function(r){if(r.error)throw r.error;}).catch(function(){}));
+  jobs.push(sb.from('profiles').upsert({id:user.uid,email:user.email||null,display_name:user.displayName,avatar_url:avatar,phone:phone,role:isOwner()?'owner':'member'}).then(function(){}).catch(function(){}));
+ }
+ if(firebaseUser&&firebaseUser.updateProfile){
+  jobs.push(firebaseUser.updateProfile({displayName:user.displayName,photoURL:avatar||null}).catch(function(){}));
+  if(db)jobs.push(db.collection('users').doc(firebaseUser.uid).set({email:(user.email||'').toLowerCase(),name:user.displayName,photoURL:avatar,phone:phone,role:isOwner()?'owner':'member',updatedAt:new Date().toISOString()},{merge:true}).catch(function(){}));
+ }
+ Promise.all(jobs).then(function(){profileStatus('✅ Đã lưu hồ sơ nghen. Ảnh đại diện hiện ngay trên thanh tài khoản.');});
+};
 $('auth-open').onclick=function(){$('auth-modal').classList.add('open');};
 $('auth-close').onclick=function(){$('auth-modal').classList.remove('open');};
 $('auth-modal').addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});
