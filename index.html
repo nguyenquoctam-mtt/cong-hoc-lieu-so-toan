@@ -2689,12 +2689,10 @@ async function azHandleFile(file){if(!file)return;const ext=file.name.split('.')
    if(window.azDocxToText&&window.azParseUploadedSections&&window.azSectionsToText){
     const sections=window.azParseUploadedSections(await window.azDocxToText(file));
     const count=sections.reduce((n,sec)=>n+sec.questions.length,0);
-    if(count){azFillExamText(window.azSectionsToText(sections),title);return;}
+    if(count){azFillExamText(window.azSectionsToText(sections),title);
+     azStatus('Đã đọc file Word: <b>'+count+' câu</b>, gắn đáp án <b>'+(sections.answerCount||0)+'/'+count+'</b> từ bảng đáp án cuối file, công thức giữ dạng LaTeX. Kiểm tra rồi bấm <b>Tạo đề</b> nghen.');return;}
    }
-   if(!window.JSZip)throw new Error('Chưa tải được thư viện đọc Word (cần Internet). Thầy copy nội dung đề dán vào ô soạn đề nghen.');
-   const zip=await JSZip.loadAsync(file);const xml=await zip.file('word/document.xml').async('string');
-   const text=xml.replace(/<\/w:p>/g,'\n').replace(/<w:tab[^>]*\/>/g,' ').replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/\n{3,}/g,'\n\n').trim();
-   azFillExamText(text,title);return;}
+   throw new Error('Chưa đọc được câu hỏi trong file Word này. File cần mẫu “Câu 1. …”, phương án A/B/C/D và bảng đáp án cuối file nghen.');}
   if(ext==='json'){$('gb-import').files;const d=JSON.parse(await file.text());(d.deletedFolderIds||[]).forEach(id=>gbMarkDeleted('folders',id));(d.deletedExamIds||[]).forEach(id=>gbMarkDeleted('exams',id));['classes','exams','assignments','submissions','folders','groups','teachers'].forEach(k=>{(d[k]||[]).forEach(x=>{if(!gb[k].some(y=>y.id===x.id)&&!((k==='folders'||k==='exams')&&gbIsDeleted(k,x.id)))gb[k].push(x);});});gbPruneDeleted();gbSave();gbRender();azStatus('Đã nhập dữ liệu JSON: lớp, đề, bài giao và bài nộp được gộp vào trang.');return;}
   if(ext==='pdf'){azStatus('<b>PDF: đang phát triển</b> — trang chưa trích xuất trực tiếp PDF. Thầy chuyển PDF sang Word/text/Excel hoặc copy nội dung dán vào ô soạn đề, trang tạo đề và chấm tự động ngay nghen.');return;}
   if(file.type.startsWith('image/')){azStatus('<b>Nhận dạng đề từ ảnh (OCR, cả viết tay): đang phát triển.</b> Hiện tại thầy gõ/dán nội dung câu hỏi vào ô soạn đề hoặc soạn trực quan, trang vẫn tạo đề và chấm tự động đầy đủ.');return;}
@@ -9578,13 +9576,55 @@ function ommlToLatex(node){
  var latex=conv(node).trim();
  return latex?'\\('+latex+'\\)':'';
 }
+/* Giải nén .docx ngay bằng trình duyệt (DecompressionStream), không
+   phụ thuộc thư viện JSZip tải từ CDN: mạng chặn/chậm CDN thì file
+   vẫn đọc được công thức + bảng đáp án như thường. JSZip chỉ còn là
+   đường dự phòng cho trình duyệt quá cũ. */
+async function docxEntries(file){
+ var buf=new Uint8Array(await file.arrayBuffer());
+ var dv=new DataView(buf.buffer,buf.byteOffset,buf.byteLength);
+ var eocd=-1;
+ for(var i=buf.length-22;i>=0&&i>=buf.length-22-65536;i--){
+  if(dv.getUint32(i,true)===0x06054b50){eocd=i;break;}
+ }
+ if(eocd<0)throw new Error('File Word không đúng định dạng .docx nghen.');
+ var count=dv.getUint16(eocd+10,true),off=dv.getUint32(eocd+16,true);
+ var entries={};
+ for(var n=0;n<count&&off+46<=buf.length;n++){
+  if(dv.getUint32(off,true)!==0x02014b50)break;
+  var method=dv.getUint16(off+10,true),csize=dv.getUint32(off+20,true);
+  var nlen=dv.getUint16(off+28,true),elen=dv.getUint16(off+30,true),clen=dv.getUint16(off+32,true);
+  var localOff=dv.getUint32(off+42,true);
+  var name=new TextDecoder('utf-8').decode(buf.subarray(off+46,off+46+nlen));
+  entries[name]={method:method,csize:csize,localOff:localOff};
+  off+=46+nlen+elen+clen;
+ }
+ async function read(name){
+  var e=entries[name];if(!e)return null;
+  var lnlen=dv.getUint16(e.localOff+26,true),lelen=dv.getUint16(e.localOff+28,true);
+  var start=e.localOff+30+lnlen+lelen;
+  var data=buf.subarray(start,start+e.csize);
+  if(e.method===0)return new Uint8Array(data);
+  if(e.method!==8)throw new Error('File Word nén theo cách chưa hỗ trợ nghen.');
+  if(typeof DecompressionStream!=='undefined'){
+   var stream=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+   return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+  if(window.JSZip){
+   var zip=await JSZip.loadAsync(file),entry=zip.file(name);
+   return entry?new Uint8Array(await entry.async('arraybuffer')):null;
+  }
+  throw new Error('Trình duyệt này chưa đọc được file Word. Thầy mở bằng Chrome/Edge bản mới rồi tải lại file nghen.');
+ }
+ return read;
+}
 async function docxToText(file){
- if(!window.JSZip)throw new Error('Chưa tải được thư viện đọc Word (cần Internet). Thầy kiểm tra mạng rồi tải lại file nghen.');
- var zip=await JSZip.loadAsync(file),entry=zip.file('word/document.xml');
- if(!entry)throw new Error('File Word không đúng định dạng .docx nghen.');
- var rels={},relEntry=zip.file('word/_rels/document.xml.rels');
- if(relEntry){
-  var relDoc=new DOMParser().parseFromString(await relEntry.async('string'),'application/xml');
+ var read=await docxEntries(file);
+ var docBytes=await read('word/document.xml');
+ if(!docBytes)throw new Error('File Word không đúng định dạng .docx nghen.');
+ var rels={},relBytes=await read('word/_rels/document.xml.rels');
+ if(relBytes){
+  var relDoc=new DOMParser().parseFromString(new TextDecoder('utf-8').decode(relBytes),'application/xml');
   Array.prototype.forEach.call(relDoc.getElementsByTagNameNS('*','Relationship'),function(r){
    rels[r.getAttribute('Id')]=r.getAttribute('Target')||'';
   });
@@ -9592,11 +9632,11 @@ async function docxToText(file){
  var formulas={};
  for(var rid in rels){
   if(/embeddings\//.test(rels[rid])){
-   var oleEntry=zip.file('word/'+rels[rid].replace(/^\.\//,''));
-   if(oleEntry)formulas[rid]=oleFormulaLatex(new Uint8Array(await oleEntry.async('arraybuffer')));
+   var oleBytes=await read('word/'+rels[rid].replace(/^\.\//,''));
+   if(oleBytes)formulas[rid]=oleFormulaLatex(oleBytes);
   }
  }
- var doc=new DOMParser().parseFromString(await entry.async('string'),'application/xml');
+ var doc=new DOMParser().parseFromString(new TextDecoder('utf-8').decode(docBytes),'application/xml');
  function local(el){return el.localName||String(el.tagName||'').split(':').pop();}
  function attr(el,name){
   return el.getAttribute(name)||el.getAttribute('w:'+name)||el.getAttribute('r:'+name)||'';
@@ -9760,7 +9800,12 @@ async function handleUploadedExamFile(file){
   E('azed-code-wrap').classList.add('hidden');E('azed-main').classList.remove('hidden');E('azed-mode').textContent='▤ Thẻ';
   renderEditor();
   var t=totals(),folder=(state.folderId&&typeof azFolderById==='function')?azFolderById(state.folderId):null;
-  var msg='Đã tải “'+file.name+'”: đọc được '+t.count+' câu'+(sections.answerCount?', đã gắn đáp án từ bảng cuối file cho '+sections.answerCount+' câu':'')+(t.errors.length?', còn '+t.errors.length+' câu thiếu nội dung/đáp án báo đỏ trong Tổng quan đề':'')+(folder?', đề sẽ lưu trong thư mục '+folder.name:'')+'. Kiểm tra lại rồi bấm Tiếp tục để lưu nghen.';
+  var answered=0;state.sections.forEach(function(s){s.questions.forEach(function(q){
+   if(q.type==='single'&&q.answer>=0)answered++;
+   else if(q.type==='short'&&String(q.shortAnswer||'').trim())answered++;
+   else if(q.type==='truefalse')answered++;
+  });});
+  var msg='Đã tải “'+file.name+'”: đọc được '+t.count+' câu, đã gắn đáp án '+answered+'/'+t.count+' câu'+(sections.answerCount?' từ bảng đáp án cuối file':'')+', công thức giữ dạng LaTeX'+(t.errors.length?', còn '+t.errors.length+' câu thiếu nội dung/đáp án báo đỏ trong Tổng quan đề':'')+(folder?', đề sẽ lưu trong thư mục '+folder.name:'')+'. Kiểm tra lại rồi bấm Tiếp tục để lưu nghen.';
   uploadStatus(msg);E('azed-status').textContent=msg;
   E('azed-upload').scrollIntoView({behavior:'smooth',block:'start'});
  }catch(err){
