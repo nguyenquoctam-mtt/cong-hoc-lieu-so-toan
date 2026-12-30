@@ -4512,31 +4512,51 @@ function ltExit(){
 function ltStart(grade,quizArg,retryArg){
  const quiz=quizArg||LT_QUIZ[grade];if(!quiz)return;
  const box=document.getElementById('lt-quiz');
- // Làm quiz: màn hình chỉ có bài quiz và mũi tên trở về.
+ // Làm quiz: màn hình chỉ có bài quiz và mũi tên trở về. Hiện từng câu một, trả lời xong mới qua câu tiếp.
  box.classList.add('quiz-focus-screen');
  document.body.classList.add('quiz-open');
- box.innerHTML='<div class="quiz-focus-inner"><button class="view-back quiz-back" type="button" id="lt-back" aria-label="Trở về danh sách luyện tập"><span class="arrow">←</span> Trở về</button><div class="panel"><h3>✏️ '+ltEsc(quiz.title)+'</h3><div class="note">'+quiz.qs.length+' câu · thang điểm 10 · chọn đáp án rồi nộp bài để chấm điểm ngay nghen.</div>'
- +quiz.qs.map((q,i)=>'<div class="quiz-q"><h4>Câu '+(i+1)+'. '+ltEsc(q[0])+'</h4>'+q[1].map((op,j)=>'<label class="opt"><input type="radio" name="lt-q-'+i+'" value="'+j+'"><span><b>'+LT_LETTERS[j]+'.</b> '+ltEsc(op)+'</span></label>').join('')+'</div>').join('')
- +'<div class="row"><button class="btn" type="button" id="lt-submit">Nộp bài &amp; chấm điểm</button><span class="note" id="lt-progress"></span></div><div id="lt-result"></div></div></div>';
+ const total=quiz.qs.length;
+ const ans=new Array(total).fill(-1);
+ let cur=0;
+ box.innerHTML='<div class="quiz-focus-inner"><button class="view-back quiz-back" type="button" id="lt-back" aria-label="Trở về danh sách luyện tập"><span class="arrow">\u2190</span> Trở về</button><div class="panel"><h3>\u270f\ufe0f '+ltEsc(quiz.title)+'</h3><div class="note">'+total+' câu \u00b7 thang điểm 10 \u00b7 hiện từng câu một, trả lời xong mới qua câu tiếp nghen.</div>'
+ +'<div style="height:10px;border-radius:99px;background:rgba(56,189,248,.18);overflow:hidden;margin:10px 0 4px"><div id="lt-bar" style="height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#0b6fd6,#2ea6ff);transition:width .25s"></div></div>'
+ +'<div id="lt-body"></div>'
+ +'<div class="row" id="lt-nav"><button class="btn alt" type="button" id="lt-prev">\u2190 Câu trước</button><button class="btn" type="button" id="lt-next">Câu tiếp theo \u2192</button><span class="note" id="lt-progress"></span></div><div id="lt-result"></div></div></div>';
  box.scrollTop=0;
  document.getElementById('lt-back').onclick=ltExit;
- const upd=()=>{const n=quiz.qs.filter((q,i)=>document.querySelector('input[name="lt-q-'+i+'"]:checked')).length;document.getElementById('lt-progress').textContent='Đã làm '+n+'/'+quiz.qs.length+' câu';};
- box.querySelectorAll('input[type=radio]').forEach(r=>r.onchange=upd);upd();
- document.getElementById('lt-submit').onclick=()=>{
-  const ans=quiz.qs.map((q,i)=>{const c=document.querySelector('input[name="lt-q-'+i+'"]:checked');return c?Number(c.value):-1;});
-  const un=ans.filter(a=>a<0).length;
-  if(un&&!confirm('Em còn '+un+' câu chưa làm. Nộp bài luôn nghen?'))return;
-  const correct=quiz.qs.filter((q,i)=>ans[i]===q[2]).length;
-  const score=correct/quiz.qs.length*10;
-  try{const qk='congQuizResultsV1';const arr=JSON.parse(localStorage.getItem(qk)||'[]');arr.push({id:'quiz-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),title:quiz.title,score:Math.round(score*100)/100,max:10,correct:correct,total:quiz.qs.length,at:new Date().toISOString()});localStorage.setItem(qk,JSON.stringify(arr.slice(-200)));}catch(e){}
-  document.getElementById('lt-result').innerHTML='<div class="panel"><h3>🎉 Kết quả '+ltEsc(quiz.title)+'</h3><div class="score-big">'+score.toLocaleString('vi-VN',{maximumFractionDigits:2})+' điểm</div><p>Đúng '+correct+'/'+quiz.qs.length+' câu. '+(score>=8?'Giỏi lắm nghen!':score>=5?'Khá rồi, ôn thêm chút nữa nghen!':'Cố lên, xem lại bài giảng rồi làm lại quiz nghen!')+'</p>'
-  +quiz.qs.map((q,i)=>'<div class="quiz-q"><h4>Câu '+(i+1)+'. '+ltEsc(q[0])+' '+(ans[i]===q[2]?'<span class="pill">Đúng</span>':'<span class="pill todo">Sai</span>')+'</h4>'
-   +q[1].map((op,j)=>'<div class="opt '+(j===q[2]?'correct':(j===ans[i]?'wrong':''))+'"><span><b>'+LT_LETTERS[j]+'.</b> '+ltEsc(op)+(j===q[2]?' ✅ đáp án đúng':'')+(j===ans[i]&&j!==q[2]?' ❌ em chọn':'')+'</span></div>').join('')
-   +(ans[i]<0?'<div class="note">Em chưa làm câu này.</div>':'')+'<div class="note">Giải thích: '+ltEsc(q[3])+'</div></div>').join('')
+ const prevBtn=document.getElementById('lt-prev'),nextBtn=document.getElementById('lt-next');
+ function setBtn(btn,on){btn.disabled=!on;btn.style.opacity=on?'':'0.45';btn.style.cursor=on?'':'not-allowed';}
+ function render(){
+  const q=quiz.qs[cur];
+  document.getElementById('lt-body').innerHTML='<div class="quiz-q"><h4>Câu '+(cur+1)+'/'+total+'. '+ltEsc(q[0])+'</h4>'
+   +q[1].map((op,k)=>'<label class="opt"><input type="radio" name="lt-q" value="'+k+'"'+(ans[cur]===k?' checked':'')+'><span><b>'+LT_LETTERS[k]+'.</b> '+ltEsc(op)+'</span></label>').join('')+'</div>';
+  document.getElementById('lt-bar').style.width=Math.round((cur+1)/total*100)+'%';
+  document.getElementById('lt-progress').textContent='Đã trả lời '+ans.filter(a=>a>=0).length+'/'+total+' câu';
+  setBtn(prevBtn,cur>0);
+  nextBtn.textContent=cur===total-1?'Nộp bài & chấm điểm':'Câu tiếp theo \u2192';
+  setBtn(nextBtn,ans[cur]>=0);
+  box.querySelectorAll('input[name="lt-q"]').forEach(r=>r.onchange=()=>{ans[cur]=Number(r.value);setBtn(nextBtn,true);document.getElementById('lt-progress').textContent='Đã trả lời '+ans.filter(a=>a>=0).length+'/'+total+' câu';});
+  box.scrollTop=0;
+ }
+ prevBtn.onclick=()=>{if(cur>0){cur--;render();}};
+ nextBtn.onclick=()=>{
+  if(ans[cur]<0)return;
+  if(cur<total-1){cur++;render();return;}
+  const correct=quiz.qs.filter((q,k)=>ans[k]===q[2]).length;
+  const score=correct/total*10;
+  try{const qk='congQuizResultsV1';const arr=JSON.parse(localStorage.getItem(qk)||'[]');arr.push({id:'quiz-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),title:quiz.title,score:Math.round(score*100)/100,max:10,correct:correct,total:total,at:new Date().toISOString()});localStorage.setItem(qk,JSON.stringify(arr.slice(-200)));}catch(e){}
+  document.getElementById('lt-body').innerHTML='';
+  document.getElementById('lt-nav').style.display='none';
+  document.getElementById('lt-bar').style.width='100%';
+  document.getElementById('lt-result').innerHTML='<div class="panel"><h3>\U0001f389 Kết quả '+ltEsc(quiz.title)+'</h3><div class="score-big">'+score.toLocaleString('vi-VN',{maximumFractionDigits:2})+' điểm</div><p>Đúng '+correct+'/'+total+' câu. '+(score>=8?'Giỏi lắm nghen!':score>=5?'Khá rồi, ôn thêm chút nữa nghen!':'Cố lên, xem lại bài giảng rồi làm lại quiz nghen!')+'</p>'
+  +quiz.qs.map((q,k)=>'<div class="quiz-q"><h4>Câu '+(k+1)+'. '+ltEsc(q[0])+' '+(ans[k]===q[2]?'<span class="pill">Đúng</span>':'<span class="pill todo">Sai</span>')+'</h4>'
+   +q[1].map((op,m)=>'<div class="opt '+(m===q[2]?'correct':(m===ans[k]?'wrong':''))+'"><span><b>'+LT_LETTERS[m]+'.</b> '+ltEsc(op)+(m===q[2]?' \u2705 đáp án đúng':'')+(m===ans[k]&&m!==q[2]?' \u274c em chọn':'')+'</span></div>').join('')
+   +'<div class="note">Giải thích: '+ltEsc(q[3])+'</div></div>').join('')
   +'<div class="row"><button class="btn alt" type="button" id="lt-retry">Làm lại quiz</button></div></div>';
-  box.scrollTo({top:document.getElementById('lt-result').offsetTop-70,behavior:'smooth'});
+  box.scrollTop=0;
   document.getElementById('lt-retry').onclick=()=>retryArg?retryArg():ltStart(grade);
  };
+ render();
 }
 document.querySelectorAll('[data-lt-quiz]').forEach(b=>b.onclick=()=>ltStart(b.dataset.ltQuiz));
 function ltOpenCustom(grade,key,title,seed,count){
