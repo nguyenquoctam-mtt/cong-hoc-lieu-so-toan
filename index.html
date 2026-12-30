@@ -8840,7 +8840,7 @@ function section(title,type,count,pointsEach){
 function templateSections(){
  return [
   section('PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn (3,0 điểm). Thí sinh trả lời từ câu 1 đến câu 12. Mỗi câu hỏi thí sinh chỉ chọn một phương án.','single',12,0.25),
-  section('PHẦN II. Câu trắc nghiệm đúng sai (4,0 điểm). Thí sinh trả lời từ câu 13 đến câu 16. Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn đúng hoặc sai.','truefalse',4,1),
+  section('PHẦN II. Câu trắc nghiệm đúng sai (4,0 điểm). Thí sinh trả lời từ câu 1 đến câu 4. Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn đúng hoặc sai.','truefalse',4,1),
   section('PHẦN III. Câu trắc nghiệm trả lời ngắn (3,0 điểm). Thí sinh trả lời từ câu 1 đến câu 3.','short',3,1)
  ];
 }
@@ -8859,7 +8859,7 @@ function normalizeQ(q){
 function normalizeSections(exam){
  if(exam&&Array.isArray(exam.sections)&&exam.sections.length){
   return exam.sections.map(function(s){
-   return {id:s.id||uid(),title:s.title||'Tiêu đề nhóm',fixed:s.fixed!==false,
+   return {id:s.id||uid(),title:String(s.title||'Tiêu đề nhóm').replace('từ câu 13 đến câu 16','từ câu 1 đến câu 4'),fixed:s.fixed!==false,
     questions:(Array.isArray(s.questions)?s.questions:[]).map(normalizeQ)};
   });
  }
@@ -8870,7 +8870,7 @@ function normalizeSections(exam){
 function allQuestions(){var out=[];(state?state.sections:[]).forEach(function(s,si){s.questions.forEach(function(q,qi){out.push({s:s,si:si,q:q,qi:qi});});});return out;}
 function displayNo(si,qi){
  var sec=state.sections[si];
- var restart=sec.questions.length&&sec.questions.every(function(q){return q.type==='short'||q.type==='essay';});
+ var restart=sec.questions.length&&sec.questions.every(function(q){return q.type!=='single';});
  if(restart)return qi+1;
  var n=0;for(var i=0;i<si;i++)n+=state.sections[i].questions.length;return n+qi+1;
 }
@@ -9202,7 +9202,7 @@ function examPrintHtml(exam,code,shuffle){
  secs.forEach(function(s,si){
   h+='<h3>'+esc(s.title)+'</h3>';
   s.questions.forEach(function(q,qi){
-   var no=(q.type==='short'||q.type==='essay')?qi+1:null;
+   var no=(q.type!=='single')?qi+1:null;
    if(no==null){no=qi+1;for(var i=0;i<si;i++)no+=secs[i].questions.length;}
    h+='<p><b>Câu '+no+'.</b> '+esc(q.text)+'<br>';
    if(q.type==='single'){h+=q.options.map(function(o,j){return LETTERS[j]+'. '+esc(o);}).join('&nbsp;&nbsp;&nbsp;');keys.push(no+LETTERS[q.answer]);}
