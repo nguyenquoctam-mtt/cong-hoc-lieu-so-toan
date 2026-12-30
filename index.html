@@ -1015,7 +1015,6 @@ window.zaloShare=function(text,url,statusEl){
 <button class="btn small alt hidden" type="button" id="members-open">📋 Danh sách đăng ký</button>
 <button class="btn small alt hidden" type="button" id="auth-logout">Đăng xuất</button>
 <button class="btn small alt" type="button" id="share-open">↗ Chia sẻ</button>
-<button class="btn small zalo" type="button" id="share-zalo" title="Chia sẻ trang qua Zalo">💬 Chia sẻ Zalo</button>
 </div>
 <div class="auth-toast" id="auth-toast" role="status" aria-live="polite" aria-atomic="true" hidden>
 <div class="auth-toast-ic" id="auth-toast-icon" aria-hidden="true">✅</div>
@@ -7012,7 +7011,6 @@ $('share-open').onclick=function(){
 $('share-close').onclick=function(){$('share-modal').classList.remove('open');};
 $('share-modal').addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});
 $('share-copy').onclick=function(){var done=function(){$('share-status').textContent='Đã sao chép link, gửi Zalo/Facebook cho học sinh nghen.';};if(navigator.clipboard)navigator.clipboard.writeText(shareUrl).then(done);else{$('share-url').select();document.execCommand('copy');done();}};
-$('share-zalo').onclick=function(){window.zaloShare('Cổng Học Liệu Số Toán — Thầy Tâm: bài giảng, luyện tập, đề thi Toán 10, 11, 12 nghen!',shareUrl,$('share-status'));};
 $('share-zalo-modal').onclick=function(){window.zaloShare('Cổng Học Liệu Số Toán — Thầy Tâm: bài giảng, luyện tập, đề thi Toán 10, 11, 12 nghen!',shareUrl,$('share-status'));};
 $('share-native').onclick=function(){if(navigator.share)navigator.share({title:'Cổng Học Liệu Số Toán — Thầy Tâm',text:'Bài giảng, luyện tập, đề thi Toán 10, 11, 12 của Thầy Tâm nghen!',url:shareUrl}).catch(function(){});else $('share-copy').click();};
 init();
