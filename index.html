@@ -2318,6 +2318,24 @@ const GB_KEY='congHocLieuGiaoBaiV1';
 let gb={classes:[],exams:[],assignments:[],submissions:[],folders:[],groups:[],teachers:[],permissions:[],currentTeacherId:''};
 try{const raw=localStorage.getItem(GB_KEY);if(raw)gb=Object.assign(gb,JSON.parse(raw));}catch(e){}
 ['classes','exams','assignments','submissions','folders','groups','teachers'].forEach(k=>{if(!Array.isArray(gb[k]))gb[k]=[];});
+/* Xóa vĩnh viễn thư mục/file Đề thi · Giao bài: sổ đen id đã xóa lưu
+   riêng ngoài dữ liệu giao bài, nên tải lại trang, cập nhật bản mới,
+   xóa toàn bộ dữ liệu hay nhập lại file JSON cũ cũng không tự tạo lại
+   thư mục mặc định/file mẫu đã xóa. Dữ liệu chưa xóa giữ nguyên. */
+const GB_DELETED_KEY='congHocLieuGiaoBaiDeletedV1';
+let gbDeleted={folders:[],exams:[]};
+try{const d=JSON.parse(localStorage.getItem(GB_DELETED_KEY)||'{}');if(Array.isArray(d.folders))gbDeleted.folders=d.folders.filter(Boolean);if(Array.isArray(d.exams))gbDeleted.exams=d.exams.filter(Boolean);}catch(e){}
+['deletedFolderIds','deletedExamIds'].forEach((k,i)=>{const kind=i?'exams':'folders';if(Array.isArray(gb[k]))gb[k].forEach(id=>{if(id&&!gbDeleted[kind].includes(id))gbDeleted[kind].push(id);});});
+(gb.folders||[]).forEach(f=>{if(f&&f.deleted&&f.id&&!gbDeleted.folders.includes(f.id))gbDeleted.folders.push(f.id);});
+if(gb.seededTo12Phan1V2){for(let i=1;i<=12;i++){const id='seed-to12-ck1-phan1-'+i;if(!(gb.exams||[]).some(e=>e.id===id)&&!gbDeleted.exams.includes(id))gbDeleted.exams.push(id);}}
+function gbDeletedSave(){try{localStorage.setItem(GB_DELETED_KEY,JSON.stringify(gbDeleted));}catch(e){}gb.deletedFolderIds=[...gbDeleted.folders];gb.deletedExamIds=[...gbDeleted.exams];}
+function gbIsDeleted(kind,id){return !!id&&gbDeleted[kind].includes(id);}
+function gbMarkDeleted(kind,ids){(Array.isArray(ids)?ids:[ids]).forEach(id=>{if(id&&!gbDeleted[kind].includes(id))gbDeleted[kind].push(id);});gbDeletedSave();}
+function gbPruneDeleted(){let changed=false;const nf=(gb.folders||[]).filter(f=>!gbIsDeleted('folders',f&&f.id));if(nf.length!==(gb.folders||[]).length){gb.folders=nf;changed=true;}const ne=(gb.exams||[]).filter(e=>!gbIsDeleted('exams',e&&e.id));if(ne.length!==(gb.exams||[]).length){gb.exams=ne;changed=true;}return changed;}
+gbDeletedSave();gbPruneDeleted();
+window.gbMarkDeleted=gbMarkDeleted;window.gbIsDeleted=gbIsDeleted;
+const AZ_DEFAULT_FOLDER_IDS=['folder-kho-chung','folder-toan-10','folder-toan-11','folder-toan-12','folder-to12-ck1','folder-to12-gk2','folder-to12-ck2','folder-to12-gk1','folder-to12-ck1-phan-1','folder-kiem-tra','folder-on-tap'];
+const AZ_SEED_EXAM_IDS=Array.from({length:12},(_,i)=>'seed-to12-ck1-phan1-'+(i+1));
 const $=id=>document.getElementById(id);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -2359,7 +2377,7 @@ function gbRender(){
  $('gb-assignments').innerHTML=gb.assignments.length?[...gb.assignments].reverse().map(a=>{const c=classById(a.classId),t=targets(a),done=t.filter(st=>subOf(a.id,st.id)?.done).length;const scores=t.map(st=>subOf(a.id,st.id)?.score).filter(x=>x!=null);const avg=scores.length?scores.reduce((s,x)=>s+x,0)/scores.length:null;return `<div class="item"><h4>${esc(a.title)} <span class="pill">📁 ${esc(window.azResOwnerName?window.azResOwnerName(a):'Thầy Tâm')}</span> <span class="pill ${done<t.length?'todo':''}">${done}/${t.length} đã nộp</span>${avg!=null?` <span class="pill">Điểm TB ${fmtScore(avg)}</span>`:''} <span class="pill">${a.type==='exam'?'Trắc nghiệm':'Qua link'}</span>${a.subject?` <span class="pill">📚 ${esc(a.subject)}</span>`:''}</h4><div class="note">Lớp ${esc(c?c.name:'(đã xoá)')} · ${a.mode==='students'?'Giao theo tên: '+t.map(st=>esc(st.name)).join(', '):'Giao cả lớp'}${a.due?' · Hạn: '+esc(new Date(a.due).toLocaleString('vi-VN')):''}</div>${a.desc?`<p>${esc(a.desc)}</p>`:''}<div class="note">${t.map(st=>{const x=subOf(a.id,st.id);return esc(st.name)+': '+(x?.done?'✅ đã nộp'+(x.score!=null?' · '+fmtScore(x.score)+' điểm ('+x.correct+'/'+x.total+' câu)':''):'⏳ chưa nộp');}).join('<br>')}</div><div class="row" style="margin-top:8px"><button class="btn small alt" data-stats="${a.id}">Thống kê</button><button class="btn small danger" data-del-assign="${a.id}">Xoá bài giao</button></div></div>`;}).join(''):'<p class="note">Chưa giao bài nào.</p>';
  document.querySelectorAll('[data-del-class]').forEach(b=>b.onclick=()=>{if(confirm('Xoá lớp này cùng bài giao liên quan?')){gb.assignments=gb.assignments.filter(a=>a.classId!==b.dataset.delClass);gb.classes=gb.classes.filter(c=>c.id!==b.dataset.delClass);(gb.groups||[]).forEach(g=>g.classIds=(g.classIds||[]).filter(id=>id!==b.dataset.delClass));gbSave();gbRender();}});
  document.querySelectorAll('[data-add-students]').forEach(b=>b.onclick=()=>{const c=classById(b.dataset.addStudents),add=parseStudents($('gb-students').value);if(!add.length)return alert('Nhập danh sách học sinh vào ô ở mục 1 trước nghen.');c.students.push(...add);$('gb-students').value='';gbSave();gbRender();});
- document.querySelectorAll('[data-del-exam]').forEach(b=>b.onclick=()=>{if(confirm('Xoá đề này? Bài giao dùng đề này vẫn giữ nhưng học sinh không mở được đề.')){gb.exams=gb.exams.filter(e=>e.id!==b.dataset.delExam);gbSave();gbRender();}});
+ document.querySelectorAll('[data-del-exam]').forEach(b=>b.onclick=()=>{if(confirm('Xoá đề này? Bài giao dùng đề này vẫn giữ nhưng học sinh không mở được đề.')){gbMarkDeleted('exams',b.dataset.delExam);gb.exams=gb.exams.filter(e=>e.id!==b.dataset.delExam);gbSave();gbRender();}});
  document.querySelectorAll('[data-use-exam]').forEach(b=>b.onclick=()=>{$('gb-assign-type').value='exam';$('gb-assign-exam').value=b.dataset.useExam;document.getElementById('gb-assign-class').scrollIntoView({behavior:'smooth',block:'center'});});
  document.querySelectorAll('[data-del-assign]').forEach(b=>b.onclick=()=>{if(confirm('Xoá bài giao này?')){gb.assignments=gb.assignments.filter(a=>a.id!==b.dataset.delAssign);gb.submissions=gb.submissions.filter(x=>x.assignmentId!==b.dataset.delAssign);gbSave();gbRender();}});
  document.querySelectorAll('[data-stats]').forEach(b=>b.onclick=()=>{$('gb-stats-assign').value=b.dataset.stats;gbShowStats();document.getElementById('gb-stats').scrollIntoView({behavior:'smooth'});});
@@ -2451,9 +2469,9 @@ function download(name,text,type){const a=document.createElement('a');a.href=URL
 function csv(rows){return '\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');}
 $('gb-export-scores').onclick=()=>{const a=gb.assignments.find(x=>x.id===$('gb-stats-assign').value);if(!a)return alert('Chưa có bài giao.');const c=classById(a.classId);const rows=[['Lớp','Bài tập','Học sinh','Mã','Trạng thái','Điểm','Số câu đúng','Tổng số câu','Thời gian nộp']];targets(a).forEach(st=>{const x=subOf(a.id,st.id);rows.push([c?c.name:'',a.title,st.name,st.code||'',x?.done?'Đã nộp':'Chưa nộp',x?.score!=null?fmtScore(x.score):'',x?.correct??'',x?.total??'',x?.submittedAt||'']);});download('bang-diem.csv',csv(rows),'text/csv;charset=utf-8');};
 $('gb-export').onclick=()=>download('giao-bai-tap-du-lieu.json',JSON.stringify(gb,null,2),'application/json');
-$('gb-import').onchange=e=>{const file=e.target.files[0];if(!file)return;file.text().then(t=>{try{const d=JSON.parse(t);['classes','exams','assignments','submissions','folders','groups','teachers'].forEach(k=>{(d[k]||[]).forEach(x=>{if(!gb[k].some(y=>y.id===x.id))gb[k].push(x);});});gbSave();gbRender();alert('Đã nhập dữ liệu.');}catch(err){alert('File JSON không đúng định dạng.');}});};
+$('gb-import').onchange=e=>{const file=e.target.files[0];if(!file)return;file.text().then(t=>{try{const d=JSON.parse(t);(d.deletedFolderIds||[]).forEach(id=>gbMarkDeleted('folders',id));(d.deletedExamIds||[]).forEach(id=>gbMarkDeleted('exams',id));['classes','exams','assignments','submissions','folders','groups','teachers'].forEach(k=>{(d[k]||[]).forEach(x=>{if(!gb[k].some(y=>y.id===x.id)&&!((k==='folders'||k==='exams')&&gbIsDeleted(k,x.id)))gb[k].push(x);});});gbPruneDeleted();gbSave();gbRender();alert('Đã nhập dữ liệu.');}catch(err){alert('File JSON không đúng định dạng.');}});};
 $('gb-export-csv').onclick=()=>{const rows=[['Lớp','Bài tập','Học sinh','Mã','Trạng thái','Điểm','Đúng/Tổng','Ghi chú/link nộp','Thời gian nộp']];gb.assignments.forEach(a=>{const c=classById(a.classId);targets(a).forEach(st=>{const x=subOf(a.id,st.id);rows.push([c?c.name:'',a.title,st.name,st.code||'',x?.done?'Đã nộp':'Chưa nộp',x?.score!=null?fmtScore(x.score):'',x?.total?x.correct+'/'+x.total:'',x?.note||'',x?.submittedAt||'']);});});download('ket-qua-nop-bai.csv',csv(rows),'text/csv;charset=utf-8');};
-$('gb-clear').onclick=()=>{if(confirm('Xoá toàn bộ lớp, đề, bài giao và bài nộp trên trình duyệt này?')){stopTimer();gbQuizFocusClose();gb={classes:[],exams:[],assignments:[],submissions:[],folders:[],groups:[],teachers:[],permissions:[],currentTeacherId:''};gbSave();gbRender();if(window.azTeacherRender)window.azTeacherRender();$('gb-student-tasks').innerHTML='';$('gb-quiz').innerHTML='';$('gb-stats').innerHTML='';}};
+$('gb-clear').onclick=()=>{if(confirm('Xoá toàn bộ lớp, đề, bài giao và bài nộp trên trình duyệt này? Thư mục/file đã xóa sẽ không tự hiện lại khi cập nhật trang nghen.')){stopTimer();gbQuizFocusClose();gbMarkDeleted('folders',[...gb.folders.map(f=>f.id),...AZ_DEFAULT_FOLDER_IDS]);gbMarkDeleted('exams',[...gb.exams.map(e=>e.id),...AZ_SEED_EXAM_IDS]);gb={classes:[],exams:[],assignments:[],submissions:[],folders:[],groups:[],teachers:[],permissions:[],currentTeacherId:'',seededTo12Phan1:true,seededTo12Phan1V2:true};gbDeletedSave();gbSave();gbRender();if(window.azTeacherRender)window.azTeacherRender();$('gb-student-tasks').innerHTML='';$('gb-quiz').innerHTML='';$('gb-stats').innerHTML='';}};
 gbRender();
 
 </script>
@@ -2491,7 +2509,7 @@ async function azHandleFile(file){if(!file)return;const ext=file.name.split('.')
    const zip=await JSZip.loadAsync(file);const xml=await zip.file('word/document.xml').async('string');
    const text=xml.replace(/<\/w:p>/g,'\n').replace(/<w:tab[^>]*\/>/g,' ').replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/\n{3,}/g,'\n\n').trim();
    azFillExamText(text,title);return;}
-  if(ext==='json'){$('gb-import').files;const d=JSON.parse(await file.text());['classes','exams','assignments','submissions','folders','groups','teachers'].forEach(k=>{(d[k]||[]).forEach(x=>{if(!gb[k].some(y=>y.id===x.id))gb[k].push(x);});});gbSave();gbRender();azStatus('Đã nhập dữ liệu JSON: lớp, đề, bài giao và bài nộp được gộp vào trang.');return;}
+  if(ext==='json'){$('gb-import').files;const d=JSON.parse(await file.text());(d.deletedFolderIds||[]).forEach(id=>gbMarkDeleted('folders',id));(d.deletedExamIds||[]).forEach(id=>gbMarkDeleted('exams',id));['classes','exams','assignments','submissions','folders','groups','teachers'].forEach(k=>{(d[k]||[]).forEach(x=>{if(!gb[k].some(y=>y.id===x.id)&&!((k==='folders'||k==='exams')&&gbIsDeleted(k,x.id)))gb[k].push(x);});});gbPruneDeleted();gbSave();gbRender();azStatus('Đã nhập dữ liệu JSON: lớp, đề, bài giao và bài nộp được gộp vào trang.');return;}
   if(ext==='pdf'){azStatus('<b>PDF: đang phát triển</b> — trang chưa trích xuất trực tiếp PDF. Thầy chuyển PDF sang Word/text/Excel hoặc copy nội dung dán vào ô soạn đề, trang tạo đề và chấm tự động ngay nghen.');return;}
   if(file.type.startsWith('image/')){azStatus('<b>Nhận dạng đề từ ảnh (OCR, cả viết tay): đang phát triển.</b> Hiện tại thầy gõ/dán nội dung câu hỏi vào ô soạn đề hoặc soạn trực quan, trang vẫn tạo đề và chấm tự động đầy đủ.');return;}
   if(['zip','azt'].includes(ext)){azStatus('<b>File .'+ext+': đang phát triển.</b> Thầy giải nén và chọn file .docx/.xlsx/.txt bên trong để tạo đề ngay nghen.');return;}
@@ -2580,7 +2598,7 @@ window.azResOwnerName=azResOwnerName;window.azResOwnerKey=azResOwnerKey;
 function azFolders(){const saved=gb.folders||[];
  const merged=AZ_DEFAULT_FOLDERS.map((d,i)=>{const o=saved.find(f=>f&&f.id===d.id);return {...d,...(o||{}),order:(o&&typeof o.order==='number')?o.order:i*10};});
  const custom=saved.filter(f=>f&&f.name&&!AZ_DEFAULT_FOLDERS.some(d=>d.id===f.id)).map((f,i)=>({...f,order:typeof f.order==='number'?f.order:100+i*10}));
- return [...merged,...custom].filter(f=>f.name&&!f.deleted).sort((a,b)=>a.order-b.order);}
+ return [...merged,...custom].filter(f=>f.name&&!f.deleted&&!gbIsDeleted('folders',f.id)).sort((a,b)=>a.order-b.order);}
 function azFolderSave(folder){const i=(gb.folders||[]).findIndex(f=>f.id===folder.id);if(i>=0)gb.folders[i]=folder;else gb.folders.push(folder);gbSave();}
 let azFolderMenuId='';
 function azCloseFolderMenu(){const m=$('az-folder-menu');if(m)m.classList.add('hidden');azFolderMenuId='';document.querySelectorAll('[data-az-folder-menu]').forEach(b=>b.setAttribute('aria-expanded','false'));}
@@ -2607,9 +2625,11 @@ async function azFolderAction(action,id){const f=azFolders().find(x=>x.id===id);
   azDashRender();st.textContent='Đã sao chép thư mục thành “'+name+'” (sao chép thư mục lọc, đề thi giữ nguyên).';}
  else if(action==='cut'){gb.cutFolderId=f.id;gbSave();azDashRender();
   st.textContent='Đã cắt thư mục “'+f.name+'”. Bấm “Dán vào cuối danh sách” ở thanh phía trên bảng để dán, hoặc Hủy cắt.';}
- else if(action==='delete'){if(!confirm('Xóa thư mục “'+f.name+'”? Đề thi trong thư mục không bị xóa nghen.'))return;
+ else if(action==='delete'){if(!confirm('Xóa vĩnh viễn thư mục “'+f.name+'” cùng thư mục con? Cập nhật trang cũng không tự hiện lại. Đề thi trong thư mục không bị xóa nghen.'))return;
   if(azDashFolder===f.id)azDashFolder='';if(gb.cutFolderId===f.id)delete gb.cutFolderId;
-  azFolderSave({...f,deleted:true});azFolders().filter(x=>x.parentId===f.id).forEach(x=>azFolderSave({...x,deleted:true}));azDashRender();st.textContent='Đã xóa thư mục “'+f.name+'”. Đề thi vẫn còn trong danh sách Tất cả.';}}
+  const allF=azFolders(),goneIds=[f.id];let grew=true;
+  while(grew){grew=false;allF.forEach(x=>{if(x.parentId&&goneIds.includes(x.parentId)&&!goneIds.includes(x.id)){goneIds.push(x.id);grew=true;}});}
+  gbMarkDeleted('folders',goneIds);gbPruneDeleted();gbSave();azDashRender();st.textContent='Đã xóa vĩnh viễn thư mục “'+f.name+'”, cập nhật trang cũng không tự hiện lại. Đề thi vẫn còn trong danh sách Tất cả.';}}
 document.querySelectorAll('[data-az-folder-action]').forEach(b=>b.onclick=()=>azFolderAction(b.dataset.azFolderAction,azFolderMenuId));
 $('az-folder-paste').onclick=()=>{const f=azFolders().find(x=>x.id===gb.cutFolderId);if(!f)return;
  const maxOrder=Math.max(0,...azFolders().map(x=>x.order||0));azFolderSave({...f,order:maxOrder+10});delete gb.cutFolderId;gbSave();azDashRender();
@@ -2623,11 +2643,11 @@ function azExamSubmitted(e){const ids=new Set(azExamAssignments(e).map(a=>a.id))
 function azRelTime(iso){if(!iso)return '—';const d=new Date(iso);if(isNaN(d))return '—';const days=Math.floor((Date.now()-d.getTime())/86400000);if(days<=0)return 'Hôm nay';if(days===1)return '1 ngày trước';return days+' ngày trước';}
 function azDate(iso){if(!iso)return '—';const d=new Date(iso);return isNaN(d)?'—':d.toLocaleDateString('vi-VN');}
 function azSeedTo12Phan1(){
- let changed=false;
+ let changed=gbPruneDeleted();
  gb.exams.forEach(e=>{if(!Array.isArray(e.questions)){e.questions=[];changed=true;}});
  if(!gb.seededTo12Phan1V2){gb.seededTo12Phan1=true;gb.seededTo12Phan1V2=true;changed=true;
   const titles=['T012-CK1-PHẦN 1-CÂU 1-TÂM ĐỐI XỨNG','T012-CK1-PHẦN 1-CÂU 2-TIỆM CẬN XIÊN','T012-CK1-PHẦN 1-CÂU 3-TOẠ ĐỘ VÉCTƠ','T012-CK1-PHẦN 1-CÂU 4-CHO HÀM SỐ','T012-CK1-PHẦN 1-CÂU 5-CHO BBT-TÍNH','T012-CK1-PHẦN 1-CÂU 6-CHO VECTO','T012-CK1-PHẦN 1-CÂU 7-CHO ĐỒ THỊ','T012-CK1-PHẦN 1-CÂU 8-CHO ĐỒ THỊ','T012-CK1-PHẦN 1-CÂU 9-TÌM TOẠ ĐỘ ĐIỂM THOẢ YÊU CẦU','T012-CK1-PHẦN 1-CÂU 10-KHOẢNG CÁCH','T012-CK1-PHẦN 1-CÂU 11-CHO 2 VECTO-TÌM TỔNG HIỆU CỦA 2 VT','T012-CK1-PHẦN 1-CÂU 12-HỢP LỰC'];
-  titles.forEach((title,i)=>{const old=gb.exams.find(e=>e.title===title||e.id==='seed-to12-ck1-phan1-'+(i+1));
+  titles.forEach((title,i)=>{if(gbIsDeleted('exams','seed-to12-ck1-phan1-'+(i+1)))return;const old=gb.exams.find(e=>e.title===title||e.id==='seed-to12-ck1-phan1-'+(i+1));
    if(old){if(!old.folderId)old.folderId='folder-to12-ck1-phan-1';if(!old.grade)old.grade='Toán 12';}
    else gb.exams.push({id:'seed-to12-ck1-phan1-'+(i+1),title,grade:'Toán 12',duration:0,questions:[],folderId:'folder-to12-ck1-phan-1',published:false,createdAt:new Date(Date.now()-(12-i)*60000).toISOString()});});}
  if(changed)gbSave();}
@@ -2687,7 +2707,7 @@ async function azExamAction(action,id){const e=examById(id);if(action!=='more')a
   const copy=JSON.parse(JSON.stringify(e));copy.id=uid();copy.title=title;copy.published=false;copy.createdAt=new Date().toISOString();copy.questions.forEach(q=>q.id=uid());gb.exams.push(copy);gbSave();gbRender();st.textContent='Đã sao chép đề thành “'+title+'”.';}
  else if(action==='cut'){gb.cutExamId=e.id;gbSave();azDashRender();st.textContent='Đã cắt đề “'+e.title+'”. Mở thư mục đích rồi bấm “Dán vào thư mục đang mở”, hoặc Hủy cắt.';}
  else if(action==='delete'||action==='delete-more'){if(!confirm('Xóa đề “'+e.title+'”? Bài giao dùng đề này vẫn giữ nhưng học sinh không mở được đề.'))return;
-  gb.exams=gb.exams.filter(x=>x.id!==e.id);if(gb.cutExamId===e.id)delete gb.cutExamId;gbSave();gbRender();st.textContent='Đã xóa đề “'+e.title+'”.';}
+  gbMarkDeleted('exams',e.id);gb.exams=gb.exams.filter(x=>x.id!==e.id);if(gb.cutExamId===e.id)delete gb.cutExamId;gbSave();gbRender();st.textContent='Đã xóa vĩnh viễn đề “'+e.title+'”, cập nhật trang cũng không tự hiện lại.';}
  else if(action==='preview'){azShowExamDetail('<h3>👁 Xem trước — '+esc(e.title)+'</h3><p class="note">Bản xem trước như học sinh thấy, chưa hiện đáp án đúng. '+esc(e.grade||'')+' · '+e.questions.length+' câu · '+(e.duration?e.duration+' phút':'Không giới hạn giờ')+'</p>'+(e.questions.length?e.questions.map((q,i)=>'<div class="quiz-q"><h4>Câu '+(i+1)+'. '+esc(q.text)+'</h4>'+q.options.map((op,j)=>'<label class="opt"><input type="radio" name="az-preview-'+i+'" value="'+j+'"><span><b>'+LETTERS[j]+'.</b> '+esc(op)+'</span></label>').join('')+'</div>').join(''):'<p class="note">Đề này chưa nhập nội dung câu hỏi. Bấm ⋮ → Chỉnh sửa để nhập trước nghen.</p>'));}
  else if(action==='move-folder'){const folders=azFolders();
   const d=azShowExamDetail('<h3>📁 Chuyển vào thư mục — '+esc(e.title)+'</h3><div class="form"><label class="wide">Thư mục đích<select id="az-mv-folder"><option value="">Tất cả (không thuộc thư mục)</option>'+folders.map(f=>'<option value="'+f.id+'">'+esc(azFolderPath(f))+'</option>').join('')+'</select></label></div><div class="row" style="margin-top:12px"><button class="azbtn primary" type="button" id="az-mv-save">Chuyển vào thư mục</button></div>');
@@ -2831,7 +2851,7 @@ function azDashRender(){azSeedTo12Phan1();azFillFolderSelects();
 }
 $('az-dash-q').oninput=azDashRender;
 $('az-create-btn').onclick=()=>azOpenQuickExam();
-$('az-bank-btn').onclick=()=>{azOwnerFolder='__owner__';azDashFolder='folder-kho-chung';azDashRender();azScroll('az-hub');azStatus('Ngân hàng chung: chọn file đề, soạn trực quan, theo ma trận hoặc từ Excel để tạo đề mới nghen.');};
+$('az-bank-btn').onclick=()=>{azOwnerFolder='__owner__';azDashFolder=gbIsDeleted('folders','folder-kho-chung')?'':'folder-kho-chung';azDashRender();azScroll('az-hub');azStatus('Ngân hàng chung: chọn file đề, soạn trực quan, theo ma trận hoặc từ Excel để tạo đề mới nghen.');};
 function azCloseCreateFolderMenu(){const m=$('az-create-folder-menu');if(m)m.classList.add('hidden');const b=$('az-folder-btn');if(b)b.setAttribute('aria-expanded','false');}
 function azAddFolder(name,parent,grade){name=String(name||'').trim();if(!name)return null;
  const existing=azFolders().find(f=>f.name.toLowerCase()===name.toLowerCase()&&(f.parentId||'')===((parent&&parent.id)||''));
@@ -2915,7 +2935,7 @@ document.querySelectorAll('[data-az-bulk]').forEach(b=>b.onclick=()=>{const list
  else if(b.dataset.azBulk==='move-folder'){const folder=azPickedFolder('az-bulk-folder');list.forEach(e=>{e.folderId=folder?folder.id:undefined;if(folder&&folder.grade)e.grade=folder.grade;});st.textContent='Đã chuyển '+list.length+' đề đã chọn vào '+azFolderDestText(folder)+'.';}
  else if(b.dataset.azBulk==='copy'){const destFolder=azPickedFolder('az-bulk-folder');list.forEach(e=>{const copy=JSON.parse(JSON.stringify(e));copy.id=uid();copy.title=e.title+' - Bản sao';copy.published=false;copy.createdAt=new Date().toISOString();copy.questions.forEach(q=>q.id=uid());if(destFolder){copy.folderId=destFolder.id;if(destFolder.grade)copy.grade=destFolder.grade;}gb.exams.push(copy);});st.textContent='Đã sao chép '+list.length+' đề đã chọn'+(destFolder?' vào '+azFolderDestText(destFolder):'')+'.';}
  else if(b.dataset.azBulk==='export'){const rows=[['Đề thi','Khối','Số câu','Trạng thái','Số bài đã nộp','Thời gian tạo','Giá đề thi']];list.forEach(e=>rows.push([e.title,e.grade||'',e.questions.length,azExamStatusText(e),azExamSubmitted(e),e.createdAt||'',e.price||'Miễn phí']));download('de-thi-da-chon.csv',csv(rows),'text/csv;charset=utf-8');st.textContent='Đã xuất CSV '+list.length+' đề đã chọn.';return;}
- else if(b.dataset.azBulk==='delete'){if(!confirm('Xóa '+list.length+' đề đã chọn?'))return;const ids=new Set(list.map(e=>e.id));gb.exams=gb.exams.filter(e=>!ids.has(e.id));st.textContent='Đã xóa '+list.length+' đề đã chọn.';}
+ else if(b.dataset.azBulk==='delete'){if(!confirm('Xóa '+list.length+' đề đã chọn?'))return;const ids=new Set(list.map(e=>e.id));gbMarkDeleted('exams',[...ids]);gb.exams=gb.exams.filter(e=>!ids.has(e.id));st.textContent='Đã xóa vĩnh viễn '+list.length+' đề đã chọn, cập nhật trang cũng không tự hiện lại.';}
  gbSave();gbRender();azBulkRefresh();});
 $('az-check-all').onchange=e=>{document.querySelectorAll('.az-row-check').forEach(c=>c.checked=e.target.checked);azBulkRefresh();};
 $('az-view-list').onclick=()=>{gb.azView='list';gbSave();azDashRender();};
@@ -8379,8 +8399,10 @@ function snapshot(){
  return snap;
 }
 var prev=snapshot();
+function isDeletedRes(k,id){try{var d=JSON.parse(localStorage.getItem('congHocLieuGiaoBaiDeletedV1')||'{}');var list=k==='folders'?d.folders:(k==='exams'?d.exams:null);return !!(list&&list.indexOf(id)>=0);}catch(e){return false;}}
 function guardSave(){
  if(typeof gb==='undefined')return;
+ ['folders','exams'].forEach(function(k){if(Array.isArray(gb[k]))gb[k]=gb[k].filter(function(it){return !(it&&it.id&&isDeletedRes(k,it.id));});});
  var id=myId(),blocked=[];
  if(isOwner()){
   COLS.forEach(function(k){(gb[k]||[]).forEach(function(it){if(it&&!ownerOf(it)){it.ownerEmail=(me()&&me().email)||'';it.ownerName='Thầy Tâm';}});});
@@ -8405,7 +8427,7 @@ function guardSave(){
    });
    prev[k].forEach(function(old){ /* bị xóa */
     if(old&&old.id&&!seen[old.id]){
-     if(ownerOf(old)!==id){gb[k].push(clone([old])[0]);blocked.push(LABEL[k]);}
+     if(ownerOf(old)!==id&&!isDeletedRes(k,old.id)){gb[k].push(clone([old])[0]);blocked.push(LABEL[k]);}
     }
    });
   });
