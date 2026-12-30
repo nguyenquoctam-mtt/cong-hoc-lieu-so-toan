@@ -1,4 +1,4 @@
-const CACHE = 'toan-thay-tam-v31';
+const CACHE = 'toan-thay-tam-v32';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));
@@ -11,6 +11,7 @@ self.addEventListener('fetch', event => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.endsWith('.apk')) return; // tải APK cài app: để trình duyệt tải trực tiếp bản mới
   if (req.mode === 'navigate') {
     event.respondWith(fetch(req).then(res => {
       const copy = res.clone();

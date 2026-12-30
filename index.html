@@ -839,7 +839,7 @@ body.az-panel-open #az-back{visibility:hidden}
 .scan-wrap{max-width:780px;margin-inline:auto}
 
 /* ===== PWA + link giao bài ===== */
-body.in-section #pwa-install-btn,body.in-section #apk-download-btn{display:none!important}
+body.in-section #pwa-install-btn{display:none!important}
 .assign-link-box{margin-top:14px;padding:14px;border:1px dashed rgba(87,230,255,.55);border-radius:14px;background:rgba(8,24,48,.65)}
 .assign-link-box h4{margin:0 0 8px}.assign-link-out{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;margin-top:10px}
 .assign-qr{width:220px;min-height:220px;padding:10px;background:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#123;text-align:center}
@@ -1075,8 +1075,7 @@ window.zaloShare=function(text,url,statusEl){
 <div class="hero-sub"><b>Thầy Tâm</b> — Trường THPT Mai Thanh Thế, TP Cần Thơ</div>
 <div class="auth-bar" id="auth-bar">
 <button class="who hidden" type="button" id="auth-who" title="Mở hồ sơ tài khoản" aria-label="Mở hồ sơ tài khoản"></button>
-<button class="btn small alt" type="button" id="pwa-install-btn">📱 Cài app</button>
-<a class="btn small alt" id="apk-download-btn" href="Toan-Thay-Tam.apk" download="Toan-Thay-Tam.apk" title="Tải file APK Android Toán Thầy Tâm">⬇ Tải APK Android</a>
+<button class="btn small alt" type="button" id="pwa-install-btn" title="Android: tải và cài app Toán Thầy Tâm · iPhone: Thêm vào Màn hình chính">📱 Cài app</button>
 <button class="btn small" type="button" id="auth-open">Đăng nhập</button>
 <button class="btn small alt hidden" type="button" id="members-open">📋 Danh sách đăng ký</button>
 <button class="btn small alt hidden" type="button" id="auth-logout">Đăng xuất</button>
@@ -6135,10 +6134,24 @@ if(standalone&&$('pwa-install-btn'))$('pwa-install-btn').style.display='none';
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredPrompt=e;});
 window.addEventListener('appinstalled',function(){deferredPrompt=null;if($('pwa-install-btn'))$('pwa-install-btn').style.display='none';});
 var installBtn=$('pwa-install-btn');
+function downloadApkAndInstall(){
+ var a=document.createElement('a');
+ a.href='Toan-Thay-Tam.apk';
+ a.download='Toan-Thay-Tam.apk';
+ a.rel='noopener';
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
+ alert('Đang tải app Toán Thầy Tâm nghen. Tải xong, bạn bấm vào file vừa tải (hoặc thông báo tải xuống) để cài đặt. Nếu máy hỏi, chọn Cho phép cài từ trình duyệt này rồi bấm Cài đặt / Vẫn cài đặt nhé.');
+}
 if(installBtn)installBtn.onclick=async function(){
+ var ua=navigator.userAgent||'';
+ var ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/i.test(ua)&&navigator.maxTouchPoints>1);
+ var android=/Android/i.test(ua);
+ if(android){downloadApkAndInstall();return;}
+ if(ios){alert('Trên iPhone/iPad: bấm nút Chia sẻ ⬆ ở thanh trình duyệt, chọn “Thêm vào Màn hình chính”, rồi bấm Thêm nghen. Cài xong sẽ có biểu tượng Toán Thầy Tâm trên màn hình chính nhé.');return;}
  if(deferredPrompt){deferredPrompt.prompt();try{await deferredPrompt.userChoice;}catch(e){}deferredPrompt=null;return;}
- var ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/i.test(ua);
- alert(ios?'Trên iPhone/iPad: bấm nút Chia sẻ ⬆ ở thanh trình duyệt, chọn “Thêm vào Màn hình chính”, rồi bấm Thêm nghen.':'Trên Android: mở menu ⋮ của Chrome/Cốc Cốc, chọn “Cài đặt ứng dụng” hoặc “Thêm vào màn hình chính” nghen.');
+ alert('Bạn mở trang này trên điện thoại rồi bấm Cài app nghen: Android sẽ tự tải app để cài đặt, iPhone chọn Chia sẻ ⬆ → Thêm vào Màn hình chính nhé.');
 };
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});
