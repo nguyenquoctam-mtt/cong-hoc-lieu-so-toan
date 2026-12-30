@@ -1037,6 +1037,13 @@ window.zaloShare=function(text,url,statusEl){
 <div class="auth-row"><button class="btn alt" type="button" id="auth-phone-send">Gửi mã OTP</button></div>
 <div class="auth-otp-row"><label>Mã OTP<input id="auth-phone-otp" inputmode="numeric" autocomplete="one-time-code" placeholder="Nhập mã OTP trong SMS"></label><button class="btn" type="button" id="auth-phone-verify">Xác nhận OTP</button></div>
 </div>
+<div class="auth-phone">
+<h4>📲 Nhận mã qua app đã cài</h4>
+<p class="auth-status" id="auth-app-status">Cài app Toán Thầy Tâm vào màn hình chính, nhập số điện thoại, bấm Đăng ký nhận mã và cho phép thông báo. Sau đó bấm Gửi mã qua app, mã 6 số hiện trong thông báo của app trên chính thiết bị này nghen.</p>
+<label>Số điện thoại<input id="auth-app-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09xxxxxxxx hoặc +849xxxxxxxx"></label>
+<div class="auth-row"><button class="btn alt" type="button" id="auth-app-register">🔔 Đăng ký nhận mã</button><button class="btn alt" type="button" id="auth-app-send">📲 Gửi mã qua app</button></div>
+<div class="auth-otp-row"><label>Mã qua app<input id="auth-app-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Nhập mã 6 số trong thông báo app"></label><button class="btn" type="button" id="auth-app-verify">Xác nhận mã</button></div>
+</div>
 <div class="auth-row"><button class="btn alt" type="button" id="auth-close">Đóng</button></div>
 <div id="auth-admin" class="hidden">
 <h3>👑 Cấp quyền có thời hạn (chủ trang)</h3>
@@ -6700,7 +6707,7 @@ function init(){
       status('Xin chào '+(displayNameOf(user)||user.email)+' nghen!'+(isOwner()?' Bạn là chủ trang, toàn quyền.':''));
       db.collection('users').doc(u.uid).set({email:(u.email||'').toLowerCase(),name:displayNameOf(user)||'',photoURL:user.photoURL||'',role:isOwner()?'owner':'member',lastLoginAt:new Date().toISOString()},{merge:true}).catch(function(){});
       pullPerms();
-     }else{
+     }else if(authProvider!=='app-push'){
       setSessionUser(null,'');
      }
     });
@@ -6923,7 +6930,164 @@ if($('auth-phone-verify'))$('auth-phone-verify').onclick=function(){
   }).catch(function(e){phoneAuthError('Xác nhận OTP chưa được',e);});
  });
 };
+
+/* ===== Nhận mã đăng nhập qua app đã cài (thông báo đẩy PWA) =====
+   Luồng: Đăng ký nhận mã (xin quyền thông báo + đăng ký PushManager nếu
+   đã cấu hình khóa VAPID công khai) -> nhập số điện thoại -> Gửi mã qua
+   app -> mã 6 số hiện trong thông báo của app -> Xác nhận mã.
+   Giới hạn máy chủ: trang tĩnh GitHub Pages không tự gửi thông báo đẩy
+   tới thiết bị khác được. Khi chưa cấu hình APP_PUSH_ENDPOINT, mã được
+   tạo và hiện bằng thông báo trên chính thiết bị đã đăng ký (hết hạn
+   5 phút, tối đa 5 lần nhập sai, chờ 60 giây mới gửi lại), chỉ tạo phiên
+   thành viên trên thiết bị này, không mở quyền chủ trang/giáo viên.
+   Muốn gửi thật tới app ở thiết bị khác: triển khai máy chủ đẩy
+   (Supabase Edge Function + khóa VAPID, khóa riêng giữ ở máy chủ) rồi
+   điền APP_PUSH_ENDPOINT và APP_PUSH_VAPID_PUBLIC_KEY bên dưới; trang sẽ
+   tự chuyển sang gửi/xác nhận mã qua máy chủ. Không gửi mật khẩu qua
+   chat/Drive. */
+var APP_PUSH_ENDPOINT='';
+var APP_PUSH_VAPID_PUBLIC_KEY='';
+function appPushEndpoint(){try{return APP_PUSH_ENDPOINT||localStorage.getItem('cong-app-push-endpoint')||'';}catch(e){return APP_PUSH_ENDPOINT;}}
+function appPushVapid(){try{return APP_PUSH_VAPID_PUBLIC_KEY||localStorage.getItem('cong-app-push-vapid-public')||'';}catch(e){return APP_PUSH_VAPID_PUBLIC_KEY;}}
+function appStatus(t){var el=$('auth-app-status');if(el)el.textContent=t;status(t);}
+function appDeviceId(){try{var id=localStorage.getItem('cong-app-device-id');if(!id){id='dev-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);localStorage.setItem('cong-app-device-id',id);}return id;}catch(e){return 'dev-local';}}
+function appHash(text){
+ if(window.crypto&&crypto.subtle&&crypto.subtle.digest){
+  return crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)).then(function(buf){
+   return Array.prototype.map.call(new Uint8Array(buf),function(b){return b.toString(16).padStart(2,'0');}).join('');
+  });
+ }
+ var h=0;for(var i=0;i<text.length;i++){h=((h<<5)-h+text.charCodeAt(i))|0;}return Promise.resolve('h'+h);
+}
+function urlBase64ToUint8Array(base64String){
+ var padding='='.repeat((4-base64String.length%4)%4);
+ var base64=(base64String+padding).replace(/-/g,'+').replace(/_/g,'/');
+ var raw=atob(base64),out=new Uint8Array(raw.length);
+ for(var i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);
+ return out;
+}
+function appRegistration(){try{return JSON.parse(localStorage.getItem('cong-app-push-registration-v1')||'null');}catch(e){return null;}}
+function appNotify(title,body){
+ return navigator.serviceWorker.ready.then(function(reg){
+  return reg.showNotification(title,{body:body,icon:'icon-192.png',badge:'icon-192.png',tag:'cong-app-login-code',renotify:true,data:{url:'./'}});
+ });
+}
+function appServerPost(action,payload){
+ var ep=appPushEndpoint();if(!ep)return Promise.reject(new Error('Chưa cấu hình máy chủ đẩy'));
+ payload=payload||{};payload.action=action;payload.deviceId=appDeviceId();
+ return fetch(ep,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).then(function(r){
+  return r.json().catch(function(){return{};}).then(function(data){
+   if(!r.ok||data.ok===false)throw new Error(data.message||('Máy chủ đẩy báo lỗi '+r.status));
+   return data;
+  });
+ });
+}
+function appRegister(){
+ var phone=normalizePhone($('auth-app-phone').value);
+ if(!phone)return appStatus('Nhập số điện thoại đúng dạng 09xxxxxxxx hoặc +849xxxxxxxx trước nghen.');
+ $('auth-app-phone').value=phone;
+ if(!('serviceWorker' in navigator)||!('Notification' in window))
+  return appStatus('Thiết bị/trình duyệt này chưa hỗ trợ thông báo của app. Bạn cài app Toán Thầy Tâm vào màn hình chính rồi mở app đăng ký lại nghen (iPhone cần iOS 16.4 trở lên).');
+ appStatus('Đang đăng ký nhận mã qua app cho '+phone+' nghen…');
+ Notification.requestPermission().then(function(perm){
+  if(perm!=='granted')throw new Error('Bạn chưa cho phép thông báo. Vào cài đặt của app/trình duyệt bật Thông báo rồi bấm Đăng ký nhận mã lại nghen.');
+  return navigator.serviceWorker.ready;
+ }).then(function(reg){
+  var vapid=appPushVapid();
+  if(vapid&&reg.pushManager){
+   return reg.pushManager.getSubscription().then(function(sub){
+    return sub||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(vapid)});
+   }).then(function(sub){return{reg:reg,subscription:sub?sub.toJSON():null};});
+  }
+  return{reg:reg,subscription:null};
+ }).then(function(out){
+  var rec={phone:phone,deviceId:appDeviceId(),subscription:out.subscription,registeredAt:new Date().toISOString()};
+  try{localStorage.setItem('cong-app-push-registration-v1',JSON.stringify(rec));}catch(e){}
+  var done=function(){
+   appStatus('✅ Đã đăng ký nhận mã qua app cho '+phone+' nghen. Giờ bấm Gửi mã qua app, mã sẽ hiện trong thông báo của app nhé.');
+   return appNotify('🔔 Toán Thầy Tâm','Đã đăng ký nhận mã đăng nhập cho '+phone+' nghen.').catch(function(){});
+  };
+  if(appPushEndpoint())return appServerPost('register',{phone:phone,subscription:out.subscription}).then(done);
+  return done();
+ }).catch(function(e){appStatus('⚠️ Đăng ký nhận mã chưa được: '+((e&&e.message)||e));});
+}
+function appSendCode(){
+ var phone=normalizePhone($('auth-app-phone').value);
+ if(!phone)return appStatus('Nhập số điện thoại trước nghen.');
+ $('auth-app-phone').value=phone;
+ var rec=appRegistration();
+ if(!rec||rec.phone!==phone)return appStatus('Số '+phone+' chưa đăng ký nhận mã trên thiết bị này. Bấm Đăng ký nhận mã trước nghen.');
+ if(!('Notification' in window)||Notification.permission!=='granted')
+  return appStatus('Thông báo của app đang tắt. Bấm Đăng ký nhận mã và cho phép thông báo trước nghen.');
+ var last=0;try{last=Number(localStorage.getItem('cong-app-code-last-send')||0);}catch(e){}
+ var wait=60-Math.floor((Date.now()-last)/1000);
+ if(last&&wait>0)return appStatus('Mã vừa gửi rồi nghen, chờ '+wait+' giây nữa mới gửi lại được nhé.');
+ appStatus('Đang gửi mã qua app tới '+phone+' nghen…');
+ var mark=function(){try{localStorage.setItem('cong-app-code-last-send',String(Date.now()));}catch(e){}};
+ if(appPushEndpoint()){
+  appServerPost('send-code',{phone:phone}).then(function(){
+   mark();appStatus('✅ Đã gửi mã qua app tới '+phone+' nghen. Mở thông báo của app lấy mã 6 số rồi nhập vào ô Mã qua app nhé.');
+   var c=$('auth-app-code');if(c)c.focus();
+  }).catch(function(e){appStatus('⚠️ Gửi mã qua app chưa được: '+((e&&e.message)||e));});
+  return;
+ }
+ var code=String(100000+Math.floor((window.crypto&&crypto.getRandomValues?crypto.getRandomValues(new Uint32Array(1))[0]/4294967296:Math.random())*900000));
+ appHash(phone+':'+code+':'+appDeviceId()).then(function(hash){
+  try{localStorage.setItem('cong-app-code-v1',JSON.stringify({phone:phone,hash:hash,expiresAt:Date.now()+5*60000,attempts:0}));}catch(e){}
+  return appNotify('📲 Mã đăng nhập Toán Thầy Tâm','Mã của bạn là '+code+'. Mã hết hạn sau 5 phút nghen.');
+ }).then(function(){
+  mark();appStatus('✅ Đã gửi mã qua app nghen. Mở thông báo của app Toán Thầy Tâm lấy mã 6 số rồi nhập vào ô Mã qua app nhé.');
+  var c=$('auth-app-code');if(c)c.focus();
+ }).catch(function(e){appStatus('⚠️ Gửi mã qua app chưa được: '+((e&&e.message)||e)+'. Kiểm tra quyền thông báo của app rồi thử lại nghen.');});
+}
+function appLoginSuccess(phone){
+ var u={uid:'app:'+phone,id:'app:'+phone,email:'',phone:phone,displayName:phone,photoURL:'',provider:'app-push'};
+ try{localStorage.setItem('cong-app-push-session-v1',JSON.stringify({phone:phone,expiresAt:Date.now()+30*86400000}));}catch(e){}
+ setSessionUser(u,'app-push');
+ var m=$('auth-modal');if(m)m.classList.remove('open');closeGateNotice();
+ loginSuccess(u,'app-push-code');pullPerms();enforceGate();
+}
+function appVerifyCode(){
+ var phone=normalizePhone($('auth-app-phone').value);
+ var code=($('auth-app-code').value||'').trim().replace(/\s/g,'');
+ if(!phone)return appStatus('Nhập số điện thoại trước nghen.');
+ if(!/^\d{6}$/.test(code))return appStatus('Nhập mã 6 số trong thông báo của app nghen.');
+ appStatus('Đang xác nhận mã qua app nghen…');
+ if(appPushEndpoint()){
+  appServerPost('verify-code',{phone:phone,code:code}).then(function(){appLoginSuccess(phone);})
+   .catch(function(e){appStatus('⚠️ Mã chưa đúng hoặc đã hết hạn: '+((e&&e.message)||e));});
+  return;
+ }
+ var rec=null;try{rec=JSON.parse(localStorage.getItem('cong-app-code-v1')||'null');}catch(e){}
+ if(!rec||rec.phone!==phone)return appStatus('Chưa có mã nào đang chờ cho số này. Bấm Gửi mã qua app trước nghen.');
+ if(Date.now()>rec.expiresAt){try{localStorage.removeItem('cong-app-code-v1');}catch(e){}return appStatus('Mã đã hết hạn 5 phút rồi nghen. Bấm Gửi mã qua app để lấy mã mới nhé.');}
+ if(rec.attempts>=5){try{localStorage.removeItem('cong-app-code-v1');}catch(e){}return appStatus('Nhập sai quá 5 lần nên mã đã bị hủy nghen. Bấm Gửi mã qua app để lấy mã mới nhé.');}
+ appHash(phone+':'+code+':'+appDeviceId()).then(function(hash){
+  if(hash===rec.hash){
+   try{localStorage.removeItem('cong-app-code-v1');}catch(e){}
+   appLoginSuccess(phone);
+  }else{
+   rec.attempts=(rec.attempts||0)+1;
+   try{localStorage.setItem('cong-app-code-v1',JSON.stringify(rec));}catch(e){}
+   appStatus('⚠️ Mã chưa đúng nghen, còn '+(5-rec.attempts)+' lần nhập. Xem lại thông báo của app nhé.');
+  }
+ });
+}
+if($('auth-app-register'))$('auth-app-register').onclick=appRegister;
+if($('auth-app-send'))$('auth-app-send').onclick=appSendCode;
+if($('auth-app-verify'))$('auth-app-verify').onclick=appVerifyCode;
+/* Khôi phục phiên mã qua app trên thiết bị này nếu chưa có phiên Google/email. */
+setTimeout(function(){
+ if(user)return;
+ var ses=null;try{ses=JSON.parse(localStorage.getItem('cong-app-push-session-v1')||'null');}catch(e){}
+ if(ses&&ses.phone&&Date.now()<ses.expiresAt){
+  setSessionUser({uid:'app:'+ses.phone,id:'app:'+ses.phone,email:'',phone:ses.phone,displayName:ses.phone,photoURL:'',provider:'app-push'},'app-push');
+  status('Xin chào '+ses.phone+' nghen! Bạn đang đăng nhập bằng mã qua app trên thiết bị này.');
+  pullPerms();enforceGate();
+ }
+},2500);
 $('auth-logout').onclick=function(){
+ try{localStorage.removeItem('cong-app-push-session-v1');}catch(e){}
  var jobs=[];
  if(sb)jobs.push(sb.auth.signOut().catch(function(){}));
  if(auth)jobs.push(auth.signOut().catch(function(){}));
