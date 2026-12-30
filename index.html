@@ -893,6 +893,7 @@ img.profile-avatar{display:block}
 .members-actions{display:flex;flex-wrap:wrap;gap:7px;min-width:150px}
 .members-empty{padding:24px;text-align:center;color:var(--mut)}
 @media(max-width:560px){.profile-grid{grid-template-columns:1fr}.profile-head{align-items:flex-start}}
+.btn.zalo{background:#0068ff;color:#fff;border-color:#0068ff}.btn.zalo:hover{background:#0057d6}
 #share-qr{display:flex;justify-content:center;margin:12px}#share-qr img,#share-qr canvas{background:#fff;padding:8px;border-radius:12px}
 body.gate-locked #giao-bai{display:none!important}
 .gate-notice-box{text-align:left}.gate-notice-box .gate-lock-ic{font-size:42px;line-height:1;margin-bottom:8px}
@@ -988,7 +989,21 @@ body.in-section footer.copyright-footer,body.in-giao-bai footer.copyright-footer
 </style>
 </head>
 <body>
-<script>if(location.hash.indexOf("#giao-bai")===0||location.hash==="#so-diem")document.body.classList.add("gate-locked");</script>
+<script>if(location.hash.indexOf("#giao-bai")===0||location.hash==="#so-diem")document.body.classList.add("gate-locked");
+/* Chia sẻ qua Zalo: link ngắn mở thẳng hộp chia sẻ Zalo; link dài (bài giao/công bố điểm chứa dữ liệu mã hóa) sao chép nội dung rồi mở Zalo để dán, tránh link bị cắt. */
+window.zaloShare=function(text,url,statusEl){
+ var full=(text?text+'\n':'')+url;
+ function say(m){if(statusEl)statusEl.textContent=m;}
+ if(url&&url.length<=1800){
+  window.open('https://zalo.me/share?url='+encodeURIComponent(url),'_blank','noopener');
+  say('Đã mở Zalo, bạn chọn người/nhóm để gửi nghen.');
+  return;
+ }
+ function openZalo(){window.open('https://zalo.me/','_blank','noopener');say('Link dài nên đã sao chép nội dung, bạn mở Zalo chọn người/nhóm rồi dán (Ctrl+V) để gửi nghen.');}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(full).then(openZalo).catch(function(){window.prompt('Sao chép nội dung rồi dán gửi Zalo nghen:',full);});}
+ else window.prompt('Sao chép nội dung rồi dán gửi Zalo nghen:',full);
+};
+</script>
 <div class="wrap">
 <header class="hero">
 <h1>Cổng Học Liệu Số <span class="hl">Toán</span></h1>
@@ -1000,6 +1015,7 @@ body.in-section footer.copyright-footer,body.in-giao-bai footer.copyright-footer
 <button class="btn small alt hidden" type="button" id="members-open">📋 Danh sách đăng ký</button>
 <button class="btn small alt hidden" type="button" id="auth-logout">Đăng xuất</button>
 <button class="btn small alt" type="button" id="share-open">↗ Chia sẻ</button>
+<button class="btn small zalo" type="button" id="share-zalo" title="Chia sẻ trang qua Zalo">💬 Chia sẻ Zalo</button>
 </div>
 <div class="auth-toast" id="auth-toast" role="status" aria-live="polite" aria-atomic="true" hidden>
 <div class="auth-toast-ic" id="auth-toast-icon" aria-hidden="true">✅</div>
@@ -1088,8 +1104,9 @@ body.in-section footer.copyright-footer,body.in-giao-bai footer.copyright-footer
 <h3>↗ Chia sẻ Cổng Học Liệu Số Toán</h3>
 <p class="auth-status">Gửi link hoặc cho học sinh quét mã QR để mở trang và cài app.</p>
 <div id="share-qr"></div>
-<label>Link trang<input id="share-url" readonly value="https://nguyenthao5898144-art.github.io/cong-hoc-lieu-so-toan/"></label>
+<label>Link trang<input id="share-url" readonly value="https://nguyenquoctam-mtt.github.io/cong-hoc-lieu-so-toan/"></label>
 <div class="auth-row">
+<button class="btn zalo" type="button" id="share-zalo-modal">💬 Chia sẻ qua Zalo</button>
 <button class="btn" type="button" id="share-native">Chia sẻ…</button>
 <button class="btn alt" type="button" id="share-copy">Sao chép link</button>
 <button class="btn alt" type="button" id="share-close">Đóng</button>
@@ -1723,7 +1740,7 @@ body.in-section footer.copyright-footer,body.in-giao-bai footer.copyright-footer
 <div class="form">
 <label>Bài đã giao<select id="assign-link-assignment"></select></label>
 <label>Gửi cho<select id="assign-link-recipient"></select></label>
-<div class="row"><button class="btn" type="button" id="assign-link-create">Tạo link + mã QR</button><button class="btn alt" type="button" id="assign-link-copy">Sao chép link</button><button class="btn alt" type="button" id="assign-link-share">Chia sẻ…</button></div>
+<div class="row"><button class="btn" type="button" id="assign-link-create">Tạo link + mã QR</button><button class="btn alt" type="button" id="assign-link-copy">Sao chép link</button><button class="btn zalo" type="button" id="assign-link-zalo">💬 Chia sẻ qua Zalo</button><button class="btn alt" type="button" id="assign-link-share">Chia sẻ…</button></div>
 </div>
 <div class="proctor-link-box" id="proctor-link-box">
 <h4>🛡️ Giám sát màn hình cho bài đã giao</h4>
@@ -1875,7 +1892,7 @@ body.in-section footer.copyright-footer,body.in-giao-bai footer.copyright-footer
 <label>Tiêu đề công bố<input id="scan-pub-title" placeholder="Ví dụ: Điểm kiểm tra Toán 12 — CK1"></label>
 <label>Link hết hạn sau<select id="scan-pub-days"><option value="7">7 ngày</option><option value="14">14 ngày</option><option value="30" selected>30 ngày</option><option value="90">90 ngày</option><option value="0">Không hết hạn</option></select></label>
 <label class="wide">SBD ; SĐT ; Họ tên học sinh (mỗi dòng một em — bấm nút nạp từ lớp để trang tự điền)<textarea id="scan-pub-map" rows="5" placeholder="01234567; 0901234567; Nguyễn Văn A"></textarea></label>
-<div class="row"><button class="btn alt" type="button" id="scan-pub-fill">⬇ Nạp SBD/SĐT từ lớp đã chọn</button><button class="btn" type="button" id="scan-pub-create">📣 Công bố điểm — tạo link + QR</button><button class="btn alt" type="button" id="scan-pub-copy">Sao chép link</button><button class="btn alt" type="button" id="scan-pub-share">Chia sẻ…</button><button class="btn danger" type="button" id="scan-pub-off">⛔ Tắt công bố</button></div>
+<div class="row"><button class="btn alt" type="button" id="scan-pub-fill">⬇ Nạp SBD/SĐT từ lớp đã chọn</button><button class="btn" type="button" id="scan-pub-create">📣 Công bố điểm — tạo link + QR</button><button class="btn alt" type="button" id="scan-pub-copy">Sao chép link</button><button class="btn zalo" type="button" id="scan-pub-zalo">💬 Chia sẻ qua Zalo</button><button class="btn alt" type="button" id="scan-pub-share">Chia sẻ…</button><button class="btn danger" type="button" id="scan-pub-off">⛔ Tắt công bố</button></div>
 </div>
 <div class="scan-publish-out">
 <div class="pub-qr" id="scan-pub-qr">Mã QR công bố điểm sẽ hiện ở đây</div>
@@ -5991,6 +6008,11 @@ if($('assign-link-assignment')){
  $('assign-link-recipient').onchange=function(){$('assign-link-url').value='';};
  $('assign-link-create').onclick=buildAssignmentLink;
  $('assign-link-copy').onclick=copyLink;
+ $('assign-link-zalo').onclick=function(){
+  var link=$('assign-link-url').value||buildAssignmentLink();if(!link)return;
+  var a=selectedAssignment(),text='Bài được giao: '+(a?a.title:'')+(a&&a.due?' · Hạn nộp '+new Date(a.due).toLocaleString('vi-VN'):'');
+  window.zaloShare(text,link,$('assign-link-status'));
+ };
  $('assign-link-share').onclick=async function(){
   var link=$('assign-link-url').value||buildAssignmentLink();if(!link)return;
   var a=selectedAssignment(),text='Bài được giao: '+(a?a.title:'')+(a&&a.due?' · Hạn nộp '+new Date(a.due).toLocaleString('vi-VN'):'')+'\n'+link;
@@ -6990,6 +7012,8 @@ $('share-open').onclick=function(){
 $('share-close').onclick=function(){$('share-modal').classList.remove('open');};
 $('share-modal').addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});
 $('share-copy').onclick=function(){var done=function(){$('share-status').textContent='Đã sao chép link, gửi Zalo/Facebook cho học sinh nghen.';};if(navigator.clipboard)navigator.clipboard.writeText(shareUrl).then(done);else{$('share-url').select();document.execCommand('copy');done();}};
+$('share-zalo').onclick=function(){window.zaloShare('Cổng Học Liệu Số Toán — Thầy Tâm: bài giảng, luyện tập, đề thi Toán 10, 11, 12 nghen!',shareUrl,$('share-status'));};
+$('share-zalo-modal').onclick=function(){window.zaloShare('Cổng Học Liệu Số Toán — Thầy Tâm: bài giảng, luyện tập, đề thi Toán 10, 11, 12 nghen!',shareUrl,$('share-status'));};
 $('share-native').onclick=function(){if(navigator.share)navigator.share({title:'Cổng Học Liệu Số Toán — Thầy Tâm',text:'Bài giảng, luyện tập, đề thi Toán 10, 11, 12 của Thầy Tâm nghen!',url:shareUrl}).catch(function(){});else $('share-copy').click();};
 init();
 if(location.hash.indexOf('#giao-bai')===0&&!studentHash()){pendingScope='exam';document.body.classList.add('gate-locked');openLogin('exam');}
@@ -7112,6 +7136,11 @@ if($('scan-pub-create')){
  $('scan-pub-create').onclick=createPublish;
  $('scan-pub-off').onclick=turnOff;
  $('scan-pub-copy').onclick=copyPublish;
+ $('scan-pub-zalo').onclick=function(){
+  var link=$('scan-pub-url').value;if(!link){alert('Bấm Công bố điểm tạo link trước nghen.');return;}
+  var text='Tra cứu điểm '+pubSchoolLine()+': nhập đúng SBD + SĐT để xem điểm và bài làm của mình nghen!';
+  window.zaloShare(text,link,$('scan-pub-status'));
+ };
  $('scan-pub-share').onclick=function(){
   var link=$('scan-pub-url').value;if(!link){alert('Bấm Công bố điểm tạo link trước nghen.');return;}
   var text='Tra cứu điểm '+pubSchoolLine()+': nhập đúng SBD + SĐT để xem điểm và bài làm của mình nghen!\n'+link;
