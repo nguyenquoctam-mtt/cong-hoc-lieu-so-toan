@@ -1110,6 +1110,8 @@ window.zaloShare=function(text,url,statusEl){
 </div>
 <div class="auth-row"><button class="btn alt" type="button" id="auth-close">Đóng</button></div>
 <div id="auth-admin" class="hidden">
+<div class="auth-row"><button class="btn alt" type="button" id="auth-admin-toggle" aria-expanded="false" aria-controls="auth-admin-body">👑 Cấp quyền</button></div>
+<div id="auth-admin-body" class="hidden">
 <h3>👑 Cấp quyền có thời hạn (chủ trang)</h3>
 <p class="auth-status">Quyền lưu trên Supabase (Firebase dự phòng), hết hạn tự ngưng. Phạm vi: thư mục chấm bài, thư mục thi, quản lý học sinh. Tài nguyên chủ trang nằm trong thư mục Thầy Tâm, tài nguyên giáo viên được cấp quyền nằm trong thư mục mang tên giáo viên đó; giáo viên chỉ xem thư mục Thầy Tâm, chỉ thao tác trong thư mục của mình; chủ trang toàn quyền.</p>
 <label>Email người được cấp<input id="fb-perm-email" type="email" placeholder="giaovien@example.com"></label>
@@ -1120,6 +1122,7 @@ window.zaloShare=function(text,url,statusEl){
 <label>Kết thúc (hết hạn tự ngưng)<input id="fb-perm-end" type="datetime-local"></label>
 <div class="auth-row"><button class="btn" type="button" id="fb-perm-add">✓ Thêm quyền</button><button class="btn alt" type="button" id="fb-perm-refresh">↻ Tải danh sách quyền</button></div>
 <div id="fb-perm-list"></div>
+</div>
 </div>
 
 </div>
@@ -6861,8 +6864,9 @@ if($('profile-save'))$('profile-save').onclick=function(){
  }
  Promise.all(jobs).then(function(){profileStatus('✅ Đã lưu hồ sơ nghen. Ảnh đại diện hiện ngay trên thanh tài khoản.');});
 };
-$('auth-open').onclick=function(){$('auth-modal').classList.add('open');};
-$('auth-close').onclick=function(){$('auth-modal').classList.remove('open');};
+/* Mở hộp đăng nhập thì phần cấp quyền thu gọn, bấm Cấp quyền mới hiện danh sách. */
+$('auth-open').onclick=function(){if(typeof setAuthAdminOpen==='function')setAuthAdminOpen(false);$('auth-modal').classList.add('open');};
+$('auth-close').onclick=function(){if(typeof setAuthAdminOpen==='function')setAuthAdminOpen(false);$('auth-modal').classList.remove('open');};
 $('auth-modal').addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});
 function firebaseGoogle(){
  if(!auth){status('Đang kết nối Firebase dự phòng nghen… chờ vài giây rồi bấm lại nhé.');init();return;}
@@ -7202,6 +7206,17 @@ $('fb-perm-add').onclick=function(){
  }else status('Chưa kết nối được Supabase/Firebase để cấp quyền, chờ vài giây rồi bấm lại nghen.');
 };
 $('fb-perm-refresh').onclick=function(){pullPerms();};
+/* Nội dung quyền không hiện sẵn: bấm Cấp quyền mới hiện form + danh sách quyền. */
+function setAuthAdminOpen(open){
+ var body=$('auth-admin-body'),btn=$('auth-admin-toggle');
+ if(body)body.classList.toggle('hidden',!open);
+ if(btn)btn.setAttribute('aria-expanded',open?'true':'false');
+ if(open)pullPerms();
+}
+if($('auth-admin-toggle'))$('auth-admin-toggle').onclick=function(){
+ var body=$('auth-admin-body');
+ setAuthAdminOpen(!!(body&&body.classList.contains('hidden')));
+};
 
 /* ===== Danh sách đăng ký trang: chỉ chủ trang ===== */
 var membersData=[],membersLoading=false;
@@ -7256,22 +7271,21 @@ function renderMembers(){
  box.innerHTML=rows.map(function(m){
   var perms=memberPerms(m),active=perms.filter(function(g){return permState(g)==='active';});
   var av=m.avatar?'<img class="auth-avatar" src="'+esc(m.avatar)+'" alt="">':'<span class="auth-avatar" aria-hidden="true">'+esc(initialsOf({displayName:m.name,email:m.email,phone:m.phone}))+'</span>';
-  var permHtml=m.email===OWNER_EMAIL?'<span class="members-role">Toàn quyền</span>':(perms.length?perms.map(function(g){
-   var st=permState(g);
-   return '<span class="members-perm '+st+'"><b>'+esc(scopeLabel(g.scope))+'</b> · '+esc(rolePermLabel(g.role))+' · '+esc(g.targetName||g.targetId||'Tất cả')+'<br><span class="members-muted">'+(st==='active'?'Còn hạn':st==='future'?'Chưa bắt đầu':'Đã hết hạn')+' · đến '+esc(memberDate(g.endsAt))+'</span><br><button class="btn small alt" type="button" data-member-delete-perm="'+esc(g.id)+'" data-perm-source="'+esc(g.source||'')+'">Xóa quyền</button></span>';
-  }).join(''):'<span class="members-muted">Chưa có quyền</span>');
+  /* Không hiện sẵn chi tiết quyền trong danh sách đăng ký;
+     muốn xem/gia hạn/xóa quyền thì bấm Cấp quyền để mở danh sách quyền. */
+  var permHtml=m.email===OWNER_EMAIL?'<span class="members-role">Toàn quyền</span>':(active.length?'<b>'+active.length+' quyền còn hạn</b>':'<span class="members-muted">Chưa có quyền</span>');
   return '<tr><td><div class="members-person">'+av+'<span><b>'+esc(m.name||m.email||m.phone||'Chưa ghi tên')+'</b><br><span class="members-muted">'+esc(m.source||'')+'</span></span></div></td>'+
    '<td>'+(m.email?esc(m.email):'<span class="members-muted">Chưa có email</span>')+'<br><span class="members-muted">'+esc(m.phone||'Chưa có số điện thoại')+'</span></td>'+
    '<td>'+esc(memberDate(m.createdAt))+'</td><td><span class="members-role">'+esc(memberRole(m,perms))+'</span></td>'+
-   '<td>'+(active.length?'<b>'+active.length+' quyền còn hạn</b><br>':'')+permHtml+'</td>'+
+   '<td>'+permHtml+'</td>'+
    '<td><div class="members-actions">'+(m.email&&m.email!==OWNER_EMAIL?'<button class="btn small" type="button" data-member-grant="'+esc(m.email)+'">✓ Cấp quyền</button>':'<span class="members-muted">'+(m.email===OWNER_EMAIL?'Quyền cao nhất':'Cần email để cấp quyền')+'</span>')+'</div></td></tr>';
  }).join('');
  box.querySelectorAll('[data-member-grant]').forEach(function(b){b.onclick=function(){
   $('members-modal').classList.remove('open');
   $('auth-modal').classList.add('open');
-  var adm=$('auth-admin');if(adm)adm.classList.remove('hidden');
+  var adm=$('auth-admin');if(adm)adm.classList.remove('hidden');setAuthAdminOpen(true);
   $('fb-perm-email').value=b.dataset.memberGrant;
-  status('Đang cấp quyền cho '+b.dataset.memberGrant+' nghen. Chọn phạm vi, thời hạn rồi bấm Thêm quyền nhé.');
+  status('Đang cấp quyền cho '+b.dataset.memberGrant+' nghen. Danh sách quyền hiện bên dưới; chọn phạm vi, thời hạn rồi bấm Thêm quyền nhé.');
   setTimeout(function(){var el=$('fb-perm-scope');if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.focus();}},80);
  };});
  box.querySelectorAll('[data-member-delete-perm]').forEach(function(b){b.onclick=function(){
