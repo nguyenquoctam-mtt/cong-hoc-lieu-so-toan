@@ -1874,6 +1874,7 @@ body.in-section footer.copyright-footer,body.in-giao-bai footer.copyright-footer
 <button class="btn" type="button" id="sd-book-add">＋ Thêm sổ điểm lớp/môn/học kỳ</button>
 <button class="btn alt" type="button" id="sd-book-save">💾 Lưu tên sổ đang mở</button>
 <button class="btn danger" type="button" id="sd-book-delete">Xóa sổ đang mở</button>
+<button class="btn alt" type="button" id="sd-sync-classes">👥 Đồng bộ lớp &amp; học sinh</button>
 </div>
 <p class="note">Chỉ chủ trang đăng nhập mới vào được mục này. Điểm từ chấm scan, công bố điểm, bài giao đã nộp, quiz luyện tập, Google Sheets và Supabase được đồng bộ vào đây; bản trên thiết bị này vẫn là bản thầy sửa tay được.</p>
 </div>
@@ -2154,7 +2155,7 @@ const $=id=>document.getElementById(id);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const LETTERS=['A','B','C','D','E','F'];
-function gbSave(){localStorage.setItem(GB_KEY,JSON.stringify(gb));}
+function gbSave(){localStorage.setItem(GB_KEY,JSON.stringify(gb));try{if(window.__soDiemSyncClasses)window.__soDiemSyncClasses(true);}catch(e){}}
 function parseStudents(text){return text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const p=l.split(/[;,]/).map(x=>x.trim());return{id:uid(),name:p[0],code:p[1]||''};}).filter(x=>x.name);}
 function classById(id){return gb.classes.find(c=>c.id===id);}
 function examById(id){return gb.exams.find(e=>e.id===id);}
@@ -5559,6 +5560,71 @@ function applyPermissions(){
  const chip=document.querySelector('.azchip');
  if(chip)chip.innerHTML='<span class="ava">'+esc(initials(t.name))+'</span><span><b>'+esc(t.name)+'</b><span>Giáo viên · '+esc(ROLE[t.role])+'</span></span><span>⌄</span>';
 }
+
+/* ===== Đồng bộ lớp + danh sách học sinh từ Quản lý lớp sang Sổ điểm =====
+   Chỉ thêm/cập nhật tên-mã học sinh và tạo sổ cho lớp chưa có sổ.
+   Không xóa học sinh/sổ/điểm đã có, không sửa dữ liệu Quản lý lớp hay Mục khác. */
+function normKey(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9]+/g,' ').trim();}
+function normYear(x){return String(x||'').replace(/[^0-9]+/g,'-').replace(/^-|-$/g,'');}
+function classList(){
+ try{if(typeof gb!=='undefined'&&gb&&Array.isArray(gb.classes))return gb.classes;}catch(e){}
+ try{var d=JSON.parse(localStorage.getItem('congHocLieuGiaoBaiV1')||'{}');return Array.isArray(d.classes)?d.classes:[];}catch(e){return[];}
+}
+function syncClasses(quiet){
+ if(window.__gateIsOwner&&!window.__gateIsOwner())return null;
+ var classes=classList().filter(function(c){return c&&String(c.name||'').trim();});
+ if(!classes.length){if(!quiet)status('Quản lý lớp chưa có lớp nào để đồng bộ sang Sổ điểm nghen.');return {classes:0,books:0,added:0,updated:0};}
+ var newBooks=0,added=0,updated=0,changed=false;
+ classes.forEach(function(c){
+  var year=String(c.schoolYear||'').replace(/\s*-\s*/,'–');
+  var books=data.books.filter(function(b){
+   return (b.classId&&b.classId===c.id)||normKey(b.className)===normKey(c.name);
+  });
+  if(!books.length){
+   var nb={id:uid(),classId:c.id,className:c.name,subject:'Toán',semester:'Học kỳ 1',year:year,students:[]};
+   data.books.push(nb);books=[nb];newBooks++;changed=true;
+  }
+  books.forEach(function(b){
+   if(b.classId!==c.id){b.classId=c.id;changed=true;}
+   if(b.className!==c.name){b.className=c.name;changed=true;}
+   if(year&&!b.year){b.year=year;changed=true;}
+   if(!Array.isArray(b.students))b.students=[];
+   (c.students||[]).forEach(function(cs){
+    if(!cs||!String(cs.name||'').trim())return;
+    var code=String(cs.sbd||cs.code||cs.username||'').trim();
+    var st=b.students.find(function(x){return cs.id&&x.classStudentId===cs.id;})
+        ||b.students.find(function(x){return code&&String(x.code||'').trim().toLowerCase().replace(/^0+(?=\d)/,'')===code.toLowerCase().replace(/^0+(?=\d)/,'');})
+        ||b.students.find(function(x){return normKey(x.name)===normKey(cs.name);});
+    if(!st){
+     b.students.push({id:uid(),classStudentId:cs.id||'',code:code,name:String(cs.name).trim(),tx:['','','',''],gk:'',ck:'',history:[]});
+     added++;changed=true;
+    }else{
+     var dirty=false;
+     if(cs.id&&st.classStudentId!==cs.id){st.classStudentId=cs.id;dirty=true;}
+     if(st.name!==String(cs.name).trim()){st.name=String(cs.name).trim();dirty=true;}
+     if(code&&st.code!==code){st.code=code;dirty=true;}
+     if(dirty){updated++;changed=true;}
+    }
+   });
+  });
+ });
+ var cur=book();
+ if((!cur||(!cur.className&&!(cur.students||[]).length))&&data.books.length){
+  var first=data.books.find(function(b){return b.classId;});
+  if(first&&data.currentId!==first.id){data.currentId=first.id;changed=true;}
+ }
+ if(changed)save();
+ if(!quiet){
+  render();
+  status('✅ Đã đồng bộ '+classes.length+' lớp từ Quản lý lớp sang Sổ điểm'
+   +(newBooks?' · tạo mới '+newBooks+' sổ':'')
+   +(added?' · thêm '+added+' học sinh':'')
+   +(updated?' · cập nhật '+updated+' học sinh':'')
+   +(!added&&!updated&&!newBooks?' · danh sách đã khớp, không có gì mới':'')+' nghen. Điểm đã có được giữ nguyên.');
+ }
+ return {classes:classes.length,books:newBooks,added:added,updated:updated};
+}
+window.__soDiemSyncClasses=syncClasses;
 function render(){
  ensureOwner();
  const list=teachers();
@@ -6731,6 +6797,7 @@ function render(){
  var sec=$('so-diem');if(!sec)return;
  if(window.__soDiemSyncLocal&&!sec.classList.contains('view-hidden'))setTimeout(function(){try{syncLocal(true);}catch(e){}},0);
  if(window.__gateIsOwner&&!window.__gateIsOwner())return; /* chưa phải chủ trang: không hiện dữ liệu */
+ try{syncClasses(true);}catch(e){}
  ensureBook();
  var b=book();
  var sel=$('sd-book-select');
@@ -6771,6 +6838,7 @@ window.__renderSoDiem=render;
 function readBookForm(){
  return {className:$('sd-class').value.trim(),subject:$('sd-subject').value.trim()||'Toán',semester:$('sd-semester').value,year:$('sd-year').value.trim()};
 }
+$('sd-sync-classes').onclick=function(){syncClasses(false);};
 $('sd-book-select').onchange=function(){data.currentId=this.value;save();render();status('Đã mở sổ '+bookTitle(book())+' nghen.');};
 $('sd-book-add').onclick=function(){
  var f=readBookForm();
@@ -7004,6 +7072,7 @@ function syncEntries(entries,label){
 }
 function syncLocal(auto){
  if(window.__gateIsOwner&&!window.__gateIsOwner())return;
+ try{syncClasses(true);}catch(e){}
  if(auto&&Date.now()-lastAutoSync<10000)return;
  lastAutoSync=Date.now();
  syncEntries(collectLocal(),auto?'Tự đồng bộ':'Đồng bộ trên máy này');
