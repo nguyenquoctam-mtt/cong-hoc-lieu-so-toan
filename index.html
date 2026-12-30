@@ -901,6 +901,38 @@ body.gate-locked #giao-bai{display:none!important}
 #muc-khac-scan-card .home-scan-card{width:100%;min-height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:14px;cursor:pointer;font:inherit}
 #muc-khac-exam-card .muc-khac-exam-btn{width:100%;min-height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:14px;text-decoration:none}
 
+
+/* ===== Sổ điểm (Mục khác, chỉ chủ trang) ===== */
+body.gate-locked #so-diem{display:none!important}
+#muc-khac-sodiem-card .home-card{width:100%;min-height:88px}
+.sd-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;align-items:end}
+.sd-tools label,.sd-add label{display:grid;gap:5px;font-weight:700}
+.sd-tools input,.sd-tools select,.sd-add input,.sd-add textarea{width:100%;box-sizing:border-box;padding:10px 11px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font:inherit}
+.sd-tools select option{color:#111}
+.sd-row{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.sd-stats{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}
+.sd-stat{border:1px solid var(--line);border-radius:999px;padding:7px 12px;background:rgba(255,255,255,.04);font-weight:700}
+.sd-wrap{overflow:auto;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03)}
+.sd-table{width:100%;border-collapse:collapse;min-width:920px}
+.sd-table th,.sd-table td{border-bottom:1px solid var(--line);padding:8px;text-align:center;vertical-align:middle}
+.sd-table th{background:rgba(56,189,248,.14);white-space:nowrap}
+.sd-table td:nth-child(3){text-align:left;min-width:190px}
+.sd-table input{box-sizing:border-box;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--ink);font:inherit;padding:7px 6px;text-align:center}
+.sd-table input:hover,.sd-table input:focus{border-color:var(--line);background:rgba(255,255,255,.06);outline:none}
+.sd-table .sd-name{width:100%;text-align:left;font-weight:700}
+.sd-table .sd-code{width:86px}
+.sd-table .sd-score{width:66px}
+.sd-tb{font-weight:900;font-size:17px;color:var(--cyan);white-space:nowrap}
+.sd-tb.low{color:#fda4af}.sd-tb.good{color:#2ee6a8}
+.sd-del{border:0;background:transparent;color:#fda4af;font-size:18px;cursor:pointer;padding:4px 7px}
+.sd-empty{padding:22px;text-align:center;color:var(--mut)}
+.sd-add{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sd-sync-list{display:grid;gap:8px;margin-top:12px}
+.sd-sync-item{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:rgba(255,255,255,.03)}
+.sd-sync-item small{color:var(--mut)}
+.sd-hist{font-size:12.5px;color:var(--mut);white-space:normal;min-width:170px;text-align:left}
+@media(max-width:760px){.sd-add{grid-template-columns:1fr}}
+
 /* ===== Cân chỉnh chân trang: dòng bản quyền không bị khuất/cắt (30/12/2026) ===== */
 footer.copyright-footer{box-sizing:border-box;width:100%;max-width:100%;overflow:visible;padding:16px 28px calc(30px + env(safe-area-inset-bottom,0px)) 96px;font-size:12.5px;line-height:1.65}
 footer.copyright-footer .copyright-owner,footer.copyright-footer .copyright-note{max-width:980px;margin-inline:auto;overflow-wrap:break-word;text-wrap:balance}
@@ -911,10 +943,24 @@ body.in-section footer.copyright-footer,body.in-giao-bai footer.copyright-footer
  body.in-section footer.copyright-footer,body.in-giao-bai footer.copyright-footer{padding-left:16px;padding-right:16px}
 }
 @media(max-width:420px){footer.copyright-footer{font-size:11.5px}}
+
+/* ===== Giám sát màn hình học sinh khi thi ===== */
+.proctor-note{border:1px dashed rgba(87,230,255,.55);border-radius:12px;padding:10px 12px;background:rgba(8,24,48,.55)}
+.proctor-link-box{margin-top:12px;padding:12px;border:1px dashed rgba(87,230,255,.55);border-radius:14px;background:rgba(8,24,48,.55)}
+.proctor-teacher{margin:14px 0;padding:14px;border:1px solid #d7deef;border-radius:16px;background:#fff;color:#18233d;box-shadow:0 8px 24px rgba(24,35,61,.08)}
+.proctor-teacher h3{margin:0 0 6px}.proctor-teacher .note{color:#66738a}.proctor-teacher-tools{display:flex;flex-wrap:wrap;gap:9px;align-items:end;margin:10px 0}
+.proctor-teacher-tools label{font-weight:700;color:#33415e}.proctor-teacher-tools select{padding:10px 11px;border:1px solid #cfd7e8;border-radius:11px;background:#fff;color:#18233d;font:inherit}
+.proctor-table-wrap{overflow:auto}.proctor-table{width:100%;border-collapse:collapse;min-width:760px}.proctor-table th,.proctor-table td{border-bottom:1px solid #e3e8f4;padding:9px;text-align:left;vertical-align:top}.proctor-table th{background:#eef4ff}
+.proctor-badge{display:inline-block;padding:2px 8px;border-radius:999px;background:#e0f2fe;color:#075985;font-weight:800;font-size:12px}.proctor-badge.bad{background:#fee2e2;color:#991b1b}.proctor-badge.ok{background:#dcfce7;color:#166534}
+.proctor-log{margin:8px 0 0;padding-left:20px}.proctor-photos{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.proctor-photos figure{margin:0;width:132px}.proctor-photos img{width:132px;height:99px;object-fit:cover;border-radius:9px;border:1px solid #cfd7e8}.proctor-photos figcaption{font-size:11px;color:#66738a;text-align:center}
+.proctor-bar{position:sticky;top:58px;z-index:8;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:11px 13px;margin:10px 0;border:1px solid rgba(87,230,255,.65);border-radius:14px;background:rgba(8,24,48,.94);box-shadow:0 10px 28px rgba(0,0,0,.35)}
+.proctor-bar b{color:#7dd3fc}.proctor-bar .proctor-count{font-weight:900;color:#fde68a}.proctor-bar video{width:104px;height:78px;object-fit:cover;border-radius:10px;border:1px solid rgba(125,211,252,.7);background:#020617}
+.proctor-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:3000;max-width:min(92vw,620px);padding:13px 16px;border-radius:14px;background:#7f1d1d;color:#fff;font-weight:800;box-shadow:0 16px 42px rgba(0,0,0,.45);text-align:center}
+@media(max-width:720px){.proctor-bar{top:52px}.proctor-bar video{width:84px;height:63px}.proctor-teacher{padding:11px}}
 </style>
 </head>
 <body>
-<script>if(location.hash.indexOf("#giao-bai")===0)document.body.classList.add("gate-locked");</script>
+<script>if(location.hash.indexOf("#giao-bai")===0||location.hash==="#so-diem")document.body.classList.add("gate-locked");</script>
 <div class="wrap">
 <header class="hero">
 <h1>Cổng Học Liệu Số <span class="hl">Toán</span></h1>
@@ -942,7 +988,7 @@ body.in-section footer.copyright-footer,body.in-giao-bai footer.copyright-footer
 <div class="auth-row"><button class="btn alt" type="button" id="auth-close">Đóng</button></div>
 <div id="auth-admin" class="hidden">
 <h3>👑 Cấp quyền có thời hạn (chủ trang)</h3>
-<p class="auth-status">Quyền lưu trên Firestore, hết hạn tự ngưng. Phạm vi: thư mục chấm bài, thư mục thi, quản lý học sinh.</p>
+<p class="auth-status">Quyền lưu trên Supabase (Firebase dự phòng), hết hạn tự ngưng. Phạm vi: thư mục chấm bài, thư mục thi, quản lý học sinh.</p>
 <label>Email người được cấp<input id="fb-perm-email" type="email" placeholder="giaovien@example.com"></label>
 <label>Phạm vi<select id="fb-perm-scope"><option value="scan">🗂️ Thư mục chấm bài</option><option value="exam">📁 Thư mục thi</option><option value="students">👥 Quản lý học sinh</option></select></label>
 <label>Thư mục / lớp cụ thể (để trống = tất cả)<input id="fb-perm-target" placeholder="Tên hoặc mã thư mục/lớp"></label>
@@ -1181,6 +1227,17 @@ body.in-section footer.copyright-footer,body.in-giao-bai footer.copyright-footer
 <div class="azgrid hidden" id="az-grid" aria-label="Hiển thị lưới thư mục và đề thi"></div>
 <div class="azfolderclip hidden" id="az-exam-clip" role="status"><span id="az-exam-clip-text"></span><button type="button" id="az-exam-paste">Dán vào thư mục đang mở</button><button type="button" id="az-exam-cut-cancel">Hủy cắt</button></div>
 <div class="az-exam-detail hidden" id="az-exam-detail" aria-live="polite"></div>
+<section class="proctor-teacher" id="proctor-teacher-panel" aria-label="Giám sát màn hình học sinh khi thi">
+<h3>🛡️ Giám sát màn hình học sinh khi thi</h3>
+<p class="note">Xem nhật ký chuyển tab, thoát toàn màn hình, mất tiêu điểm và ảnh camera của từng bài nộp. Ảnh chỉ có khi học sinh cho phép camera. Dữ liệu chi tiết nằm trong bài nộp trên thiết bị này hoặc file JSON xuất ra; Google Sheets/Sổ điểm nhận số cảnh báo và nhật ký tóm tắt, không nhận ảnh camera.</p>
+<div class="proctor-teacher-tools">
+<label>Bài giao<select id="proctor-teacher-assignment"><option value="">Tất cả bài có giám sát</option></select></label>
+<button class="azbtn" type="button" id="proctor-teacher-refresh">↻ Làm mới</button>
+<button class="azbtn" type="button" id="proctor-teacher-export">⬇ Xuất nhật ký CSV</button>
+<span class="note" id="proctor-teacher-summary"></span>
+</div>
+<div id="proctor-teacher-list"></div>
+</section>
 <p class="note" id="az-dash-status" style="color:#66738a;margin-top:10px">Bấm thư mục để mở thư mục con, bấm ⋮ ở đề để Xem nội dung đề, Danh sách đã làm, Sao chép link, Chia sẻ, Cài đặt, Chỉnh sửa, Xuất bản, Thống kê, Bảng xếp hạng, Sao chép, Cắt, Xóa; mục Xem thêm có Xem trước, Chuyển vào thư mục, Tạo bản sao, Chia sẻ, Di chuyển lên/xuống, Xem mã nhúng, Tạo bài tập về nhà, Xóa đề. Bấm tiêu đề cột để sắp xếp bảng, bấm ☰/▦ để đổi Danh sách/Lưới. Dữ liệu lấy từ đề, lớp và bài nộp đã lưu trên trình duyệt này.</p>
 <div class="azfolder-menu hidden" id="az-folder-menu" role="menu" aria-label="Menu thư mục">
 <button type="button" role="menuitem" data-az-folder-action="share"><span class="ic" aria-hidden="true">⌘</span>Chia sẻ</button>
@@ -1528,6 +1585,11 @@ body.in-section footer.copyright-footer,body.in-giao-bai footer.copyright-footer
 <label>Trộn đề khi xuất bản<select id="az-on-shuffle"><option value="no">Không trộn</option><option value="q">Trộn thứ tự câu</option><option value="qa">Trộn câu và phương án</option></select></label>
 <label>Cho làm lại<select id="az-on-retake"><option value="no">Không — nộp 1 lần</option><option value="yes">Có — lấy lần cuối</option></select></label>
 <label>Xem đáp án sau khi nộp<select id="az-on-review"><option value="yes">Có</option><option value="no">Không — chỉ xem điểm</option></select></label>
+<label>🛡️ Giám sát màn hình khi thi?<select id="az-on-proctor-enabled"><option value="no">Tắt — làm bài bình thường</option><option value="yes">Bật — toàn màn hình + ghi cảnh báo</option></select></label>
+<label>📷 Camera khi giám sát<select id="az-on-proctor-camera"><option value="optional">Chụp nếu học sinh cho phép</option><option value="required">Bắt buộc cho phép camera</option><option value="off">Không dùng camera</option></select></label>
+<label>Chụp camera mỗi (giây)<input id="az-on-proctor-interval" type="number" min="10" max="300" step="5" value="30"></label>
+<label>Tự nộp khi cảnh báo đạt<select id="az-on-proctor-max"><option value="0">Không tự nộp</option><option value="3">3 cảnh báo</option><option value="5">5 cảnh báo</option><option value="10">10 cảnh báo</option></select></label>
+<div class="wide proctor-note note">🛡️ Bật giám sát: học sinh vào làm bài sẽ ở toàn màn hình; chuyển tab, thoát toàn màn hình hoặc mất tiêu điểm đều bị ghi cảnh báo kèm thời gian. Camera chỉ chụp khi học sinh bấm cho phép trên trình duyệt.</div>
 <div class="row"><button class="btn" id="az-on-publish">Xuất bản &amp; giao cho lớp</button>
 <button class="btn alt" id="az-on-link">🔗 Tạo &amp; copy link đề gửi học sinh</button></div>
 </div>
@@ -1573,6 +1635,11 @@ body.in-section footer.copyright-footer,body.in-giao-bai footer.copyright-footer
 <label>Giao cho<select id="gb-assign-mode"><option value="class">Cả lớp</option><option value="students">Chỉ học sinh được chọn bên dưới</option></select></label>
 <label>Cho làm lại?<select id="gb-assign-retake"><option value="no">Không — nộp 1 lần</option><option value="yes">Có — được làm lại, lấy lần cuối</option></select></label>
 <label>Xem đáp án sau khi nộp?<select id="gb-assign-review"><option value="yes">Có — xem câu đúng/sai</option><option value="no">Không — chỉ xem điểm</option></select></label>
+<label>🛡️ Giám sát màn hình khi thi?<select id="gb-assign-proctor-enabled"><option value="no">Tắt — làm bài bình thường</option><option value="yes">Bật — toàn màn hình + ghi cảnh báo</option></select></label>
+<label>📷 Camera khi giám sát<select id="gb-assign-proctor-camera"><option value="optional">Chụp nếu học sinh cho phép</option><option value="required">Bắt buộc cho phép camera</option><option value="off">Không dùng camera</option></select></label>
+<label>Chụp camera mỗi (giây)<input id="gb-assign-proctor-interval" type="number" min="10" max="300" step="5" value="30"></label>
+<label>Tự nộp khi cảnh báo đạt<select id="gb-assign-proctor-max"><option value="0">Không tự nộp</option><option value="3">3 cảnh báo</option><option value="5">5 cảnh báo</option><option value="10">10 cảnh báo</option></select></label>
+<div class="wide proctor-note note">🛡️ Giám sát chỉ áp dụng bài trắc nghiệm trực tuyến. Trình duyệt không xem được nội dung màn hình ngoài trang thi hay ứng dụng khác; trang chỉ ghi sự kiện chuyển tab/thoát toàn màn hình/mất tiêu điểm và ảnh camera nếu học sinh cho phép.</div>
 <div class="wide"><div class="note">Chọn học sinh (khi giao theo tên):</div><div class="checks" id="gb-assign-students"></div></div>
 <div class="row"><button class="btn" id="gb-create-assign">Giao bài</button></div>
 </div>
@@ -1583,6 +1650,17 @@ body.in-section footer.copyright-footer,body.in-giao-bai footer.copyright-footer
 <label>Bài đã giao<select id="assign-link-assignment"></select></label>
 <label>Gửi cho<select id="assign-link-recipient"></select></label>
 <div class="row"><button class="btn" type="button" id="assign-link-create">Tạo link + mã QR</button><button class="btn alt" type="button" id="assign-link-copy">Sao chép link</button><button class="btn alt" type="button" id="assign-link-share">Chia sẻ…</button></div>
+</div>
+<div class="proctor-link-box" id="proctor-link-box">
+<h4>🛡️ Giám sát màn hình cho bài đã giao</h4>
+<div class="form">
+<label>Bật / tắt giám sát<select id="proctor-link-enabled"><option value="no">Tắt</option><option value="yes">Bật</option></select></label>
+<label>Camera<select id="proctor-link-camera"><option value="optional">Chụp nếu học sinh cho phép</option><option value="required">Bắt buộc cho phép camera</option><option value="off">Không dùng camera</option></select></label>
+<label>Chụp mỗi (giây)<input id="proctor-link-interval" type="number" min="10" max="300" step="5" value="30"></label>
+<label>Tự nộp khi cảnh báo đạt<select id="proctor-link-max"><option value="0">Không tự nộp</option><option value="3">3 cảnh báo</option><option value="5">5 cảnh báo</option><option value="10">10 cảnh báo</option></select></label>
+<div class="row"><button class="btn alt" type="button" id="proctor-link-apply">Lưu giám sát cho bài này</button></div>
+</div>
+<p class="note" id="proctor-link-status">Chọn bài đã giao ở trên, bật/tắt giám sát rồi bấm Lưu trước khi tạo link gửi học sinh nghen.</p>
 </div>
 <div class="assign-link-out">
 <div class="assign-qr" id="assign-link-qr">Mã QR sẽ hiện ở đây</div>
@@ -1776,7 +1854,72 @@ body.in-section footer.copyright-footer,body.in-giao-bai footer.copyright-footer
 <div class="grid">
 <article class="card" id="muc-khac-exam-card"><a class="home-card muc-khac-exam-btn" href="#giao-bai" aria-label="Đề thi · Giao bài"><span class="home-ic" aria-hidden="true">📌</span><h3>Đề thi · Giao bài</h3></a></article>
 <article class="card" id="muc-khac-scan-card"><button class="home-card home-scan-card" type="button" id="home-scan-btn" aria-label="Chấm bài online bằng file scan" title="Chấm bài online bằng file scan mẫu phiếu BGD 2025"><span class="home-ic" aria-hidden="true">🖨</span><span class="home-card-title">Chấm bài online bằng file scan</span></button></article>
+<article class="card" id="muc-khac-sodiem-card"><button class="home-card" type="button" id="home-sodiem-btn" aria-label="Sổ điểm"><span class="home-ic" aria-hidden="true">📒</span><span class="home-card-title">Sổ điểm</span></button></article>
 <article class="card" id="muc-khac-renluyen-card"><button class="home-card" type="button" id="home-renluyen-btn" aria-label="Quản lý rèn luyện và thi đua"><span class="home-ic" aria-hidden="true">🏆</span><span class="home-card-title">Quản lý rèn luyện và thi đua</span></button></article>
+</div>
+</section>
+
+<section data-sec id="so-diem" data-view-section>
+<button class="view-back" type="button" data-back-home aria-label="Quay về trang trước" title="Quay về trang trước"><span class="arrow">←</span> Quay về</button>
+<h2>📒 Sổ điểm</h2>
+<div class="panel">
+<div class="sd-tools">
+<label>Sổ điểm đang mở<select id="sd-book-select"></select></label>
+<label>Lớp<input id="sd-class" placeholder="Ví dụ: 10A10"></label>
+<label>Môn<input id="sd-subject" value="Toán" placeholder="Môn học"></label>
+<label>Học kỳ<select id="sd-semester"><option>Học kỳ 1</option><option>Học kỳ 2</option><option>Cả năm</option></select></label>
+<label>Năm học<input id="sd-year" placeholder="2026–2027"></label>
+</div>
+<div class="sd-row">
+<button class="btn" type="button" id="sd-book-add">＋ Thêm sổ điểm lớp/môn/học kỳ</button>
+<button class="btn alt" type="button" id="sd-book-save">💾 Lưu tên sổ đang mở</button>
+<button class="btn danger" type="button" id="sd-book-delete">Xóa sổ đang mở</button>
+</div>
+<p class="note">Chỉ chủ trang đăng nhập mới vào được mục này. Điểm từ chấm scan, công bố điểm, bài giao đã nộp, quiz luyện tập, Google Sheets và Supabase được đồng bộ vào đây; bản trên thiết bị này vẫn là bản thầy sửa tay được.</p>
+</div>
+<div class="panel" id="sd-sync-panel">
+<h3>🔄 Đồng bộ điểm vào sổ</h3>
+<p class="note">Tự gom điểm <b>chấm scan · công bố điểm · bài giao đã nộp · quiz luyện tập</b> trên máy này vào đúng sổ lớp/môn, khớp học sinh theo Mã/SBD hoặc họ tên, chống ghi trùng. Điểm mới điền vào cột TX còn trống (hoặc cột thầy chọn), lịch sử từng bài nằm ở cột cuối bảng.</p>
+<div class="sd-row" style="margin-top:0">
+<label style="font-weight:700">Điền điểm đồng bộ vào
+<select id="sd-sync-target" style="padding:10px 11px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font:inherit">
+<option value="auto">Cột TX còn trống kế tiếp</option><option value="tx0">TX1</option><option value="tx1">TX2</option><option value="tx2">TX3</option><option value="tx3">TX4</option><option value="gk">Giữa kỳ</option><option value="ck">Cuối kỳ</option><option value="history">Chỉ ghi lịch sử, không điền cột</option>
+</select></label>
+<button class="btn" type="button" id="sd-sync-now">🔄 Đồng bộ ngay</button>
+<button class="btn alt" type="button" id="sd-sync-sheets-pull">⬇ Tải điểm từ Google Sheets</button>
+<button class="btn alt" type="button" id="sd-sync-sheets-push">⬆ Đẩy sổ điểm lên Google Sheets</button>
+<button class="btn alt" type="button" id="sd-sync-supabase">🗄 Đồng bộ Supabase</button>
+</div>
+<p class="note" id="sd-sync-status" role="status">Mở Sổ điểm là tự đồng bộ điểm trên máy này nghen.</p>
+<div class="sd-sync-list" id="sd-sync-list"></div>
+</div>
+<div class="panel">
+<h3>Thêm học sinh</h3>
+<div class="sd-add">
+<div>
+<label>Mã / SBD<input id="sd-st-code" placeholder="Mã học sinh hoặc SBD"></label>
+<label style="margin-top:10px">Họ và tên<input id="sd-st-name" placeholder="Họ và tên học sinh"></label>
+<div class="sd-row"><button class="btn" type="button" id="sd-st-add">＋ Thêm học sinh</button></div>
+</div>
+<div>
+<label>Thêm nhiều học sinh — mỗi dòng một em: Họ tên; Mã/SBD<textarea id="sd-st-many" rows="5" placeholder="Nguyễn Văn A; 001&#10;Trần Thị B; 002"></textarea></label>
+<div class="sd-row"><button class="btn alt" type="button" id="sd-st-add-many">＋ Thêm danh sách</button></div>
+</div>
+</div>
+</div>
+<div class="panel">
+<div class="sd-row" style="margin-top:0">
+<label style="font-weight:700">Tìm học sinh <input id="sd-search" placeholder="Tên hoặc mã/SBD" style="padding:10px 11px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font:inherit"></label>
+<button class="btn" type="button" id="sd-export-xlsx">⬇ Xuất Excel</button>
+<button class="btn alt" type="button" id="sd-export-csv">⬇ Xuất CSV</button>
+</div>
+<div class="sd-stats" id="sd-stats"></div>
+<div class="sd-wrap"><table class="sd-table" aria-label="Bảng điểm">
+<thead><tr><th>STT</th><th>Mã / SBD</th><th>Họ và tên</th><th>TX1</th><th>TX2</th><th>TX3</th><th>TX4</th><th>Giữa kỳ<br><small>hệ số 2</small></th><th>Cuối kỳ<br><small>hệ số 3</small></th><th>TB học kỳ</th><th>Lịch sử điểm đồng bộ</th><th aria-label="Xóa"></th></tr></thead>
+<tbody id="sd-tbody"></tbody>
+</table><div class="sd-empty hidden" id="sd-empty">Chưa có học sinh nào trong sổ này nghen. Thầy thêm học sinh ở khung trên nhé.</div></div>
+<p class="note">Điểm nhập từ 0 đến 10, để trống nếu chưa có. TB học kỳ tự tính khi đã có điểm Giữa kỳ và Cuối kỳ: (tổng các điểm TX đã nhập + 2×Giữa kỳ + 3×Cuối kỳ) ÷ (số điểm TX đã nhập + 5), làm tròn 1 chữ số thập phân.</p>
+<p class="note" id="sd-status" role="status"></p>
 </div>
 </section>
 </div>
@@ -4108,6 +4251,7 @@ function ltStart(grade,quizArg,retryArg){
   if(un&&!confirm('Em còn '+un+' câu chưa làm. Nộp bài luôn nghen?'))return;
   const correct=quiz.qs.filter((q,i)=>ans[i]===q[2]).length;
   const score=correct/quiz.qs.length*10;
+  try{const qk='congQuizResultsV1';const arr=JSON.parse(localStorage.getItem(qk)||'[]');arr.push({id:'quiz-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),title:quiz.title,score:Math.round(score*100)/100,max:10,correct:correct,total:quiz.qs.length,at:new Date().toISOString()});localStorage.setItem(qk,JSON.stringify(arr.slice(-200)));}catch(e){}
   document.getElementById('lt-result').innerHTML='<div class="panel"><h3>🎉 Kết quả '+ltEsc(quiz.title)+'</h3><div class="score-big">'+score.toLocaleString('vi-VN',{maximumFractionDigits:2})+' điểm</div><p>Đúng '+correct+'/'+quiz.qs.length+' câu. '+(score>=8?'Giỏi lắm nghen!':score>=5?'Khá rồi, ôn thêm chút nữa nghen!':'Cố lên, xem lại bài giảng rồi làm lại quiz nghen!')+'</p>'
   +quiz.qs.map((q,i)=>'<div class="quiz-q"><h4>Câu '+(i+1)+'. '+ltEsc(q[0])+' '+(ans[i]===q[2]?'<span class="pill">Đúng</span>':'<span class="pill todo">Sai</span>')+'</h4>'
    +q[1].map((op,j)=>'<div class="opt '+(j===q[2]?'correct':(j===ans[i]?'wrong':''))+'"><span><b>'+LT_LETTERS[j]+'.</b> '+ltEsc(op)+(j===q[2]?' ✅ đáp án đúng':'')+(j===ans[i]&&j!==q[2]?' ❌ em chọn':'')+'</span></div>').join('')
@@ -5685,7 +5829,7 @@ function syncQueue(){try{return JSON.parse(localStorage.getItem(SYNC_QUEUE_KEY)|
 function syncQueueSave(q){try{localStorage.setItem(SYNC_QUEUE_KEY,JSON.stringify(q));}catch(e){}}
 function syncSeen(){try{return JSON.parse(localStorage.getItem(SYNC_SEEN_KEY)||'null');}catch(e){return null;}}
 function syncSeenSave(m){try{localStorage.setItem(SYNC_SEEN_KEY,JSON.stringify(m));}catch(e){}}
-function subSig(x){return [x.assignmentId,x.studentId,x.submittedAt||'',x.score==null?'':x.score,x.correct==null?'':x.correct,x.total==null?'':x.total,(x.answers||[]).join(','),x.note||''].join('|');}
+function subSig(x){return [x.assignmentId,x.studentId,x.submittedAt||'',x.score==null?'':x.score,x.correct==null?'':x.correct,x.total==null?'':x.total,(x.answers||[]).join(','),x.note||'',x.proctor?(x.proctor.violationCount||0):''].join('|');}
 function syncPayload(x){
  var a=gb.assignments.find(function(v){return v.id===x.assignmentId;})||{};
  var c=gb.classes.find(function(v){return v.id===a.classId;})||{};
@@ -5699,6 +5843,7 @@ function syncPayload(x){
   type:a.type||'',score:x.score==null?'':x.score,correct:x.correct==null?'':x.correct,total:x.total==null?'':x.total,
   answers:(x.answers||[]).map(function(v){return v>=0?(letters[v]||String(v)):'';}).join(' '),
   note:x.note||'',due:a.due||'',durationSec:x.durationSec==null?'':x.durationSec,
+  proctorEnabled:!!(x.proctor&&x.proctor.enabled),proctorViolations:x.proctor?(x.proctor.violationCount||0):'',proctorLog:x.proctor?((x.proctor.events||[]).filter(function(e){return e.violation;}).map(function(e){return e.at+' '+e.label;}).join(' | ')):'',proctorPhotos:x.proctor?((x.proctor.photos||[]).length):'',
   source:'cong-hoc-lieu-so-toan'};
 }
 function syncScan(){
@@ -5787,18 +5932,20 @@ openIncomingAssignment();
 })();
 </script>
 <script>
-/* ===== Đăng nhập thật Firebase + quyền Firestore có thời hạn =====
-   CẤU HÌNH DÁN MỘT CHỖ: sau khi tạo Firebase project, dán firebaseConfig
-   vào FIREBASE_CONFIG bên dưới (hoặc dán trong hộp Đăng nhập → Kết nối
-   Firebase, lưu trên máy chủ trang). Chưa có cấu hình: trang mở công khai. */
+/* ===== Đăng nhập thật Supabase (ưu tiên) + Firebase dự phòng =====
+   Quyền có thời hạn đọc từ bảng permissions của Supabase, đồng thời
+   vẫn đọc quyền Firestore cũ để không mất quyền đã cấp. */
 var FIREBASE_CONFIG={apiKey:"AIzaSyCMA8oNF1ijEE46__dK4vNLYvsEhbRMZ8o",authDomain:"cong-hoc-lieu-so-toan.firebaseapp.com",projectId:"cong-hoc-lieu-so-toan",storageBucket:"cong-hoc-lieu-so-toan.firebasestorage.app",messagingSenderId:"632874404253",appId:"1:632874404253:web:7afa72cc506b7d4830c774"};
+var SUPABASE_URL='https://nlejmclqepoxsnxuaeyh.supabase.co';
+var SUPABASE_PUBLISHABLE_KEY='sb_publishable_fpgxfnlBMShxCy4yhw7f5g_rPOBFF-u';
 var OWNER_EMAIL='nguyenthao5898144@gmail.com';
 (function(){
 "use strict";
 var $=function(id){return document.getElementById(id);};
 var cfg=FIREBASE_CONFIG;
 try{var saved=JSON.parse(localStorage.getItem('cong-firebase-config')||'null');if(saved&&saved.apiKey)cfg=saved;}catch(e){}
-var auth=null,db=null,user=null,myPerms=[],lastSyncHash='';
+var auth=null,db=null,user=null,myPerms=[],sbPerms=[],fbPerms=[],lastSyncHash='';
+var sb=null,sbLoading=false,sbReady=false,sbQueue=[],authProvider='',supabaseUser=null,firebaseUser=null;
 var authReady=false,permsReady=false,pendingScope='',authLoading=false,authLoadError='';
 function status(t){var el=$('auth-status');if(el)el.textContent=t;}
 function userLabel(u){if(!u)return'';var name=(u.displayName||'').trim(),email=(u.email||'').trim();return name&&email?name+' ('+email+')':(name||email||'tài khoản của bạn');}
@@ -5814,6 +5961,91 @@ function loginError(prefix,e){
  status('⚠️ '+msg);
  var m=$('auth-modal');if(m)m.classList.add('open');
  if(window.__showAuthToast)window.__showAuthToast('error','Đăng nhập chưa được',msg,'error:'+msg);
+}
+
+function normalizeSbUser(u){
+ if(!u)return null;
+ var md=u.user_metadata||{};
+ return {uid:u.id,id:u.id,email:(u.email||'').toLowerCase(),displayName:md.full_name||md.name||md.display_name||'',photoURL:md.avatar_url||md.picture||'',provider:'supabase',raw:u};
+}
+function normalizePerm(g,source){
+ g=g||{};
+ return {id:String(g.id||((source||'perm')+'-'+(g.email||'')+'-'+(g.scope||'')+'-'+(g.target_id||g.targetId||'*'))),
+  email:String(g.email||'').toLowerCase(),scope:g.scope||'',targetId:g.target_id||g.targetId||'*',
+  targetName:g.target_name||g.targetName||'',role:g.role||'view',
+  startsAt:g.starts_at||g.startsAt||'',endsAt:g.ends_at||g.endsAt||'',
+  createdAt:g.created_at||g.createdAt||'',createdBy:g.created_by||g.createdBy||'',source:source||g.source||''};
+}
+function refreshMyPerms(){
+ var seen={},out=[];
+ sbPerms.concat(fbPerms).forEach(function(g){var k=g.source+':'+g.id;if(seen[k])return;seen[k]=1;out.push(g);});
+ myPerms=out;mergePermsIntoLocal(out);renderWho();renderPermList(out);permsReady=true;enforceGate();
+}
+function setSessionUser(u,provider){
+ user=u||null;authProvider=user?provider:'';authReady=true;renderWho();
+ if(!user){sbPerms=[];fbPerms=[];myPerms=[];permsReady=true;enforceGate();}
+}
+function finishLogin(u,method){
+ setSessionUser(u,u&&u.provider==='supabase'?'supabase':'firebase');
+ var m=$('auth-modal');if(m)m.classList.remove('open');closeGateNotice();
+ loginSuccess(u,method);pullPerms();enforceGate();
+}
+function redirectUrl(){return location.origin+location.pathname;}
+function loadSupabaseSdk(cb){
+ if(window.supabase&&window.supabase.createClient)return cb(true);
+ var done=false,sc=document.createElement('script');
+ sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+ var timer=setTimeout(function(){if(done)return;done=true;cb(false);},12000);
+ sc.onload=function(){if(done)return;done=true;clearTimeout(timer);cb(!!(window.supabase&&window.supabase.createClient));};
+ sc.onerror=function(){if(done)return;done=true;clearTimeout(timer);cb(false);};
+ document.head.appendChild(sc);
+}
+function handleSupabaseSession(session,event){
+ var u=session&&session.user?normalizeSbUser(session.user):null;
+ supabaseUser=u;sbReady=true;
+ if(u){
+  var pending=false,pendingScopeSaved='';
+  try{pending=sessionStorage.getItem('auth-supabase-pending')==='1';pendingScopeSaved=sessionStorage.getItem('auth-pending-scope')||'';}catch(e){}
+  if(pendingScopeSaved&&!pendingScope)pendingScope=pendingScopeSaved;
+  var wasUser=user&&user.uid===u.uid&&authProvider==='supabase';
+  setSessionUser(u,'supabase');
+  if(pending||event==='SIGNED_IN'){
+   try{sessionStorage.removeItem('auth-supabase-pending');sessionStorage.removeItem('auth-pending-scope');}catch(e){}
+   var m=$('auth-modal');if(m)m.classList.remove('open');closeGateNotice();
+   loginSuccess(u,'supabase-google');
+   try{var h=sessionStorage.getItem('auth-return-hash');sessionStorage.removeItem('auth-return-hash');if(h&&location.hash!==h&&!pendingScope)location.hash=h;}catch(e){}
+  }else if(!wasUser){
+   status('Xin chào '+(u.displayName||u.email)+' nghen!'+(isOwner()?' Bạn là chủ trang, toàn quyền.':''));
+  }
+  setTimeout(function(){pullPerms();enforceGate();},0);
+ }else{
+  if(authProvider==='supabase')setSessionUser(firebaseUser,firebaseUser?'firebase':'');
+  else if(!user){authReady=true;renderWho();enforceGate();}
+ }
+}
+function ensureSupabase(cb){
+ if(sb)return cb(sb);
+ sbQueue.push(cb);
+ if(sbLoading)return;
+ sbLoading=true;
+ loadSupabaseSdk(function(ok){
+  sbLoading=false;
+  if(ok){
+   try{
+    sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+    sb.auth.onAuthStateChange(function(event,session){handleSupabaseSession(session,event);});
+    sb.auth.getSession().then(function(r){handleSupabaseSession(r&&r.data?r.data.session:null,'INITIAL_SESSION');}).catch(function(e){sbReady=true;if(!user)status('Đã kết nối Supabase. Đăng nhập bằng Google hoặc email/mật khẩu nghen.');});
+   }catch(e){sb=null;sbReady=true;authLoadError='Kết nối Supabase lỗi: '+e.message;}
+  }else{sbReady=true;authLoadError='Không tải được thư viện đăng nhập Supabase, sẽ dùng Firebase dự phòng nghen.';}
+  var q=sbQueue;sbQueue=[];q.forEach(function(f){f(sb);});
+ });
+}
+function initSupabase(){
+ status('Đang kiểm tra phiên đăng nhập Supabase nghen…');
+ ensureSupabase(function(client){
+  if(client&&!user)status('Đã kết nối Supabase. Đăng nhập bằng Google hoặc email/mật khẩu nghen.');
+  else if(!client&&!auth)status((authLoadError||'Chưa kết nối được Supabase.')+' Đang dùng Firebase dự phòng nghen.');
+ });
 }
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function isOwner(){return !!(user&&user.email&&user.email.toLowerCase()===OWNER_EMAIL);}
@@ -5840,16 +6072,17 @@ window.fbHasPerm=function(scope,target,need){
    (scan = thư mục chấm, exam = thư mục thi) mới mở được; hết hạn hoặc
    xóa quyền là tự khóa lại. Link bài giao cho học sinh (#bai=, #de=)
    vẫn mở để học sinh làm bài. Menu khác công khai như cũ. */
-function canOpen(scope){if(scope==='renluyen')return isOwner();return isOwner()||window.fbHasPerm(scope,'*','view');}
+function canOpen(scope){if(scope==='renluyen'||scope==='sodiem')return isOwner();return isOwner()||window.fbHasPerm(scope,'*','view');}
 function studentHash(){return location.hash.indexOf('#bai=')===0||location.hash.indexOf('#de=')===0||location.hash.indexOf('#diem=')===0;}
-function scopeName(scope){return scope==='scan'?'Chấm bài online bằng file scan':'Đề thi · Giao bài';}
+function scopeName(scope){return scope==='scan'?'Chấm bài online bằng file scan':scope==='sodiem'?'Sổ điểm':'Đề thi · Giao bài';}
 var gateBackHash='#muc-khac';
 function rememberGateBack(){
  var h=location.hash||'';
- if(h&&h.indexOf('#giao-bai')!==0&&h.indexOf('#bai=')!==0&&h.indexOf('#de=')!==0&&h.indexOf('#diem=')!==0)gateBackHash=h;
+ if(h&&h.indexOf('#giao-bai')!==0&&h!=='#so-diem'&&h.indexOf('#bai=')!==0&&h.indexOf('#de=')!==0&&h.indexOf('#diem=')!==0)gateBackHash=h;
 }
 function gateTitle(scope){
  if(scope==='renluyen')return 'Quản lý rèn luyện và thi đua';
+ if(scope==='sodiem')return 'Sổ điểm';
  return scopeName(scope);
 }
 function openLogin(scope,msg){
@@ -5857,9 +6090,9 @@ function openLogin(scope,msg){
  rememberGateBack();
  var title=gateTitle(pendingScope),text='';
  if(msg)text=msg;
- else if(!authReady)text='Đang kiểm tra đăng nhập… Mục '+title+' chỉ mở cho chủ trang hoặc người được cấp quyền còn hạn nghen.';
- else if(!user)text='Mục '+title+' đã khóa. Bạn cần đăng nhập bằng tài khoản được Thầy Tâm cấp quyền còn hạn mới vào được nghen.';
- else text='Tài khoản '+(user.email||'')+' chưa có quyền còn hạn cho mục '+title+' (quyền hết hạn hoặc đã bị xóa sẽ tự ngưng). Liên hệ Thầy Tâm để được cấp hoặc gia hạn quyền nghen.';
+ else if(!authReady)text='Đang kiểm tra đăng nhập… Mục '+title+((pendingScope==='sodiem'||pendingScope==='renluyen')?' chỉ dành cho chủ trang nghen.':' chỉ mở cho chủ trang hoặc người được cấp quyền còn hạn nghen.');
+ else if(!user)text='Mục '+title+' đã khóa. '+((pendingScope==='sodiem'||pendingScope==='renluyen')?'Chỉ chủ trang đăng nhập mới vào được nghen.':'Bạn cần đăng nhập bằng tài khoản được Thầy Tâm cấp quyền còn hạn mới vào được nghen.');
+ else text=(pendingScope==='sodiem'||pendingScope==='renluyen')?('Tài khoản '+(user.email||'')+' chưa có quyền vào mục '+title+' nghen. Mục này chỉ dành cho chủ trang, bạn đăng nhập đúng tài khoản chủ trang mới vào được nhé.'):('Tài khoản '+(user.email||'')+' chưa có quyền còn hạn cho mục '+title+' (quyền hết hạn hoặc đã bị xóa sẽ tự ngưng). Liên hệ Thầy Tâm để được cấp hoặc gia hạn quyền nghen.');
  status(text);
  var t=$('gate-notice-title');if(t)t.textContent='🔒 '+title+' — chưa có quyền';
  var g=$('gate-notice-msg');if(g)g.textContent=text;
@@ -5888,7 +6121,11 @@ function gotoScope(scope){
   if(isOwner())window.open('https://script.google.com/macros/s/'+'AKfycbyj1pZD80CNo9QTf-vMqD_aITVhRPOc4bJ4xYOv94zd8ADaUxAHrMmiyz1JAAGMToHR'+'/exec','_blank','noopener');
   return;
  }
- if(scope==='scan'){
+ if(scope==='sodiem'){
+  history.pushState(null,'','#so-diem');
+  if(typeof showView==='function')showView('so-diem');
+  if(window.__renderSoDiem)window.__renderSoDiem();
+ }else if(scope==='scan'){
   history.pushState(null,'','#giao-bai');
   if(typeof showView==='function')showView('giao-bai');
   if(window.azOpenScanOnline)window.azOpenScanOnline();
@@ -5898,6 +6135,14 @@ function gotoScope(scope){
  }
 }
 function enforceGate(){
+ var sd=document.getElementById('so-diem');
+ if(sd&&!sd.classList.contains('view-hidden')&&authReady&&!isOwner()){
+  document.body.classList.add('gate-locked');
+  if(window.__gateShowView)window.__gateShowView('muc-khac');
+  history.replaceState(null,'','#muc-khac');
+  openLogin('sodiem','Mục Sổ điểm chỉ dành cho chủ trang nghen. Bạn đăng nhập đúng tài khoản chủ trang mới vào được nhé.');
+  return;
+ }
  var sec=document.getElementById('giao-bai');
  var inLocked=sec&&!sec.classList.contains('view-hidden')&&!studentHash();
  if(inLocked&&!canOpen('exam')&&!canOpen('scan')){
@@ -5910,11 +6155,17 @@ function enforceGate(){
  if(pendingScope&&canOpen(pendingScope)){var sc=pendingScope;pendingScope='';gotoScope(sc);}
  else if(pendingScope&&authReady&&permsReady){var m=$('auth-modal'),gm=$('gate-notice-modal');if((m&&m.classList.contains('open'))||(gm&&gm.classList.contains('open')))openLogin(pendingScope);}
 }
-window.__gateCanOpen=canOpen;window.__gateOpenLogin=openLogin;window.__gateEnforce=enforceGate;
+window.__gateCanOpen=canOpen;window.__gateOpenLogin=openLogin;window.__gateEnforce=enforceGate;window.__gateIsOwner=isOwner;
 /* Chặn mọi đường vào mục giao bài qua showView (menu, hash, quay lại) */
 if(typeof showView==='function'&&!window.__gateShowView){
  window.__gateShowView=showView;
  window.showView=function(view,scrollTarget,grade){
+  if(view==='so-diem'&&!isOwner()){
+   document.body.classList.add('gate-locked');
+   window.__gateShowView('muc-khac');
+   openLogin('sodiem','Mục Sổ điểm chỉ dành cho chủ trang nghen. Bạn đăng nhập đúng tài khoản chủ trang mới vào được nhé.');
+   return;
+  }
   if(view==='giao-bai'&&!studentHash()&&!canOpen('exam')&&!canOpen('scan')){
    document.body.classList.add('gate-locked');
    window.__gateShowView('trang-chu');
@@ -5925,6 +6176,13 @@ if(typeof showView==='function'&&!window.__gateShowView){
   return window.__gateShowView(view,scrollTarget,grade);
  };
 }
+/* Sổ điểm: chỉ chủ trang đăng nhập mới vào, người khác hiện thông báo + nút quay lại */
+document.addEventListener('click',function(e){
+ var b=e.target&&e.target.closest?e.target.closest('#home-sodiem-btn'):null;if(!b)return;
+ e.preventDefault();e.stopPropagation();
+ if(!isOwner()){openLogin('sodiem','Mục Sổ điểm chỉ dành cho chủ trang nghen. Bạn đăng nhập đúng tài khoản chủ trang mới vào được nhé.');return;}
+ gotoScope('sodiem');
+},true);
 /* Quản lý rèn luyện và thi đua: chỉ chủ trang đăng nhập Firebase mới thấy/mở */
 document.addEventListener('click',function(e){
  var b=e.target&&e.target.closest?e.target.closest('#home-renluyen-btn'):null;if(!b)return;
@@ -5998,12 +6256,12 @@ function mergePermsIntoLocal(perms){
   if(!Array.isArray(gb.teachers))gb.teachers=[];
   if(!Array.isArray(gb.permissions))gb.permissions=[];
   var liveIds={};perms.forEach(function(g){liveIds[g.id]=1;});
-  gb.permissions=gb.permissions.filter(function(x){return x.note!=='Quyền Firebase'||liveIds[x.id];});
+  gb.permissions=gb.permissions.filter(function(x){return (x.note!=='Quyền Firebase'&&x.note!=='Quyền Supabase')||liveIds[x.id];});
   perms.forEach(function(g){
    var t=gb.teachers.find(function(x){return String(x.email||'').toLowerCase()===String(g.email||'').toLowerCase();});
-   if(!t){t={id:'fb-'+g.email,name:g.email,email:g.email,role:'teacher',status:'active'};gb.teachers.push(t);}
+   if(!t){t={id:'auth-'+g.email,name:g.email,email:g.email,role:'teacher',status:'active'};gb.teachers.push(t);}
    var old=gb.permissions.find(function(x){return x.id===g.id;});
-   var rec={id:g.id,teacherId:t.id,scope:g.scope,targetId:g.targetId||'*',targetName:g.targetName||'',role:g.role,startsAt:g.startsAt||'',endsAt:g.endsAt||'',note:'Quyền Firebase'};
+   var rec={id:g.id,teacherId:t.id,scope:g.scope,targetId:g.targetId||'*',targetName:g.targetName||'',role:g.role,startsAt:g.startsAt||'',endsAt:g.endsAt||'',note:g.source==='supabase'?'Quyền Supabase':'Quyền Firebase'};
    if(old)Object.assign(old,rec);else gb.permissions.push(rec);
    if(!t.permissionScopes)t.permissionScopes={};t.permissionScopes[g.scope]=true;
   });
@@ -6012,21 +6270,36 @@ function mergePermsIntoLocal(perms){
  }catch(e){}
 }
 function pullPerms(){
- if(!db||!user)return Promise.resolve();
- var q=isOwner()?db.collection('permissions'):db.collection('permissions').where('email','==',user.email.toLowerCase());
- return q.get().then(function(snap){
-  var all=[];snap.forEach(function(d){var g=d.data();g.id=d.id;all.push(g);});
-  myPerms=isOwner()?all:all;
-  mergePermsIntoLocal(all);renderWho();renderPermList(all);permsReady=true;enforceGate();
- }).catch(function(e){status('Đã đăng nhập nhưng chưa đọc được quyền: '+e.message);});
+ if(!user){sbPerms=[];fbPerms=[];myPerms=[];permsReady=true;renderWho();enforceGate();return Promise.resolve();}
+ var jobs=[];
+ if(sb&&supabaseUser){
+  var q=sb.from('permissions').select('*');
+  if(!isOwner())q=q.eq('email',user.email.toLowerCase());
+  jobs.push(q.then(function(r){
+   if(r.error)throw r.error;
+   sbPerms=(r.data||[]).map(function(g){return normalizePerm(g,'supabase');});
+  }).catch(function(e){
+   sbPerms=[];
+   if(!isOwner())status('Đã đăng nhập thành công nhưng chưa đọc được quyền Supabase: '+(e.message||e)+' Liên hệ Thầy Tâm nghen.');
+  }));
+ }else sbPerms=[];
+ if(db&&firebaseUser){
+  var fq=(firebaseUser.email&&firebaseUser.email.toLowerCase()===OWNER_EMAIL)?db.collection('permissions'):db.collection('permissions').where('email','==',(firebaseUser.email||'').toLowerCase());
+  jobs.push(fq.get().then(function(snap){
+   var all=[];snap.forEach(function(d){var g=d.data();g.id=d.id;all.push(normalizePerm(g,'firebase'));});
+   fbPerms=all;
+  }).catch(function(){fbPerms=[];}));
+ }else fbPerms=[];
+ if(!jobs.length){refreshMyPerms();return Promise.resolve();}
+ return Promise.all(jobs).then(refreshMyPerms);
 }
 function pushLocalPerms(){
  /* Chủ trang cấp quyền ở khung Giáo viên sẵn có thì đồng bộ lên Firestore. */
- if(!db||!isOwner()||typeof gb==='undefined')return;
+ if(!db||!firebaseUser||!isOwner()||typeof gb==='undefined')return;
  try{
   var hash=JSON.stringify(gb.permissions||[]);
   if(hash===lastSyncHash)return;lastSyncHash=hash;
-  (gb.permissions||[]).filter(function(g){return g.note!=='Quyền Firebase';}).forEach(function(g){
+  (gb.permissions||[]).filter(function(g){return g.note!=='Quyền Firebase'&&g.note!=='Quyền Supabase';}).forEach(function(g){
    var t=(gb.teachers||[]).find(function(x){return x.id===g.teacherId;});
    if(!t||!t.email)return;
    db.collection('permissions').doc(String(g.id)).set({email:String(t.email).toLowerCase(),scope:g.scope,targetId:g.targetId||'*',targetName:g.targetName||'',role:g.role,startsAt:g.startsAt||'',endsAt:g.endsAt||'',note:g.note||'',updatedAt:new Date().toISOString(),updatedBy:user.email},{merge:true}).catch(function(){});
@@ -6040,43 +6313,47 @@ function renderPermList(perms){
  var list=perms||myPerms;
  box.innerHTML=list.length?list.map(function(g){
   var st=permState(g);
-  return '<div class="auth-perm '+st+'"><b>'+esc(g.email)+'</b> · '+esc(g.scope)+' · '+esc(g.targetName||g.targetId||'Tất cả')+' · '+esc(g.role)+'<br>⏰ '+esc(g.startsAt||'ngay')+' → '+esc(g.endsAt||'không hạn')+' · '+(st==='active'?'Còn hạn':st==='future'?'Chưa bắt đầu':'Đã hết hạn, tự ngưng')+'<div class="auth-row"><button class="btn small alt" type="button" data-fb-extend="'+esc(g.id)+'">⏳ Gia hạn 30 ngày</button><button class="btn small alt" type="button" data-fb-delete="'+esc(g.id)+'">Xóa quyền</button></div></div>';
- }).join(''):'<p class="auth-status">Chưa có quyền nào trên Firestore.</p>';
- box.querySelectorAll('[data-fb-delete]').forEach(function(b){b.onclick=function(){if(!confirm('Xóa quyền này? Người được cấp sẽ bị ngưng ngay.'))return;db.collection('permissions').doc(b.dataset.fbDelete).delete().then(pullPerms);};});
- box.querySelectorAll('[data-fb-extend]').forEach(function(b){b.onclick=function(){var g=myPerms.find(function(x){return x.id===b.dataset.fbExtend;});var base=g&&g.endsAt&&new Date(g.endsAt)>new Date()?new Date(g.endsAt):new Date();db.collection('permissions').doc(b.dataset.fbExtend).update({endsAt:new Date(base.getTime()+30*86400000).toISOString()}).then(pullPerms);};});
+  return '<div class="auth-perm '+st+'"><b>'+esc(g.email)+'</b> · '+esc(g.scope)+' · '+esc(g.targetName||g.targetId||'Tất cả')+' · '+esc(g.role)+' · '+esc(g.source||'')+'<br>⏰ '+esc(g.startsAt||'ngay')+' → '+esc(g.endsAt||'không hạn')+' · '+(st==='active'?'Còn hạn':st==='future'?'Chưa bắt đầu':'Đã hết hạn, tự ngưng')+'<div class="auth-row"><button class="btn small alt" type="button" data-fb-extend="'+esc(g.id)+'" data-perm-source="'+esc(g.source||'')+'">⏳ Gia hạn 30 ngày</button><button class="btn small alt" type="button" data-fb-delete="'+esc(g.id)+'" data-perm-source="'+esc(g.source||'')+'">Xóa quyền</button></div></div>';
+ }).join(''):'<p class="auth-status">Chưa có quyền nào trên Supabase/Firebase.</p>';
+ box.querySelectorAll('[data-fb-delete]').forEach(function(b){b.onclick=function(){if(!confirm('Xóa quyền này? Người được cấp sẽ bị ngưng ngay.'))return;if(b.dataset.permSource==='supabase'&&sb)sb.from('permissions').delete().eq('id',b.dataset.fbDelete).then(function(r){if(r.error)authErr(r.error);else pullPerms();});else if(db)db.collection('permissions').doc(b.dataset.fbDelete).delete().then(pullPerms);};});
+ box.querySelectorAll('[data-fb-extend]').forEach(function(b){b.onclick=function(){var g=myPerms.find(function(x){return x.id===b.dataset.fbExtend&&x.source===b.dataset.permSource;});var base=g&&g.endsAt&&new Date(g.endsAt)>new Date()?new Date(g.endsAt):new Date();var ends=new Date(base.getTime()+30*86400000).toISOString();if(b.dataset.permSource==='supabase'&&sb)sb.from('permissions').update({ends_at:ends}).eq('id',b.dataset.fbExtend).then(function(r){if(r.error)authErr(r.error);else pullPerms();});else if(db)db.collection('permissions').doc(b.dataset.fbExtend).update({endsAt:ends}).then(pullPerms);};});
 }
 function init(){
+ initSupabase();
  if(authLoading||auth)return;
  authLoading=true;authLoadError='';
  renderWho();
- if(!cfg||!cfg.apiKey){authLoading=false;authReady=true;status('Chưa kết nối Firebase nên chưa đăng nhập thật được. Hai menu Chấm bài online và Đề thi · Giao bài đang khóa; menu khác mở công khai. ');enforceGate();return;}
+ if(!cfg||!cfg.apiKey){authLoading=false;if(!sbReady)authReady=true;enforceGate();return;}
  loadSdk(function(){
   try{
    if(!firebase.apps.length)firebase.initializeApp(cfg);
    auth=firebase.auth();db=firebase.firestore();authLoading=false;
-   status('Đang kiểm tra phiên đăng nhập nghen…');
+   status('Đang kiểm tra phiên đăng nhập Supabase/Firebase nghen…');
    auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){}).then(function(){return auth.getRedirectResult();}).then(function(r){
     var pending=false;try{pending=sessionStorage.getItem('auth-google-pending')==='1';sessionStorage.removeItem('auth-google-pending');}catch(e){}
-    if(r&&r.user){user=r.user;authReady=true;renderWho();$('auth-modal').classList.remove('open');loginSuccess(r.user,'google-redirect');try{var h=sessionStorage.getItem('auth-return-hash');sessionStorage.removeItem('auth-return-hash');if(h&&location.hash!==h)location.hash=h;}catch(e){}}
-    else if(pending&&auth.currentUser){user=auth.currentUser;authReady=true;renderWho();$('auth-modal').classList.remove('open');loginSuccess(auth.currentUser,'google-redirect');}
-    else if(pending&&!auth.currentUser){$('auth-modal').classList.add('open');status('Google đã quay lại nhưng trình duyệt chưa ghi nhận phiên. Bấm Đăng nhập bằng Google lần nữa nghen, bản này dùng cửa sổ Google trực tiếp.');if(window.__showAuthToast)window.__showAuthToast('error','Đăng nhập chưa được','Google đã quay lại nhưng trình duyệt chưa ghi nhận phiên. Bấm Đăng nhập bằng Google lần nữa nghen.','error:google-pending-no-session');}
-    else status('Đã kết nối Firebase. Đăng nhập bằng Google hoặc email/mật khẩu nghen.');
+    if(r&&r.user){firebaseUser=r.user;if(!supabaseUser){finishLogin(r.user,'firebase-google-redirect');}try{var h=sessionStorage.getItem('auth-return-hash');sessionStorage.removeItem('auth-return-hash');if(h&&location.hash!==h)location.hash=h;}catch(e){}}
+    else if(pending&&auth.currentUser){firebaseUser=auth.currentUser;if(!supabaseUser)finishLogin(auth.currentUser,'firebase-google-redirect');}
+    else if(pending&&!auth.currentUser&&!supabaseUser){$('auth-modal').classList.add('open');status('Google đã quay lại nhưng trình duyệt chưa ghi nhận phiên. Bấm Đăng nhập bằng Google lần nữa nghen, bản này dùng cửa sổ Google trực tiếp.');if(window.__showAuthToast)window.__showAuthToast('error','Đăng nhập chưa được','Google đã quay lại nhưng trình duyệt chưa ghi nhận phiên. Bấm Đăng nhập bằng Google lần nữa nghen.','error:google-pending-no-session');}
+    else if(!user)status('Đã kết nối Supabase, Firebase dự phòng sẵn sàng. Đăng nhập bằng Google hoặc email/mật khẩu nghen.');
    }).catch(function(e){loginError('Đăng nhập Google chưa được',e);}).then(function(){
     auth.onAuthStateChanged(function(u){
-    user=u;authReady=true;renderWho();
-    if(!u){myPerms=[];permsReady=true;enforceGate();}
-    if(u){
-     status('Xin chào '+(u.displayName||u.email)+' nghen!'+(isOwner()?' Bạn là chủ trang, toàn quyền.':''));
-     db.collection('users').doc(u.uid).set({email:(u.email||'').toLowerCase(),name:u.displayName||'',photoURL:u.photoURL||'',role:isOwner()?'owner':'member',lastLoginAt:new Date().toISOString()},{merge:true}).catch(function(){});
-     pullPerms();
-    }
+     firebaseUser=u||null;
+     if(supabaseUser){authReady=true;renderWho();pullPerms();return;}
+     if(u){
+      setSessionUser(u,'firebase');
+      status('Xin chào '+(u.displayName||u.email)+' nghen!'+(isOwner()?' Bạn là chủ trang, toàn quyền.':''));
+      db.collection('users').doc(u.uid).set({email:(u.email||'').toLowerCase(),name:u.displayName||'',photoURL:u.photoURL||'',role:isOwner()?'owner':'member',lastLoginAt:new Date().toISOString()},{merge:true}).catch(function(){});
+      pullPerms();
+     }else{
+      setSessionUser(null,'');
+     }
     });
    });
   }catch(e){authLoading=false;authLoadError='Kết nối Firebase lỗi: '+e.message;status(authLoadError+' Bấm Đăng nhập bằng Google để thử lại nghen.');}
  });
 }
 function needAuth(){
- if(auth)return true;
+ if(sb||auth)return true;
  if(window.__openAuthModal)window.__openAuthModal();
  if(authLoading)status('Đang kết nối đăng nhập nghen… chờ vài giây rồi bấm lại nhé.');
  else{status((authLoadError||'Chưa kết nối được đăng nhập.')+' Đang thử kết nối lại, chờ vài giây rồi bấm lại nghen.');init();}
@@ -6089,11 +6366,101 @@ if($('gate-notice-modal'))$('gate-notice-modal').addEventListener('click',functi
 $('auth-open').onclick=function(){$('auth-modal').classList.add('open');};
 $('auth-close').onclick=function(){$('auth-modal').classList.remove('open');};
 $('auth-modal').addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});
-$('auth-google').onclick=function(){status('Đang mở Google để đăng nhập nghen…');if(!needAuth())return;try{sessionStorage.setItem('auth-return-hash',location.hash||'');sessionStorage.setItem('auth-google-pending','1');}catch(e){}var prov=new firebase.auth.GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){}).then(function(){return auth.signInWithPopup(prov);}).then(function(r){try{sessionStorage.removeItem('auth-google-pending');}catch(x){}if(r&&r.user){user=r.user;authReady=true;renderWho();$('auth-modal').classList.remove('open');loginSuccess(r.user,'google');pullPerms();enforceGate();}}).catch(function(e){if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')){try{sessionStorage.setItem('auth-google-pending','1');}catch(x){}status('Cửa sổ Google bị chặn, đang chuyển sang Google nghen…');auth.signInWithRedirect(prov).catch(function(e2){try{sessionStorage.removeItem('auth-google-pending');}catch(x){}loginError('Đăng nhập Google chưa được',e2);});}else if(e&&e.code==='auth/popup-closed-by-user'){try{sessionStorage.removeItem('auth-google-pending');}catch(x){}status('Bạn đã đóng cửa sổ Google, bấm Đăng nhập bằng Google để thử lại nghen.');if(window.__showAuthToast)window.__showAuthToast('error','Đăng nhập chưa được','Bạn đã đóng cửa sổ Google, bấm Đăng nhập bằng Google để thử lại nghen.','error:google-popup-closed');}else{try{sessionStorage.removeItem('auth-google-pending');}catch(x){}loginError('Đăng nhập Google chưa được',e);}});};
-$('auth-login').onclick=function(){var em=$('auth-email').value.trim(),pw=$('auth-pass').value;if(!em)return status('Nhập email trước nghen.');if(!pw)return status('Nhập mật khẩu trước nghen.');status('Đang đăng nhập nghen…');if(!needAuth())return;auth.signInWithEmailAndPassword(em,pw).then(function(r){var u=(r&&r.user)||auth.currentUser;user=u;authReady=true;renderWho();$('auth-modal').classList.remove('open');loginSuccess(u,'email');pullPerms();enforceGate();}).catch(authErr);};
-$('auth-create').onclick=function(){if(!needAuth())return;var em=$('auth-email').value.trim(),pw=$('auth-pass').value;if(!em)return status('Nhập email trước nghen.');if(pw.length<6)return status('Mật khẩu ít nhất 6 ký tự nghen.');auth.createUserWithEmailAndPassword(em,pw).then(function(r){var u=(r&&r.user)||auth.currentUser;user=u;authReady=true;renderWho();$('auth-modal').classList.remove('open');loginSuccess(u,'create');pullPerms();enforceGate();}).catch(authErr);};
-$('auth-reset').onclick=function(){if(!needAuth())return;var em=$('auth-email').value.trim();if(!em)return status('Nhập email trước rồi bấm Quên mật khẩu nghen.');auth.sendPasswordResetEmail(em).then(function(){status('Đã gửi thư đặt lại mật khẩu tới '+em);}).catch(authErr);};
-$('auth-logout').onclick=function(){if(auth)auth.signOut();};
+function firebaseGoogle(){
+ if(!auth){status('Đang kết nối Firebase dự phòng nghen… chờ vài giây rồi bấm lại nhé.');init();return;}
+ try{sessionStorage.setItem('auth-return-hash',location.hash||'');sessionStorage.setItem('auth-google-pending','1');if(pendingScope)sessionStorage.setItem('auth-pending-scope',pendingScope);}catch(e){}
+ var prov=new firebase.auth.GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});
+ auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){}).then(function(){return auth.signInWithPopup(prov);}).then(function(r){
+  try{sessionStorage.removeItem('auth-google-pending');}catch(x){}
+  if(r&&r.user){firebaseUser=r.user;finishLogin(r.user,'firebase-google');}
+ }).catch(function(e){
+  if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')){
+   status('Cửa sổ Google bị chặn, đang chuyển sang Google nghen…');
+   auth.signInWithRedirect(prov).catch(function(e2){try{sessionStorage.removeItem('auth-google-pending');}catch(x){}loginError('Đăng nhập Google chưa được',e2);});
+  }else if(e&&e.code==='auth/popup-closed-by-user'){
+   try{sessionStorage.removeItem('auth-google-pending');}catch(x){}
+   status('Bạn đã đóng cửa sổ Google, bấm Đăng nhập bằng Google để thử lại nghen.');
+   if(window.__showAuthToast)window.__showAuthToast('error','Đăng nhập chưa được','Bạn đã đóng cửa sổ Google, bấm Đăng nhập bằng Google để thử lại nghen.','error:google-popup-closed');
+  }else{try{sessionStorage.removeItem('auth-google-pending');}catch(x){}loginError('Đăng nhập Google chưa được',e);}
+ });
+}
+$('auth-google').onclick=function(){
+ status('Đang mở Google qua Supabase để đăng nhập nghen…');
+ ensureSupabase(function(client){
+  if(!client){status('Supabase chưa kết nối được, đang dùng Firebase dự phòng nghen…');firebaseGoogle();return;}
+  try{sessionStorage.setItem('auth-return-hash',location.hash||'');sessionStorage.setItem('auth-supabase-pending','1');if(pendingScope)sessionStorage.setItem('auth-pending-scope',pendingScope);}catch(e){}
+  client.auth.signInWithOAuth({provider:'google',options:{redirectTo:redirectUrl(),queryParams:{prompt:'select_account'}}}).then(function(r){
+   if(r&&r.error){try{sessionStorage.removeItem('auth-supabase-pending');}catch(x){}status('Supabase Google chưa mở được ('+r.error.message+'), đang dùng Firebase dự phòng nghen…');firebaseGoogle();}
+  }).catch(function(e){try{sessionStorage.removeItem('auth-supabase-pending');}catch(x){}status('Supabase Google chưa mở được, đang dùng Firebase dự phòng nghen…');firebaseGoogle();});
+ });
+};
+$('auth-login').onclick=function(){
+ var em=$('auth-email').value.trim(),pw=$('auth-pass').value;
+ if(!em)return status('Nhập email trước nghen.');
+ if(!pw)return status('Nhập mật khẩu trước nghen.');
+ status('Đang đăng nhập qua Supabase nghen…');
+ ensureSupabase(function(client){
+  var fallback=function(sbErr){
+   if(!auth){loginError('Đăng nhập chưa được',sbErr||'Supabase chưa kết nối được và Firebase dự phòng chưa sẵn sàng, chờ vài giây rồi bấm lại nghen.');init();return;}
+   status('Supabase chưa đăng nhập được, đang thử Firebase dự phòng nghen…');
+   auth.signInWithEmailAndPassword(em,pw).then(function(r){var u=(r&&r.user)||auth.currentUser;firebaseUser=u;finishLogin(u,'firebase-email');})
+   .catch(function(e){loginError('Đăng nhập chưa được',((sbErr&&sbErr.message)||sbErr||'Supabase lỗi')+' | Firebase: '+((e&&e.message)||e)+' ('+((e&&e.code)||'không rõ mã')+')');});
+  };
+  if(!client)return fallback(authLoadError);
+  client.auth.signInWithPassword({email:em,password:pw}).then(function(r){
+   if(r.error)return fallback(r.error);
+   var u=normalizeSbUser(r.data&&r.data.user);supabaseUser=u;finishLogin(u,'supabase-email');
+  }).catch(fallback);
+ });
+};
+$('auth-create').onclick=function(){
+ var em=$('auth-email').value.trim(),pw=$('auth-pass').value;
+ if(!em)return status('Nhập email trước nghen.');
+ if(pw.length<6)return status('Mật khẩu ít nhất 6 ký tự nghen.');
+ status('Đang tạo tài khoản Supabase nghen…');
+ ensureSupabase(function(client){
+  if(!client){
+   if(!auth){status('Chưa kết nối được Supabase/Firebase, chờ vài giây rồi bấm lại nghen.');init();return;}
+   auth.createUserWithEmailAndPassword(em,pw).then(function(r){var u=(r&&r.user)||auth.currentUser;firebaseUser=u;finishLogin(u,'firebase-create');}).catch(authErr);return;
+  }
+  client.auth.signUp({email:em,password:pw,options:{emailRedirectTo:redirectUrl()}}).then(function(r){
+   if(r.error)return loginError('Tạo tài khoản chưa được',r.error);
+   var raw=r.data&&r.data.user;
+   if(raw&&Array.isArray(raw.identities)&&raw.identities.length===0){status('Email này đã có tài khoản Supabase rồi nghen, bạn bấm Đăng nhập nhé.');return;}
+   if(r.data&&r.data.session&&raw){var u=normalizeSbUser(raw);supabaseUser=u;finishLogin(u,'supabase-create');}
+   else{
+    status('Tạo tài khoản xong nghen! Bạn mở email '+em+' bấm link xác nhận, rồi quay lại đăng nhập nhé.');
+    if(window.__showAuthToast)window.__showAuthToast('success','Tạo tài khoản xong','Bạn mở email '+em+' bấm link xác nhận, rồi quay lại đăng nhập nghen.','create:'+em);
+   }
+  }).catch(authErr);
+ });
+};
+$('auth-reset').onclick=function(){
+ var em=$('auth-email').value.trim();
+ if(!em)return status('Nhập email trước rồi bấm Quên mật khẩu nghen.');
+ status('Đang gửi thư đặt lại mật khẩu qua Supabase nghen…');
+ ensureSupabase(function(client){
+  var fallback=function(){
+   if(!auth){status('Chưa kết nối được Supabase/Firebase, chờ vài giây rồi bấm lại nghen.');init();return;}
+   auth.sendPasswordResetEmail(em).then(function(){status('Đã gửi thư đặt lại mật khẩu tới '+em);}).catch(authErr);
+  };
+  if(!client)return fallback();
+  client.auth.resetPasswordForEmail(em,{redirectTo:redirectUrl()}).then(function(r){
+   if(r.error)return fallback();
+   status('Đã gửi thư đặt lại mật khẩu tới '+em+', bạn mở email làm theo hướng dẫn nghen.');
+  }).catch(fallback);
+ });
+};
+$('auth-logout').onclick=function(){
+ var jobs=[];
+ if(sb)jobs.push(sb.auth.signOut().catch(function(){}));
+ if(auth)jobs.push(auth.signOut().catch(function(){}));
+ Promise.all(jobs).then(function(){
+  supabaseUser=null;firebaseUser=null;setSessionUser(null,'');
+  status('Đã đăng xuất nghen. Đăng nhập bằng Google hoặc email/mật khẩu khi cần nhé.');
+  enforceGate();
+ });
+};
 if($('auth-config-save'))$('auth-config-save').onclick=function(){
  var raw=$('auth-config').value.trim();if(!raw)return status('Dán cấu hình Firebase vào ô trước nghen.');
  var parsed=null;
@@ -6108,10 +6475,19 @@ if($('auth-config-clear'))$('auth-config-clear').onclick=function(){localStorage
 function toLocalInput(d){var p=function(n){return String(n).padStart(2,'0');};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes());}
 var now=new Date();$('fb-perm-start').value=toLocalInput(now);$('fb-perm-end').value=toLocalInput(new Date(now.getTime()+30*86400000));
 $('fb-perm-add').onclick=function(){
- if(!db||!isOwner())return status('Chỉ chủ trang đăng nhập mới cấp quyền được nghen.');
+ if(!isOwner())return status('Chỉ chủ trang đăng nhập mới cấp quyền được nghen.');
  var email=$('fb-perm-email').value.trim().toLowerCase();if(!email)return status('Nhập email người được cấp quyền nghen.');
  var target=$('fb-perm-target').value.trim();
- db.collection('permissions').add({email:email,scope:$('fb-perm-scope').value,targetId:target||'*',targetName:target,role:$('fb-perm-role').value,startsAt:$('fb-perm-start').value?new Date($('fb-perm-start').value).toISOString():'',endsAt:$('fb-perm-end').value?new Date($('fb-perm-end').value).toISOString():'',createdAt:new Date().toISOString(),createdBy:user.email}).then(function(){status('Đã cấp quyền cho '+email+', hết hạn tự ngưng.');pullPerms();}).catch(authErr);
+ var starts=$('fb-perm-start').value?new Date($('fb-perm-start').value).toISOString():null;
+ var ends=$('fb-perm-end').value?new Date($('fb-perm-end').value).toISOString():null;
+ var done=function(){status('Đã cấp quyền cho '+email+', hết hạn tự ngưng.');pullPerms();};
+ if(sb&&authProvider==='supabase'){
+  sb.from('permissions').insert({email:email,scope:$('fb-perm-scope').value,target_id:target||'*',target_name:target,role:$('fb-perm-role').value,starts_at:starts,ends_at:ends,created_by:user.email}).then(function(r){
+   if(r.error)loginError('Cấp quyền Supabase chưa được',r.error);else done();
+  }).catch(authErr);
+ }else if(db&&firebaseUser){
+  db.collection('permissions').add({email:email,scope:$('fb-perm-scope').value,targetId:target||'*',targetName:target,role:$('fb-perm-role').value,startsAt:starts||'',endsAt:ends||'',createdAt:new Date().toISOString(),createdBy:user.email}).then(done).catch(authErr);
+ }else status('Chưa kết nối được Supabase/Firebase để cấp quyền, chờ vài giây rồi bấm lại nghen.');
 };
 $('fb-perm-refresh').onclick=function(){pullPerms();};
 /* Chia sẻ trang + QR */
@@ -6127,6 +6503,7 @@ $('share-copy').onclick=function(){var done=function(){$('share-status').textCon
 $('share-native').onclick=function(){if(navigator.share)navigator.share({title:'Cổng Học Liệu Số Toán — Thầy Tâm',text:'Bài giảng, luyện tập, đề thi Toán 10, 11, 12 của Thầy Tâm nghen!',url:shareUrl}).catch(function(){});else $('share-copy').click();};
 init();
 if(location.hash.indexOf('#giao-bai')===0&&!studentHash()){pendingScope='exam';document.body.classList.add('gate-locked');openLogin('exam');}
+if(location.hash==='#so-diem'){pendingScope='sodiem';document.body.classList.add('gate-locked');openLogin('sodiem','Mục Sổ điểm chỉ dành cho chủ trang nghen. Bạn đăng nhập đúng tài khoản chủ trang mới vào được nhé.');}
 })();
 </script>
 
@@ -6317,6 +6694,791 @@ function openPublish(){
 }
 openPublish();
 window.addEventListener('hashchange',function(){var old=$('pub-overlay');if(old)old.remove();openPublish();});
+})();
+</script>
+<script>
+/* ===== Sổ điểm: chỉ chủ trang (khóa ở cổng đăng nhập), lưu localStorage ===== */
+(function(){
+'use strict';
+var KEY='congHocLieuSoDiemV1';
+var $=function(id){return document.getElementById(id);};
+function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+var data={books:[],currentId:''};
+try{var raw=localStorage.getItem(KEY);if(raw)data=Object.assign(data,JSON.parse(raw));}catch(e){}
+if(!Array.isArray(data.books))data.books=[];
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){status('Chưa lưu được trên thiết bị này: '+e.message);}}
+function status(t){var el=$('sd-status');if(el)el.textContent=t||'';}
+function book(){return data.books.find(function(b){return b.id===data.currentId;})||data.books[0]||null;}
+function bookTitle(b){return [b.className||'Chưa ghi lớp',b.subject||'Toán',b.semester||'Học kỳ 1',b.year||''].filter(Boolean).join(' · ');}
+function num(v){if(v===''||v==null)return null;var n=Number(String(v).replace(',','.'));return isFinite(n)?n:null;}
+function fmt(v){return v==null?'—':String(Math.round(v*10)/10).replace('.',',');}
+function tb(st){
+ var gk=num(st.gk),ck=num(st.ck);
+ if(gk==null||ck==null)return null;
+ var tx=(st.tx||[]).map(num).filter(function(x){return x!=null;});
+ var sum=tx.reduce(function(a,b){return a+b;},0)+2*gk+3*ck;
+ return Math.round((sum/(tx.length+5))*10)/10;
+}
+function ensureBook(){
+ if(!data.books.length){
+  var b={id:uid(),className:'',subject:'Toán',semester:'Học kỳ 1',year:'',students:[]};
+  data.books.push(b);data.currentId=b.id;save();
+ }
+ if(!book())data.currentId=data.books[0].id;
+}
+function render(){
+ var sec=$('so-diem');if(!sec)return;
+ if(window.__soDiemSyncLocal&&!sec.classList.contains('view-hidden'))setTimeout(function(){try{syncLocal(true);}catch(e){}},0);
+ if(window.__gateIsOwner&&!window.__gateIsOwner())return; /* chưa phải chủ trang: không hiện dữ liệu */
+ ensureBook();
+ var b=book();
+ var sel=$('sd-book-select');
+ sel.innerHTML=data.books.map(function(x){return '<option value="'+esc(x.id)+'"'+(x.id===b.id?' selected':'')+'>'+esc(bookTitle(x))+' ('+(x.students||[]).length+' HS)</option>';}).join('');
+ if(document.activeElement!==$('sd-class'))$('sd-class').value=b.className||'';
+ if(document.activeElement!==$('sd-subject'))$('sd-subject').value=b.subject||'Toán';
+ $('sd-semester').value=b.semester||'Học kỳ 1';
+ if(document.activeElement!==$('sd-year'))$('sd-year').value=b.year||'';
+ var q=($('sd-search').value||'').trim().toLowerCase();
+ var list=(b.students||[]).map(function(st,i){return {st:st,i:i};}).filter(function(x){
+  return !q||(x.st.name+' '+x.st.code).toLowerCase().indexOf(q)>=0;
+ });
+ $('sd-tbody').innerHTML=list.map(function(x){
+  var st=x.st,t=tb(st);
+  var tx=[0,1,2,3].map(function(k){
+   return '<td><input class="sd-score" data-sd-field="tx'+k+'" data-sd-id="'+esc(st.id)+'" inputmode="decimal" placeholder="—" value="'+esc((st.tx||[])[k]==null?'':String((st.tx||[])[k]).replace('.',','))+'" aria-label="Điểm thường xuyên '+(k+1)+' của '+esc(st.name)+'"></td>';
+  }).join('');
+  return '<tr><td>'+(x.i+1)+'</td>'
+   +'<td><input class="sd-code" data-sd-field="code" data-sd-id="'+esc(st.id)+'" value="'+esc(st.code||'')+'" aria-label="Mã hoặc SBD"></td>'
+   +'<td><input class="sd-name" data-sd-field="name" data-sd-id="'+esc(st.id)+'" value="'+esc(st.name||'')+'" aria-label="Họ và tên"></td>'
+   +tx
+   +'<td><input class="sd-score" data-sd-field="gk" data-sd-id="'+esc(st.id)+'" inputmode="decimal" placeholder="—" value="'+esc(st.gk==null?'':String(st.gk).replace('.',','))+'" aria-label="Điểm giữa kỳ của '+esc(st.name)+'"></td>'
+   +'<td><input class="sd-score" data-sd-field="ck" data-sd-id="'+esc(st.id)+'" inputmode="decimal" placeholder="—" value="'+esc(st.ck==null?'':String(st.ck).replace('.',','))+'" aria-label="Điểm cuối kỳ của '+esc(st.name)+'"></td>'
+   +'<td class="sd-tb'+(t==null?'':t<5?' low':t>=8?' good':'')+'">'+fmt(t)+'</td>'
+   +'<td class="sd-hist">'+((st.history||[]).slice(-3).reverse().map(function(h){return esc(h.sourceLabel||h.source||'')+': '+esc(h.title||'')+' — <b>'+fmt(h.score10)+'</b>';}).join('<br>')||'—')+'</td>'
+   +'<td><button class="sd-del" type="button" data-sd-del="'+esc(st.id)+'" aria-label="Xóa học sinh '+esc(st.name)+'" title="Xóa học sinh">×</button></td></tr>';
+ }).join('');
+ $('sd-empty').classList.toggle('hidden',(b.students||[]).length>0);
+ var tbs=(b.students||[]).map(tb).filter(function(x){return x!=null;});
+ var avg=tbs.length?tbs.reduce(function(a,x){return a+x;},0)/tbs.length:null;
+ $('sd-stats').innerHTML='<span class="sd-stat">👥 Sĩ số: '+(b.students||[]).length+'</span>'
+  +'<span class="sd-stat">✅ Đã có TB: '+tbs.length+'</span>'
+  +'<span class="sd-stat">📊 TB lớp: '+fmt(avg)+'</span>'
+  +'<span class="sd-stat">🌟 TB từ 8,0: '+tbs.filter(function(x){return x>=8;}).length+'</span>'
+  +'<span class="sd-stat">⚠️ TB dưới 5,0: '+tbs.filter(function(x){return x<5;}).length+'</span>';
+}
+window.__renderSoDiem=render;
+function readBookForm(){
+ return {className:$('sd-class').value.trim(),subject:$('sd-subject').value.trim()||'Toán',semester:$('sd-semester').value,year:$('sd-year').value.trim()};
+}
+$('sd-book-select').onchange=function(){data.currentId=this.value;save();render();status('Đã mở sổ '+bookTitle(book())+' nghen.');};
+$('sd-book-add').onclick=function(){
+ var f=readBookForm();
+ if(!f.className)return status('Nhập tên lớp trước nghen, ví dụ 10A10.');
+ var b=Object.assign({id:uid(),students:[]},f);
+ data.books.push(b);data.currentId=b.id;save();render();
+ status('Đã thêm sổ điểm '+bookTitle(b)+' nghen. Thầy thêm học sinh ở khung dưới nhé.');
+};
+$('sd-book-save').onclick=function(){
+ var b=book();if(!b)return;
+ Object.assign(b,readBookForm());save();render();
+ status('Đã lưu sổ '+bookTitle(b)+' nghen.');
+};
+$('sd-book-delete').onclick=function(){
+ var b=book();if(!b)return;
+ if(!confirm('Xóa sổ điểm '+bookTitle(b)+' cùng '+(b.students||[]).length+' học sinh trong sổ?'))return;
+ data.books=data.books.filter(function(x){return x.id!==b.id;});
+ data.currentId=data.books.length?data.books[0].id:'';
+ save();render();status('Đã xóa sổ điểm nghen.');
+};
+function addStudents(rows){
+ var b=book();if(!b)return 0;
+ var n=0;
+ rows.forEach(function(r){
+  if(!r.name)return;
+  b.students.push({id:uid(),code:r.code||'',name:r.name,tx:['','','',''],gk:'',ck:''});n++;
+ });
+ if(n){save();render();}
+ return n;
+}
+$('sd-st-add').onclick=function(){
+ var name=$('sd-st-name').value.trim();
+ if(!name)return status('Nhập họ tên học sinh trước nghen.');
+ addStudents([{name:name,code:$('sd-st-code').value.trim()}]);
+ $('sd-st-name').value='';$('sd-st-code').value='';$('sd-st-name').focus();
+ status('Đã thêm học sinh '+name+' nghen.');
+};
+$('sd-st-add-many').onclick=function(){
+ var rows=$('sd-st-many').value.split(/\r?\n/).map(function(line){
+  var p=line.split(/[;\t]/).map(function(x){return x.trim();});
+  return {name:p[0]||'',code:p[1]||''};
+ }).filter(function(r){return r.name;});
+ if(!rows.length)return status('Dán danh sách học sinh trước nghen, mỗi dòng một em: Họ tên; Mã/SBD.');
+ var n=addStudents(rows);
+ $('sd-st-many').value='';
+ status('Đã thêm '+n+' học sinh vào sổ '+bookTitle(book())+' nghen.');
+};
+$('sd-search').oninput=render;
+$('sd-tbody').addEventListener('change',function(e){
+ var inp=e.target&&e.target.closest?e.target.closest('[data-sd-field]'):null;if(!inp)return;
+ var b=book();if(!b)return;
+ var st=(b.students||[]).find(function(x){return x.id===inp.dataset.sdId;});if(!st)return;
+ var f=inp.dataset.sdField,v=inp.value.trim();
+ if(f==='name'||f==='code'){st[f]=v;}
+ else{
+  if(v===''){if(f.indexOf('tx')===0)st.tx[Number(f.slice(2))]='';else st[f]='';}
+  else{
+   var n=num(v);
+   if(n==null||n<0||n>10){status('Điểm phải từ 0 đến 10 nghen, thầy nhập lại giúp mình nhé.');render();return;}
+   n=Math.round(n*10)/10;
+   if(f.indexOf('tx')===0)st.tx[Number(f.slice(2))]=n;else st[f]=n;
+  }
+ }
+ save();render();status('Đã lưu điểm của '+st.name+' nghen. TB học kỳ: '+fmt(tb(st))+'.');
+});
+$('sd-tbody').addEventListener('click',function(e){
+ var btn=e.target&&e.target.closest?e.target.closest('[data-sd-del]'):null;if(!btn)return;
+ var b=book();if(!b)return;
+ var st=(b.students||[]).find(function(x){return x.id===btn.dataset.sdDel;});
+ if(!st||!confirm('Xóa học sinh '+st.name+' khỏi sổ điểm này?'))return;
+ b.students=b.students.filter(function(x){return x.id!==st.id;});
+ save();render();status('Đã xóa học sinh '+st.name+' nghen.');
+});
+function exportRows(){
+ var b=book();if(!b)return null;
+ var head=['STT','Mã / SBD','Họ và tên','TX1','TX2','TX3','TX4','Giữa kỳ (hệ số 2)','Cuối kỳ (hệ số 3)','TB học kỳ'];
+ var rows=(b.students||[]).map(function(st,i){
+  function v(x){var n=num(x);return n==null?'':n;}
+  return [i+1,st.code||'',st.name||'',v((st.tx||[])[0]),v((st.tx||[])[1]),v((st.tx||[])[2]),v((st.tx||[])[3]),v(st.gk),v(st.ck),tb(st)==null?'':tb(st)];
+ });
+ return {b:b,head:head,rows:rows};
+}
+function fileName(ext){
+ var b=book();
+ var name=('so-diem-'+(b.className||'lop')+'-'+(b.subject||'mon')+'-'+(b.semester||'')).toLowerCase()
+  .normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+ return name+'.'+ext;
+}
+function download(blob,name){
+ var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+ document.body.appendChild(a);a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},400);
+}
+$('sd-export-csv').onclick=function(){
+ var ex=exportRows();if(!ex)return;
+ function cell(v){return '"'+String(v==null?'':v).replace(/\"/g,'\"\"').replace('.',',')+'"';}
+ var lines=[['Sổ điểm',bookTitle(ex.b)].map(cell).join(';'),ex.head.map(cell).join(';')]
+  .concat(ex.rows.map(function(r){return r.map(cell).join(';');}));
+ download(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}),fileName('csv'));
+ status('Đã xuất CSV sổ '+bookTitle(ex.b)+' nghen, mở bằng Excel được nhé.');
+};
+$('sd-export-xlsx').onclick=function(){
+ var ex=exportRows();if(!ex)return;
+ if(!window.XLSX){status('Chưa tải được thư viện Excel (cần Internet), mình xuất CSV thay nghen.');$('sd-export-csv').click();return;}
+ var aoa=[['Sổ điểm',bookTitle(ex.b)],ex.head].concat(ex.rows);
+ var ws=XLSX.utils.aoa_to_sheet(aoa);
+ ws['!cols']=[{wch:6},{wch:12},{wch:28},{wch:8},{wch:8},{wch:8},{wch:8},{wch:16},{wch:16},{wch:12}];
+ var wb=XLSX.utils.book_new();
+ XLSX.utils.book_append_sheet(wb,ws,'Sổ điểm');
+ var hist=[['Mã / SBD','Họ và tên','Nguồn','Bài','Điểm gốc','Thang','Điểm quy về 10','Thời gian']];
+ (ex.b.students||[]).forEach(function(st){(st.history||[]).forEach(function(h){hist.push([st.code||'',st.name||'',h.sourceLabel||h.source||'',h.title||'',h.score,h.max||10,h.score10,h.at||'']);});});
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(hist),'Lịch sử đồng bộ');
+ XLSX.writeFile(wb,fileName('xlsx'));
+ status('Đã xuất Excel sổ '+bookTitle(ex.b)+' nghen.');
+};
+/* ===== Đồng bộ điểm: chấm scan/công bố/bài giao/quiz/Sheets/Supabase ===== */
+if(!data.synced||typeof data.synced!=='object')data.synced={};
+var syncBusy=false,lastAutoSync=0,pendingEntries=[];
+function syncStatus(t){var el=$('sd-sync-status');if(el)el.innerHTML=t||'';}
+function normText(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9]+/g,' ').trim();}
+function normCode(x){var v=String(x||'').trim().toLowerCase();return v.replace(/^0+(?=\d)/,'');}
+function score10(e){var sc=num(e.score);if(sc==null)return null;var mx=num(e.max);var v=(mx&&mx>0&&mx!==10)?sc/mx*10:sc;return Math.round(Math.max(0,Math.min(10,v))*10)/10;}
+function entryKey(e){return e.key||[e.source,e.className||'',e.code||e.name||'',e.title||'',e.score,e.at||''].join('|');}
+function collectLocal(){
+ var out=[];
+ try{
+  if(typeof gb!=='undefined'&&gb&&Array.isArray(gb.submissions)){
+   gb.submissions.filter(function(x){return x.done&&x.score!=null;}).forEach(function(x){
+    var a=(gb.assignments||[]).find(function(v){return v.id===x.assignmentId;})||{};
+    var c=(gb.classes||[]).find(function(v){return v.id===a.classId;})||{};
+    var st=(c.students||[]).find(function(v){return v.id===x.studentId;})||{};
+    var isScan=!!(x.scan||x.offline);
+    out.push({key:isScan?('scan|'+normCode(x.sbd||st.code)+'|'+(x.subject||a.subject||'')+'|'+x.score+'|'+(x.folderPath||'')):('bai-giao|'+x.assignmentId+'|'+x.studentId+'|'+(x.submittedAt||'')+'|'+x.score),
+     source:isScan?'scan':'bai-giao',sourceLabel:isScan?'🖨 Chấm scan':'📌 Bài giao',
+     className:c.name||'',subject:x.subject||a.subject||'Toán',name:st.name||'',code:st.code||x.sbd||'',
+     title:(a.title||'Bài giao')+(x.proctor&&x.proctor.enabled?' · 🛡️ '+(x.proctor.violationCount||0)+' cảnh báo giám sát':''),score:x.score,max:10,at:x.submittedAt||'',proctor:x.proctor?{enabled:!!x.proctor.enabled,violationCount:x.proctor.violationCount||0,photoCount:(x.proctor.photos||[]).length,events:(x.proctor.events||[]).filter(function(e){return e.violation;}).map(function(e){return {at:e.at,type:e.type,label:e.label};})}:null});
+   });
+  }
+ }catch(e){}
+ try{
+  if(typeof scanResults!=='undefined'&&Array.isArray(scanResults)&&scanResults.length&&typeof scanScore==='function'){
+   var pub=null;try{pub=JSON.parse(localStorage.getItem('scan-publish-active')||'null');}catch(e){}
+   scanResults.forEach(function(r){
+    var scv=scanScore(r);var subj=(typeof scanResultSubject==='function')?scanResultSubject(r):'Toán';
+    out.push({key:'scan|'+normCode(r.sbd)+'|'+subj+'|'+scv.score+'|'+(r.folderPath||''),
+     source:'scan',sourceLabel:pub?'📣 Công bố điểm / chấm scan':'🖨 Chấm scan',
+     className:'',subject:subj,name:'',code:r.sbd||'',
+     title:(pub&&pub.title?pub.title:'Chấm scan')+(r.folderPath?' · '+r.folderPath:''),score:scv.score,max:scv.max||10,at:pub?pub.at:''});
+   });
+  }
+ }catch(e){}
+ try{
+  var quiz=JSON.parse(localStorage.getItem('congQuizResultsV1')||'[]');
+  quiz.forEach(function(q){out.push({key:'quiz|'+q.id,source:'quiz',sourceLabel:'✏️ Quiz luyện tập',className:'',subject:'Toán',name:q.name||'',code:q.code||'',title:q.title||'Quiz luyện tập',score:q.score,max:q.max||10,at:q.at||''});});
+ }catch(e){}
+ try{
+  var queue=JSON.parse(localStorage.getItem('cong-hoc-lieu-sheet-sync-queue')||'[]');
+  queue.forEach(function(it){var p=it.payload||{};if(p.score===''||p.score==null)return;
+   out.push({key:'sheets|'+(p.submissionId||it.sig||''),source:'sheets',sourceLabel:'📊 Google Sheets (hàng chờ)',className:p.className||'',subject:p.subject||'Toán',name:p.studentName||'',code:p.studentCode||'',title:p.assignmentTitle||'Bài giao',score:p.score,max:10,at:p.submittedAt||''});});
+ }catch(e){}
+ return out;
+}
+function findOrCreateBook(e){
+ var cur=book();
+ var className=(e.className||'').trim()||(cur?cur.className:'');
+ var subject=(e.subject||'Toán').trim()||'Toán';
+ var semester=cur?cur.semester:'Học kỳ 1',year=cur?cur.year:'';
+ var b=data.books.find(function(x){return normText(x.className)===normText(className)&&normText(x.subject)===normText(subject)&&(x.semester||'Học kỳ 1')===semester;});
+ if(!b){b={id:uid(),className:className,subject:subject,semester:semester,year:year,students:[]};data.books.push(b);}
+ return b;
+}
+function findStudent(b,e){
+ var code=normCode(e.code),name=normText(e.name);
+ return (b.students||[]).find(function(st){return code&&normCode(st.code)===code;})
+     ||(b.students||[]).find(function(st){return name&&normText(st.name)===name;})||null;
+}
+function applyEntry(e,target){
+ var key=entryKey(e);
+ if(data.synced[key])return 'dup';
+ var s10=score10(e);if(s10==null)return 'skip';
+ var b=findOrCreateBook(e);
+ var st=findStudent(b,e);
+ if(!st){
+  if(!e.name&&!e.code)return 'unmatched';
+  st={id:uid(),code:e.code||'',name:e.name||('SBD '+(e.code||'')),tx:['','','',''],gk:'',ck:'',history:[]};
+  b.students.push(st);
+ }
+ if(!Array.isArray(st.history))st.history=[];
+ if(st.history.some(function(h){return h.key===key;})){data.synced[key]=1;return 'dup';}
+ st.history.push({key:key,source:e.source,sourceLabel:e.sourceLabel,title:e.title,score:e.score,max:e.max||10,score10:s10,at:e.at||new Date().toISOString(),proctor:e.proctor||null});
+ var col=target||'auto';
+ if(col==='auto'){
+  var idx=(st.tx||[]).findIndex(function(v){return v===''||v==null;});
+  if(idx>=0)st.tx[idx]=s10;
+ }else if(col.indexOf('tx')===0){st.tx[Number(col.slice(2))]=s10;}
+ else if(col==='gk'||col==='ck'){st[col]=s10;}
+ data.synced[key]=1;
+ return 'ok';
+}
+function renderPending(){
+ var box=$('sd-sync-list');if(!box)return;
+ box.innerHTML=pendingEntries.map(function(e,i){
+  return '<div class="sd-sync-item"><span>'+esc(e.sourceLabel)+' · <b>'+esc(e.title)+'</b> — '+fmt(score10(e))+' điểm<br><small>'+esc(e.className||'Chưa rõ lớp')+(e.name?' · '+esc(e.name):'')+(e.code?' · Mã/SBD '+esc(e.code):' · chưa gắn học sinh')+'</small></span>'
+   +'<button class="btn small alt" type="button" data-sd-attach="'+i+'">Gắn vào sổ</button></div>';
+ }).join('');
+ box.querySelectorAll('[data-sd-attach]').forEach(function(btn){btn.onclick=function(){
+  var e=pendingEntries[Number(btn.dataset.sdAttach)];if(!e)return;
+  if(!e.name&&!e.code){
+   var name=prompt('Điểm quiz này của học sinh nào nghen? Nhập họ tên (kèm mã/SBD sau dấu ; nếu có):','');
+   if(!name)return;var parts=name.split(';');e.name=parts[0].trim();e.code=(parts[1]||'').trim();
+  }
+  if(!e.className){var cur=book();e.className=cur?cur.className:'';}
+  var r=applyEntry(e,$('sd-sync-target').value);
+  pendingEntries=pendingEntries.filter(function(x){return x!==e;});
+  save();render();renderPending();
+  syncStatus(r==='ok'?'✅ Đã gắn điểm <b>'+esc(e.title)+'</b> cho '+esc(e.name||e.code)+' vào sổ nghen.':'Điểm này đã có trong sổ rồi nghen.');
+ };});
+}
+function syncEntries(entries,label){
+ var target=$('sd-sync-target')?$('sd-sync-target').value:'auto';
+ var ok=0,dup=0;pendingEntries=[];
+ entries.forEach(function(e){
+  var r=applyEntry(e,target);
+  if(r==='ok')ok++;else if(r==='dup')dup++;else if(r==='unmatched')pendingEntries.push(e);
+ });
+ var curB=book();
+ if(curB&&!(curB.students||[]).length){var withSt=data.books.find(function(x){return (x.students||[]).length;});if(withSt)data.currentId=withSt.id;}
+ save();render();renderPending();
+ syncStatus('✅ '+label+': đã đồng bộ <b>'+ok+' điểm mới</b> vào Sổ điểm'+(dup?' · '+dup+' điểm đã có, bỏ qua để khỏi trùng':'')+(pendingEntries.length?' · <b>'+pendingEntries.length+' điểm chưa gắn học sinh</b>, thầy bấm “Gắn vào sổ” ở dưới nghen':'')+'.');
+ return ok;
+}
+function syncLocal(auto){
+ if(window.__gateIsOwner&&!window.__gateIsOwner())return;
+ if(auto&&Date.now()-lastAutoSync<10000)return;
+ lastAutoSync=Date.now();
+ syncEntries(collectLocal(),auto?'Tự đồng bộ':'Đồng bộ trên máy này');
+}
+window.__soDiemSyncLocal=function(){syncLocal(false);};
+function sheetsUrl(){
+ try{var u=(localStorage.getItem('cong-hoc-lieu-sheet-sync-url')||'').trim();if(u)return u;}catch(e){}
+ if(window.sheetSyncGetUrl)return window.sheetSyncGetUrl()||'';
+ return '';
+}
+async function sheetsPull(){
+ var u=sheetsUrl();
+ if(!u)return syncStatus('⚠️ Chưa dán link Apps Script /exec ở khung Đồng bộ điểm trong Đề thi · Giao bài nghen.');
+ syncStatus('⏳ Đang tải điểm từ Google Sheets…');
+ try{
+  var res=await fetch(u+(u.indexOf('?')>=0?'&':'?')+'rows=1');
+  var data2=await res.json();
+  if(!data2||!data2.ok||!Array.isArray(data2.rows))throw new Error((data2&&data2.error)||'Apps Script chưa trả danh sách điểm — thầy cập nhật mã Apps Script mới rồi triển khai phiên bản mới nghen.');
+  var entries=data2.rows.filter(function(r){return r.score!==''&&r.score!=null;}).map(function(r){
+   return {key:'sheets|'+(r.submissionId||[r.className,r.studentCode||r.studentName,r.assignmentTitle,r.submittedAt,r.score].join('|')),
+    source:'sheets',sourceLabel:'📊 Google Sheets',className:r.className||'',subject:r.subject||'Toán',
+    name:r.studentName||'',code:r.studentCode||'',title:r.assignmentTitle||'Bài giao',score:r.score,max:10,at:r.submittedAt||''};
+  });
+  syncEntries(entries,'Google Sheets ('+entries.length+' dòng điểm)');
+ }catch(err){syncStatus('⚠️ Chưa tải được điểm từ Google Sheets: '+esc(err.message||err));}
+}
+async function sheetsPush(){
+ var u=sheetsUrl();
+ if(!u)return syncStatus('⚠️ Chưa dán link Apps Script /exec ở khung Đồng bộ điểm trong Đề thi · Giao bài nghen.');
+ var rows=[];
+ data.books.forEach(function(b){(b.students||[]).forEach(function(st){
+  (st.history||[]).forEach(function(h){rows.push({submissionId:'sodiem-'+h.key,submittedAt:h.at||new Date().toISOString(),className:b.className||'',studentName:st.name||'',studentCode:st.code||'',assignmentTitle:h.title||'',subject:b.subject||'',score:h.score10,correct:'',total:'',answers:'',note:'Từ Sổ điểm · '+(h.sourceLabel||h.source||''),source:'so-diem'});});
+  var t=tb(st);
+  if(t!=null)rows.push({submissionId:'sodiem-tb-'+b.id+'-'+st.id+'-'+t,submittedAt:new Date().toISOString(),className:b.className||'',studentName:st.name||'',studentCode:st.code||'',assignmentTitle:'TB '+(b.semester||'học kỳ')+' — Sổ điểm',subject:b.subject||'',score:t,correct:'',total:'',answers:'',note:'TX '+(st.tx||[]).join('/')+' · GK '+st.gk+' · CK '+st.ck,source:'so-diem'});
+ });});
+ if(!rows.length)return syncStatus('Sổ điểm chưa có điểm đồng bộ/TB nào để đẩy lên Sheets nghen.');
+ syncStatus('⏳ Đang đẩy '+rows.length+' dòng điểm lên Google Sheets…');
+ var sent=0;
+ for(var i=0;i<rows.length;i++){
+  try{await fetch(u,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(rows[i])});sent++;}
+  catch(e){}
+ }
+ syncStatus(sent?'✅ Đã gửi '+sent+'/'+rows.length+' dòng Sổ điểm lên Google Sheets (Apps Script chống trùng theo mã dòng) nghen.':'⚠️ Chưa gửi được lên Google Sheets, kiểm tra mạng/link /exec nghen.');
+}
+function sbToken(){
+ try{
+  for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
+   if(k&&k.indexOf('sb-')===0&&k.indexOf('-auth-token')>0){
+    var v=JSON.parse(localStorage.getItem(k)||'null');
+    var tok=v&&(v.access_token||(v.currentSession&&v.currentSession.access_token));
+    if(tok)return tok;
+   }}}
+ catch(e){}
+ return '';
+}
+async function sbFetch(path,opts){
+ var base=(typeof SUPABASE_URL!=='undefined')?SUPABASE_URL:'';
+ var key=(typeof SUPABASE_PUBLISHABLE_KEY!=='undefined')?SUPABASE_PUBLISHABLE_KEY:'';
+ if(!base||!key)throw new Error('Trang chưa có cấu hình Supabase.');
+ var headers={'apikey':key,'Authorization':'Bearer '+(sbToken()||key),'Content-Type':'application/json'};
+ if(opts&&opts.prefer)headers['Prefer']=opts.prefer;
+ var res=await fetch(base+path,{method:(opts&&opts.method)||'GET',headers:headers,body:opts&&opts.body?JSON.stringify(opts.body):undefined});
+ var text=await res.text();var json=null;try{json=JSON.parse(text);}catch(e){}
+ if(!res.ok)throw new Error((json&&(json.message||json.hint||json.code))||('HTTP '+res.status));
+ return json;
+}
+function sbRowEntry(r,table){
+ var content=(r&&typeof r.content==='object'&&r.content)?r.content:{};
+ function pick(names){for(var i=0;i<names.length;i++){if(r[names[i]]!=null&&r[names[i]]!=='')return r[names[i]];if(content[names[i]]!=null&&content[names[i]]!=='')return content[names[i]];}return '';}
+ var score=pick(['score','diem','points','grade']);
+ if(score===''||score==null)return null;
+ return {key:'supabase|'+table+'|'+(r.id||[pick(['student_name','name']),pick(['assignment_title','title']),score,pick(['created_at','submitted_at'])].join('|')),
+  source:'supabase',sourceLabel:'🗄 Supabase',className:pick(['class_name','className','lop'])||'',
+  subject:pick(['subject','mon'])||'Toán',name:pick(['student_name','studentName','name','ho_ten'])||'',
+  code:pick(['student_code','studentCode','code','sbd'])||'',title:pick(['assignment_title','assignmentTitle','title','bai'])||'Điểm Supabase',
+  score:score,max:pick(['max_score','max'])||10,at:pick(['submitted_at','created_at','updated_at'])||''};
+}
+async function supabaseSync(){
+ syncStatus('⏳ Đang đồng bộ Supabase (bảng scores/submissions)…');
+ var entries=[],notes=[];
+ for(var t=0;t<2;t++){
+  var table=t===0?'scores':'submissions';
+  try{
+   var rows=await sbFetch('/rest/v1/'+table+'?select=*&limit=1000');
+   (rows||[]).forEach(function(r){var e=sbRowEntry(r,table);if(e)entries.push(e);});
+   notes.push(table+': '+((rows||[]).length)+' dòng');
+  }catch(err){notes.push(table+': chưa đọc được ('+(err.message||err)+')');}
+ }
+ var ok=syncEntries(entries,'Supabase — '+notes.join(' · '));
+ /* Đẩy ngược lịch sử sổ điểm lên bảng scores theo đúng cột bảng đang có */
+ try{
+  var spec=await sbFetch('/rest/v1/');
+  var props=spec&&spec.definitions&&spec.definitions.scores&&spec.definitions.scores.properties;
+  if(!props)throw new Error('chưa thấy bảng scores trong Supabase');
+  var cols=Object.keys(props);
+  function put(row,names,val){for(var i=0;i<names.length;i++){if(cols.indexOf(names[i])>=0){row[names[i]]=val;return;}}}
+  var payload=[];
+  data.books.forEach(function(b){(b.students||[]).forEach(function(st){(st.history||[]).forEach(function(h){
+   if(String(h.key).indexOf('supabase|')===0)return;
+   var row={};
+   put(row,['student_name','studentName','name','ho_ten'],st.name||'');
+   put(row,['student_code','studentCode','code','sbd'],st.code||'');
+   put(row,['class_name','className','lop'],b.className||'');
+   put(row,['subject','mon'],b.subject||'Toán');
+   put(row,['assignment_title','assignmentTitle','title','bai'],h.title||'');
+   put(row,['score','diem','points','grade'],h.score10);
+   put(row,['source','nguon'],h.source||'so-diem');
+   if(Object.keys(row).length)payload.push(row);
+  });});});
+  if(payload.length){
+   await sbFetch('/rest/v1/scores',{method:'POST',body:payload,prefer:'return=minimal'});
+   syncStatus('✅ Supabase: đã tải '+ok+' điểm mới vào sổ và đẩy '+payload.length+' dòng lịch sử Sổ điểm lên bảng scores nghen. ('+esc(notes.join(' · '))+')');
+  }else{
+   syncStatus('✅ Supabase: đã tải '+ok+' điểm mới vào sổ; chưa có dòng lịch sử nào cần đẩy lên scores. ('+esc(notes.join(' · '))+')');
+  }
+ }catch(err){
+  syncStatus('✅ Đã tải điểm Supabase vào sổ ('+ok+' điểm mới). ⚠️ Chưa đẩy ngược lên bảng scores được: '+esc(err.message||err)+' — điểm trong sổ trên máy này vẫn nguyên nghen.');
+ }
+}
+if($('sd-sync-now'))$('sd-sync-now').onclick=function(){syncLocal(false);};
+if($('sd-sync-sheets-pull'))$('sd-sync-sheets-pull').onclick=sheetsPull;
+if($('sd-sync-sheets-push'))$('sd-sync-sheets-push').onclick=sheetsPush;
+if($('sd-sync-supabase'))$('sd-sync-supabase').onclick=supabaseSync;
+window.__soDiemSyncAll=function(){syncLocal(false);};
+
+render();
+syncLocal(true);
+})();
+</script>
+<script>
+/* ===== Giám sát màn hình học sinh khi thi =====
+   Giới hạn trình duyệt: trang không xem được nội dung màn hình ngoài
+   trang thi, không chặn được ứng dụng khác và không chụp camera khi
+   học sinh chưa cho phép. Trang ghi sự kiện trong trang thi, yêu cầu
+   toàn màn hình và chụp camera định kỳ nếu được phép. */
+(function(){
+'use strict';
+function $(id){return document.getElementById(id);}
+function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function cfgOf(a){
+ var p=(a&&a.proctor)||{};
+ return {enabled:!!p.enabled,camera:['off','optional','required'].indexOf(p.camera)>=0?p.camera:'optional',
+  intervalSec:Math.max(10,Math.min(300,parseInt(p.intervalSec)||30)),
+  maxViolations:Math.max(0,parseInt(p.maxViolations)||0)};
+}
+function readCfg(prefix){
+ return {enabled:!!($(prefix+'-proctor-enabled')&&$(prefix+'-proctor-enabled').value==='yes'),
+  camera:$(prefix+'-proctor-camera')?$(prefix+'-proctor-camera').value:'optional',
+  intervalSec:Math.max(10,Math.min(300,parseInt($(prefix+'-proctor-interval')&&$(prefix+'-proctor-interval').value)||30)),
+  maxViolations:Math.max(0,parseInt($(prefix+'-proctor-max')&&$(prefix+'-proctor-max').value)||0)};
+}
+function writeCfg(prefix,cfg){
+ if($(prefix+'-proctor-enabled'))$(prefix+'-proctor-enabled').value=cfg.enabled?'yes':'no';
+ if($(prefix+'-proctor-camera'))$(prefix+'-proctor-camera').value=cfg.camera;
+ if($(prefix+'-proctor-interval'))$(prefix+'-proctor-interval').value=cfg.intervalSec;
+ if($(prefix+'-proctor-max'))$(prefix+'-proctor-max').value=String(cfg.maxViolations);
+}
+function assignmentById(id){return (gb.assignments||[]).find(function(a){return a.id===id;});}
+function studentOf(a,sid){var c=a?classById(a.classId):null;return c?(c.students||[]).find(function(st){return st.id===sid;}):null;}
+function fmtTime(iso){try{return new Date(iso).toLocaleString('vi-VN');}catch(e){return iso||'';}}
+
+/* --- Bật/tắt khi giao bài mới --- */
+function armCreate(buttonId,prefix){
+ var btn=$(buttonId);if(!btn)return;
+ btn.addEventListener('click',function(){
+  var before={};(gb.assignments||[]).forEach(function(a){before[a.id]=1;});
+  var cfg=readCfg(prefix);
+  setTimeout(function(){
+   var created=(gb.assignments||[]).filter(function(a){return !before[a.id];});
+   if(!created.length)return;
+   created.forEach(function(a){a.proctor=cfg;});
+   gbSave();gbRender();renderTeacher();syncLinkControls();
+  },0);
+ },true);
+}
+armCreate('gb-create-assign','gb-assign');
+armCreate('az-on-publish','az-on');
+
+/* --- Bật/tắt cho bài đã giao, trước khi tạo link --- */
+function syncLinkControls(){
+ var sel=$('assign-link-assignment'),a=sel?assignmentById(sel.value):null;
+ if(!a)return;
+ var cfg=cfgOf(a);
+ if($('proctor-link-enabled'))$('proctor-link-enabled').value=cfg.enabled?'yes':'no';
+ if($('proctor-link-camera'))$('proctor-link-camera').value=cfg.camera;
+ if($('proctor-link-interval'))$('proctor-link-interval').value=cfg.intervalSec;
+ if($('proctor-link-max'))$('proctor-link-max').value=String(cfg.maxViolations);
+ var st=$('proctor-link-status');
+ if(st)st.textContent=cfg.enabled?('🛡️ Bài “'+a.title+'” đang BẬT giám sát'+(cfg.camera==='off'?' (không camera)':cfg.camera==='required'?' (bắt buộc camera)':' (camera nếu học sinh cho phép)')+'. Lưu xong hãy tạo link mới gửi học sinh nghen.'):('Bài “'+a.title+'” đang TẮT giám sát.');
+}
+if($('assign-link-assignment'))$('assign-link-assignment').addEventListener('change',function(){setTimeout(syncLinkControls,0);});
+if($('proctor-link-apply'))$('proctor-link-apply').onclick=function(){
+ var sel=$('assign-link-assignment'),a=sel?assignmentById(sel.value):null;
+ if(!a){alert('Chọn bài đã giao trước nghen.');return;}
+ a.proctor={enabled:$('proctor-link-enabled').value==='yes',camera:$('proctor-link-camera').value,
+  intervalSec:Math.max(10,Math.min(300,parseInt($('proctor-link-interval').value)||30)),
+  maxViolations:Math.max(0,parseInt($('proctor-link-max').value)||0)};
+ gbSave();gbRender();syncLinkControls();renderTeacher();
+ if($('assign-link-url'))$('assign-link-url').value='';
+ alert(a.proctor.enabled?'Đã bật giám sát cho bài này. Thầy tạo link mới gửi học sinh nghen.':'Đã tắt giám sát cho bài này nghen.');
+};
+setTimeout(syncLinkControls,300);
+
+/* --- Phiên giám sát của học sinh --- */
+var session=null,toastTimer=null;
+function storageKey(aid,sid){return 'cong-proctor-'+aid+'-'+sid;}
+function saveSession(){
+ if(!session)return;
+ try{localStorage.setItem(storageKey(session.aid,session.sid),JSON.stringify(session.log));}catch(e){}
+}
+function loadLog(aid,sid,cfg){
+ try{
+  var old=JSON.parse(localStorage.getItem(storageKey(aid,sid))||'null');
+  if(old&&old.enabled&&!old.submittedAt)return old;
+ }catch(e){}
+ return {enabled:true,camera:cfg.camera,intervalSec:cfg.intervalSec,maxViolations:cfg.maxViolations,
+  startedAt:new Date().toISOString(),submittedAt:'',violationCount:0,events:[],photos:[]};
+}
+function toast(msg){
+ var old=$('proctor-toast');if(old)old.remove();
+ var el=document.createElement('div');el.id='proctor-toast';el.className='proctor-toast';el.textContent=msg;
+ document.body.appendChild(el);clearTimeout(toastTimer);
+ toastTimer=setTimeout(function(){el.remove();},5200);
+}
+function renderBar(){
+ if(!session)return;
+ var bar=$('proctor-bar');if(!bar)return;
+ var count=$('proctor-count');if(count)count.textContent=session.log.violationCount;
+ var cam=$('proctor-camera-state');
+ if(cam)cam.textContent=session.stream?'📷 Camera đang bật':(session.cfg.camera==='off'?'📷 Không dùng camera':'📷 Camera chưa bật');
+ var fs=$('proctor-fullscreen-btn');
+ if(fs)fs.style.display=document.fullscreenElement?'none':'';
+}
+function addEvent(type,label,violation){
+ if(!session||session.stopping)return;
+ var now=Date.now();
+ if(violation&&session.lastViolation&&now-session.lastViolation.at<1500)return; /* chuyển tab thường bắn cả blur + visibility, chỉ tính 1 cảnh báo */
+ if(violation)session.lastViolation={type:type,at:now};
+ session.log.events.push({at:new Date(now).toISOString(),type:type,label:label,violation:!!violation});
+ if(session.log.events.length>300)session.log.events=session.log.events.slice(-300);
+ if(violation){
+  session.log.violationCount=(session.log.violationCount||0)+1;
+  toast('⚠️ Cảnh báo giám sát '+session.log.violationCount+': '+label+'. Thầy sẽ xem nhật ký này kèm bài nộp nghen.');
+ }
+ saveSession();renderBar();
+ if(violation&&session.cfg.maxViolations>0&&session.log.violationCount>=session.cfg.maxViolations&&!session.autoSubmitting){
+  session.autoSubmitting=true;
+  setTimeout(function(){
+   if(session&&typeof gbSubmitQuiz==='function'){
+    alert('Em đã đạt '+session.cfg.maxViolations+' cảnh báo giám sát. Hệ thống tự nộp bài nghen.');
+    gbSubmitQuiz(true);
+   }
+  },350);
+ }
+}
+function onVisibility(){
+ if(!session)return;
+ if(document.hidden)addEvent('tab-hidden','Chuyển tab hoặc thu nhỏ trình duyệt',true);
+ else addEvent('tab-visible','Quay lại trang thi',false);
+}
+function onBlur(){if(session&&!document.hidden)addEvent('window-blur','Mất tiêu điểm khỏi trang thi',true);}
+function onFocus(){if(session)addEvent('window-focus','Quay lại tiêu điểm trang thi',false);}
+function onFullscreen(){
+ if(!session)return;
+ if(document.fullscreenElement)addEvent('fullscreen-enter','Đã vào toàn màn hình',false);
+ else if(!session.stopping)addEvent('fullscreen-exit','Thoát toàn màn hình',true);
+ renderBar();
+}
+function onCopy(e){if(session)addEvent('copy','Sao chép nội dung trong trang thi',true);}
+function onPaste(e){if(session)addEvent('paste','Dán nội dung vào trang thi',true);}
+function onContext(e){if(session)addEvent('contextmenu','Mở menu chuột phải trong trang thi',true);}
+function bindSessionEvents(){
+ document.addEventListener('visibilitychange',onVisibility);
+ window.addEventListener('blur',onBlur);
+ window.addEventListener('focus',onFocus);
+ document.addEventListener('fullscreenchange',onFullscreen);
+ document.addEventListener('copy',onCopy);
+ document.addEventListener('paste',onPaste);
+ document.addEventListener('contextmenu',onContext);
+}
+function unbindSessionEvents(){
+ document.removeEventListener('visibilitychange',onVisibility);
+ window.removeEventListener('blur',onBlur);
+ window.removeEventListener('focus',onFocus);
+ document.removeEventListener('fullscreenchange',onFullscreen);
+ document.removeEventListener('copy',onCopy);
+ document.removeEventListener('paste',onPaste);
+ document.removeEventListener('contextmenu',onContext);
+}
+async function requestFullscreen(){
+ var el=$('gb-quiz')||document.documentElement;
+ try{
+  if(el.requestFullscreen)await el.requestFullscreen();
+  else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();
+  else throw new Error('unsupported');
+ }catch(e){
+  addEvent('fullscreen-denied','Trình duyệt không cho vào toàn màn hình',false);
+ }
+ renderBar();
+}
+function snapshot(){
+ if(!session||!session.stream)return;
+ var video=$('proctor-video');if(!video||!video.videoWidth)return;
+ try{
+  var canvas=document.createElement('canvas');canvas.width=320;canvas.height=240;
+  canvas.getContext('2d').drawImage(video,0,0,320,240);
+  session.log.photos.push({at:new Date().toISOString(),src:canvas.toDataURL('image/jpeg',0.55)});
+  if(session.log.photos.length>20)session.log.photos=session.log.photos.slice(-20);
+  saveSession();
+ }catch(e){}
+}
+async function startCamera(){
+ if(!session||session.cfg.camera==='off')return true;
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+  addEvent('camera-unsupported','Trình duyệt không hỗ trợ camera',session.cfg.camera==='required');
+  return session.cfg.camera!=='required';
+ }
+ try{
+  session.stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},facingMode:'user'},audio:false});
+  var video=$('proctor-video');
+  if(video){video.srcObject=session.stream;try{await video.play();}catch(e){}}
+  addEvent('camera-on','Học sinh đã cho phép camera',false);
+  snapshot();
+  session.photoTimer=setInterval(snapshot,session.cfg.intervalSec*1000);
+  renderBar();return true;
+ }catch(e){
+  addEvent('camera-denied','Học sinh chưa cho phép camera hoặc không có camera',session.cfg.camera==='required');
+  renderBar();return session.cfg.camera!=='required';
+ }
+}
+function insertBar(){
+ var panel=document.querySelector('#gb-quiz .panel');if(!panel||$('proctor-bar'))return;
+ var bar=document.createElement('div');bar.id='proctor-bar';bar.className='proctor-bar';
+ bar.innerHTML='<span><b>🛡️ Đang giám sát thi</b><br><small>Toàn màn hình · chuyển tab/mất tiêu điểm sẽ bị ghi cảnh báo</small><br><span id="proctor-camera-state">📷 Camera chưa bật</span></span>'
+  +'<span>Cảnh báo: <span class="proctor-count" id="proctor-count">0</span></span>'
+  +(session.cfg.camera==='off'?'':'<video id="proctor-video" autoplay muted playsinline aria-label="Camera giám sát"></video>')
+  +'<button class="btn small alt" type="button" id="proctor-fullscreen-btn">⛶ Vào toàn màn hình</button>';
+ var title=panel.querySelector('h3');
+ if(title&&title.nextSibling)panel.insertBefore(bar,title.nextSibling);else panel.insertBefore(bar,panel.firstChild);
+ $('proctor-fullscreen-btn').onclick=requestFullscreen;
+ renderBar();
+}
+function stopSession(submitted){
+ if(!session)return null;
+ var done=session;done.stopping=true;
+ done.log.submittedAt=submitted?new Date().toISOString():'';
+ if(done.photoTimer)clearInterval(done.photoTimer);
+ if(done.stream)done.stream.getTracks().forEach(function(t){t.stop();});
+ unbindSessionEvents();
+ if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(function(){});
+ session=null;
+ try{
+  if(submitted)localStorage.removeItem(storageKey(done.aid,done.sid));
+  else localStorage.setItem(storageKey(done.aid,done.sid),JSON.stringify(done.log));
+ }catch(e){}
+ return done.log;
+}
+async function beginSession(a,sid,cfg,preStream){
+ session={aid:a.id,sid:sid,cfg:cfg,log:loadLog(a.id,sid,cfg),stream:preStream||null,photoTimer:null,stopping:false,autoSubmitting:false,lastViolation:null};
+ bindSessionEvents();insertBar();
+ addEvent('start','Bắt đầu làm bài có giám sát',false);
+ await requestFullscreen();
+ if(session&&session.stream){
+  var video=$('proctor-video');
+  if(video){video.srcObject=session.stream;try{await video.play();}catch(e){}}
+  addEvent('camera-on','Học sinh đã cho phép camera',false);
+  snapshot();session.photoTimer=setInterval(snapshot,cfg.intervalSec*1000);renderBar();
+ }else if(session){
+  await startCamera();
+ }
+}
+var originalStart=gbStartQuiz;
+gbStartQuiz=async function(aid,sid){
+ var a=assignmentById(aid),cfg=a?cfgOf(a):{enabled:false};
+ if(!a||!cfg.enabled)return originalStart(aid,sid);
+ var camText=cfg.camera==='off'?'Không dùng camera.':cfg.camera==='required'?'Em bắt buộc cho phép camera mới vào thi được.':'Trang sẽ xin phép camera để chụp định kỳ; em có thể từ chối.';
+ if(!confirm('🛡️ Bài này có giám sát màn hình khi thi.\n\nEm sẽ làm bài ở toàn màn hình. Chuyển tab, thoát toàn màn hình hoặc mất tiêu điểm sẽ bị ghi cảnh báo kèm thời gian và gửi cho thầy cùng bài nộp.\n'+camText+'\n\nEm đồng ý bắt đầu?'))return;
+ var preStream=null;
+ if(cfg.camera==='required'){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert('Trình duyệt này không hỗ trợ camera nên chưa vào thi được. Em dùng Chrome/Edge mới hơn nghen.');return;}
+  try{preStream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},facingMode:'user'},audio:false});}
+  catch(e){alert('Thầy yêu cầu camera cho bài thi này. Em bấm cho phép camera rồi vào làm bài lại nghen.');return;}
+ }
+ originalStart(aid,sid);
+ if(typeof quizState==='undefined'||!quizState){if(preStream)preStream.getTracks().forEach(function(t){t.stop();});return;}
+ await beginSession(a,sid,cfg,preStream);
+ var back=$('gb-quiz-back');
+ if(back){
+  var oldBack=back.onclick;
+  back.onclick=function(){
+   var leaving=session;
+   if(oldBack)oldBack.call(back);
+   if(leaving&&session===leaving&&!(typeof quizState!=='undefined'&&quizState))stopSession(false);
+  };
+ }
+};
+var originalSubmit=gbSubmitQuiz;
+gbSubmitQuiz=function(auto){
+ if(!session)return originalSubmit(auto);
+ if(!auto){
+  var radios=document.querySelectorAll('#gb-quiz .quiz-q'),blank=0;
+  radios.forEach(function(q,i){if(!document.querySelector('input[name="q-'+i+'"]:checked'))blank++;});
+  if(blank&&!confirm('Em còn '+blank+' câu chưa làm. Vẫn nộp bài?'))return; /* hủy nộp thì giám sát tiếp tục */
+ }
+ var aid=session.aid,sid=session.sid;
+ snapshot();
+ var log=stopSession(true);
+ var before=subOf(aid,sid);
+ originalSubmit(true);
+ var sub=subOf(aid,sid);
+ if(sub&&sub.done){
+  sub.proctor=log;gbSave();gbRender();renderTeacher();
+  if(window.__soDiemSyncLocal)setTimeout(function(){try{window.__soDiemSyncLocal();}catch(e){}},0);
+ }else if(before&&!before.done){
+  try{localStorage.setItem(storageKey(aid,sid),JSON.stringify(log));}catch(e){}
+ }
+};
+
+/* --- Giáo viên xem nhật ký trong Đề thi · Giao bài --- */
+function proctoredSubmissions(){
+ var filter=$('proctor-teacher-assignment')?$('proctor-teacher-assignment').value:'';
+ return (gb.submissions||[]).filter(function(x){
+  return x.done&&x.proctor&&x.proctor.enabled&&(!filter||x.assignmentId===filter);
+ }).slice().sort(function(a,b){return String(b.submittedAt||'').localeCompare(String(a.submittedAt||''));});
+}
+function renderTeacher(){
+ var list=$('proctor-teacher-list');if(!list)return;
+ var sel=$('proctor-teacher-assignment');
+ if(sel){
+  var old=sel.value;
+  var opts=(gb.assignments||[]).filter(function(a){return cfgOf(a).enabled;});
+  sel.innerHTML='<option value="">Tất cả bài có giám sát ('+opts.length+')</option>'+opts.slice().reverse().map(function(a){
+   var c=classById(a.classId);return '<option value="'+esc(a.id)+'">'+esc(a.title)+' — lớp '+esc(c?c.name:'?')+'</option>';
+  }).join('');
+  if([].some.call(sel.options,function(o){return o.value===old;}))sel.value=old;
+ }
+ var rows=proctoredSubmissions();
+ var totalWarnings=rows.reduce(function(sum,x){return sum+(x.proctor.violationCount||0);},0);
+ var summary=$('proctor-teacher-summary');
+ if(summary)summary.textContent=rows.length+' bài nộp có giám sát · '+totalWarnings+' cảnh báo';
+ if(!rows.length){
+  list.innerHTML='<p class="note">Chưa có bài nộp nào có nhật ký giám sát trên thiết bị này. Thầy bật giám sát khi giao bài hoặc ở khung Link bài giao, rồi tạo link mới gửi học sinh nghen.</p>';
+  return;
+ }
+ list.innerHTML='<div class="proctor-table-wrap"><table class="proctor-table"><thead><tr><th>Học sinh</th><th>Bài thi</th><th>Điểm</th><th>Cảnh báo</th><th>Nhật ký &amp; ảnh camera</th></tr></thead><tbody>'
+  +rows.map(function(x){
+   var a=assignmentById(x.assignmentId),c=a?classById(a.classId):null,st=studentOf(a,x.studentId);
+   var warnings=(x.proctor.events||[]).filter(function(e){return e.violation;});
+   var photos=x.proctor.photos||[];
+   return '<tr><td><b>'+esc(st?st.name:'Học sinh')+'</b>'+(st&&st.code?'<br><small>Mã/SBD: '+esc(st.code)+'</small>':'')+'<br><small>'+esc(c?c.name:'')+'</small></td>'
+    +'<td><b>'+esc(a?a.title:'Bài thi')+'</b><br><small>Nộp: '+esc(fmtTime(x.submittedAt))+'</small><br><small>Bắt đầu: '+esc(fmtTime(x.proctor.startedAt))+'</small></td>'
+    +'<td>'+(x.score==null?'—':'<b>'+esc(String(x.score).replace('.',','))+'</b>')+(x.total?'<br><small>'+esc(x.correct)+'/'+esc(x.total)+' câu</small>':'')+'</td>'
+    +'<td><span class="proctor-badge '+(warnings.length?'bad':'ok')+'">'+warnings.length+' cảnh báo</span><br><small>'+photos.length+' ảnh camera</small></td>'
+    +'<td>'+(warnings.length?'<ul class="proctor-log">'+warnings.map(function(e){return '<li><b>'+esc(fmtTime(e.at))+'</b> — '+esc(e.label)+'</li>';}).join('')+'</ul>':'<span class="proctor-badge ok">Không có cảnh báo</span>')
+    +(photos.length?'<div class="proctor-photos">'+photos.map(function(ph){return '<figure><img src="'+esc(ph.src)+'" alt="Ảnh camera lúc '+esc(fmtTime(ph.at))+'"><figcaption>'+esc(fmtTime(ph.at))+'</figcaption></figure>';}).join('')+'</div>':'')
+    +'</td></tr>';
+  }).join('')+'</tbody></table></div>';
+}
+window.__renderProctorTeacher=renderTeacher;
+if($('proctor-teacher-refresh'))$('proctor-teacher-refresh').onclick=renderTeacher;
+if($('proctor-teacher-assignment'))$('proctor-teacher-assignment').onchange=renderTeacher;
+if($('proctor-teacher-export'))$('proctor-teacher-export').onclick=function(){
+ var rows=[['Lớp','Bài thi','Học sinh','Mã/SBD','Điểm','Số cảnh báo','Số ảnh camera','Thời gian nộp','Nhật ký cảnh báo']];
+ proctoredSubmissions().forEach(function(x){
+  var a=assignmentById(x.assignmentId),c=a?classById(a.classId):null,st=studentOf(a,x.studentId);
+  rows.push([c?c.name:'',a?a.title:'',st?st.name:'',st?st.code||'':'',x.score==null?'':x.score,x.proctor.violationCount||0,(x.proctor.photos||[]).length,x.submittedAt||'',
+   (x.proctor.events||[]).filter(function(e){return e.violation;}).map(function(e){return e.at+' '+e.label;}).join(' | ')]);
+ });
+ var text='\ufeff'+rows.map(function(r){return r.map(function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';}).join(';');}).join('\n');
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));
+ a.download='nhat-ky-giam-sat-thi.csv';a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},500);
+};
+var oldRender=gbRender;
+gbRender=function(){oldRender();renderTeacher();syncLinkControls();};
+renderTeacher();
 })();
 </script>
 </body>
