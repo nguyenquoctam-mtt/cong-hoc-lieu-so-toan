@@ -1093,6 +1093,19 @@ mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:mi
 .azon-types{gap:9px;margin:9px 0}.azon-type{padding:12px}.azon-grid{gap:11px}.azon-fields{gap:9px}.azon-switch{padding:9px 11px}
 @media(max-width:900px){.azed-grid{grid-template-columns:1fr}.azed-overview{position:static}}
 @media(max-width:640px){.azed-panel,.azcreated-panel,.azon-panel{padding:8px}.azed-top{top:4px}.azed-top .azed-title-input{flex-basis:190px}.azed-upload .grow{min-width:180px}.azed-group,.azed-qcard,.azed-overview,.azcreated-card,.azon-card{padding:10px}}
+/* Nội dung + hiển thị như học sinh thấy trong CÙNG 1 ô: xem rendered, bấm vào sửa ngay trong ô đó, không tách 2 ô trùng nội dung */
+.azed-onebox{position:relative;background:#fff;border:1px solid #cfd7e8;border-radius:10px;overflow:hidden}
+.azed-onebox:focus-within{border-color:#3157d5;outline:2px solid #c7d7ff;outline-offset:0}
+.azed-onebox .azed-math-preview{border:0;background:transparent;margin:0;border-radius:0}
+.azed-onebox-view{min-height:42px;padding:9px 30px 9px 11px;cursor:text;line-height:1.55;white-space:pre-wrap}
+.azed-onebox-view::after{content:"✎";position:absolute;top:7px;right:10px;color:#98a2b3;font-size:13px;pointer-events:none}
+.azed-onebox-view:focus{outline:none}
+.azed-onebox-edit{display:none!important;width:100%;border:0!important;background:transparent!important;border-radius:0!important;padding:9px 11px!important;min-height:42px;line-height:1.55}
+.azed-onebox.editing .azed-onebox-view{display:none}
+.azed-onebox.editing .azed-onebox-edit{display:block!important}
+.azed-opt.correct .azed-onebox{border-color:#75d6a4;background:#ecfdf3}
+.azed-opt-main .azed-onebox{width:100%}
+@media(max-width:640px){.azed-onebox-view,.azed-onebox-edit{min-height:48px}}
 </style>
 
 <style id="mobile-easy-20261230">
@@ -9104,7 +9117,9 @@ function openEditor(examId,opts){
 }
 window.azOpenExamEditor=openEditor;
 
-function mathPreview(value,cls,attrs,emptyText){var v=String(value||'').trim();return '<div class="azed-math-preview '+(cls||'')+(v?'':' empty')+'" '+(attrs||'')+' aria-label="Xem trước công thức">'+(v?esc(v):esc(emptyText||'Chưa có nội dung'))+'</div>';}
+function oneBox(value,cls,attrs,emptyText,editHtml){var v=String(value||'').trim();return '<div class="azed-onebox" data-azed-empty="'+esc(emptyText||'Chưa có nội dung')+'"><div class="azed-math-preview azed-onebox-view '+(cls||'')+(v?'':' empty')+'" '+(attrs||'')+' tabindex="0" role="textbox" aria-readonly="true" title="Bấm để sửa ngay trong ô này" aria-label="'+esc(emptyText||'Nội dung')+' — bấm để sửa">'+(v?esc(v):esc(emptyText||'Chưa có nội dung'))+'</div>'+editHtml+'</div>';}
+function activateOneBox(edit,caretEnd){if(!edit)return;var box=edit.closest&&edit.closest('.azed-onebox');if(box)box.classList.add('editing');edit.focus();if(caretEnd&&edit.setSelectionRange){var n=edit.value.length;try{edit.setSelectionRange(n,n);}catch(e){}}}
+function closeOneBox(box){if(!box||!box.classList.contains('editing'))return;var edit=box.querySelector('.azed-onebox-edit'),view=box.querySelector('.azed-onebox-view');box.classList.remove('editing');if(edit&&view){var v=String(edit.value||'').trim();view.classList.toggle('empty',!v);view.textContent=v||box.dataset.azedEmpty||'Chưa có nội dung';if(window.congTypesetMath)window.congTypesetMath(view);}}
 function qCard(x){
  var q=x.q,no=displayNo(x.si,x.qi),errs=qErrors(q);
  var h='<article class="azed-qcard" id="azed-q-'+esc(q.id)+'">';
@@ -9118,28 +9133,23 @@ function qCard(x){
   +'<button class="azed-btn" type="button" data-azed-qup="'+x.si+':'+x.qi+'" aria-label="Đưa câu lên">↑</button>'
   +'<button class="azed-btn" type="button" data-azed-qdown="'+x.si+':'+x.qi+'" aria-label="Đưa câu xuống">↓</button>'
   +'<button class="azed-btn danger" type="button" data-azed-qdel="'+x.si+':'+x.qi+'" aria-label="Xóa câu">🗑</button></div>';
- h+='<textarea rows="2" data-azed-qtext="'+x.si+':'+x.qi+'" placeholder="Nhập nội dung câu hỏi...">'+esc(q.text)+'</textarea>';
- h+='<span class="azed-preview-label">Hiển thị như học sinh thấy</span>'+mathPreview(q.text,'question','data-azed-preview-qtext="'+x.si+':'+x.qi+'"','Chưa nhập nội dung câu hỏi');
+ h+=oneBox(q.text,'question','data-azed-preview-qtext="'+x.si+':'+x.qi+'"','Chưa nhập nội dung câu hỏi','<textarea class="azed-onebox-edit" rows="2" data-azed-qtext="'+x.si+':'+x.qi+'" placeholder="Nhập nội dung câu hỏi...">'+esc(q.text)+'</textarea>');
  if(q.type==='single'){
   h+='<div class="azed-opts">'+q.options.map(function(o,j){
    return '<div class="azed-opt'+(q.answer===j?' correct':'')+'"><button class="letter" type="button" data-azed-answer="'+x.si+':'+x.qi+':'+j+'" title="Chọn đáp án đúng '+LETTERS[j]+'">'+LETTERS[j]+'</button>'
-    +'<span class="azed-opt-main"><input value="'+esc(o)+'" data-azed-option="'+x.si+':'+x.qi+':'+j+'" placeholder="Phương án '+LETTERS[j]+'">'
-    +mathPreview(o,'option','data-azed-preview-option="'+x.si+':'+x.qi+':'+j+'"','Phương án '+LETTERS[j]+' chưa có nội dung')+'</span></div>';
+    +'<span class="azed-opt-main">'+oneBox(o,'option','data-azed-preview-option="'+x.si+':'+x.qi+':'+j+'"','Phương án '+LETTERS[j]+' chưa có nội dung','<input class="azed-onebox-edit" value="'+esc(o)+'" data-azed-option="'+x.si+':'+x.qi+':'+j+'" placeholder="Phương án '+LETTERS[j]+'">')+'</span></div>';
   }).join('')+'</div><div class="azed-row"><button class="azed-btn" type="button" data-azed-addopt="'+x.si+':'+x.qi+'">＋ Thêm đáp án</button><span class="azed-muted">Bấm chữ A/B/C/D để chốt đáp án đúng.</span></div>';
  }else if(q.type==='truefalse'){
   h+='<div style="display:grid;gap:10px;margin-top:10px">'+q.statements.map(function(s,j){
-   return '<div class="azed-opt"><span class="letter" style="display:grid;place-items:center">'+'abcd'[j]+')</span><span class="azed-opt-main"><input value="'+esc(s.text)+'" data-azed-stmt="'+x.si+':'+x.qi+':'+j+'" placeholder="Ý '+'abcd'[j]+')...">'
-    +mathPreview(s.text,'option','data-azed-preview-stmt="'+x.si+':'+x.qi+':'+j+'"','Ý '+'abcd'[j]+') chưa có nội dung')+'</span>'
+   return '<div class="azed-opt"><span class="letter" style="display:grid;place-items:center">'+'abcd'[j]+')</span><span class="azed-opt-main">'+oneBox(s.text,'option','data-azed-preview-stmt="'+x.si+':'+x.qi+':'+j+'"','Ý '+'abcd'[j]+') chưa có nội dung','<input class="azed-onebox-edit" value="'+esc(s.text)+'" data-azed-stmt="'+x.si+':'+x.qi+':'+j+'" placeholder="Ý '+'abcd'[j]+')...">')+'</span>'
     +'<select data-azed-stmt-ans="'+x.si+':'+x.qi+':'+j+'" aria-label="Đúng sai ý '+'abcd'[j]+'"><option value="true"'+(s.answer?' selected':'')+'>Đúng</option><option value="false"'+(!s.answer?' selected':'')+'>Sai</option></select></div>';
   }).join('')+'</div>';
  }else if(q.type==='short'){
-  h+='<div class="azed-row"><label style="flex:1;min-width:220px"><b>Đáp án trả lời ngắn</b><input style="width:100%;margin-top:6px" value="'+esc(q.shortAnswer)+'" data-azed-short="'+x.si+':'+x.qi+'" placeholder="Ví dụ: 2,5">'
-   +mathPreview(q.shortAnswer,'option','data-azed-preview-short="'+x.si+':'+x.qi+'"','Chưa nhập đáp án trả lời ngắn')+'</label></div>';
+  h+='<div class="azed-row"><label style="flex:1;min-width:220px"><b>Đáp án trả lời ngắn</b><span style="display:block;margin-top:6px">'+oneBox(q.shortAnswer,'option','data-azed-preview-short="'+x.si+':'+x.qi+'"','Chưa nhập đáp án trả lời ngắn','<input class="azed-onebox-edit" value="'+esc(q.shortAnswer)+'" data-azed-short="'+x.si+':'+x.qi+'" placeholder="Ví dụ: 2,5">')+'</span></label></div>';
  }else{
   h+='<p class="azed-muted">Câu tự luận: học sinh trình bày bài giải chi tiết; giáo viên chấm và nhập điểm sau.</p>';
  }
- h+='<label style="display:block;margin-top:12px"><b>＋ Thêm lời giải</b><textarea rows="1" data-azed-explain="'+x.si+':'+x.qi+'" placeholder="Lời giải / hướng dẫn chấm...">'+esc(q.explanation)+'</textarea>'
-  +mathPreview(q.explanation,'question','data-azed-preview-explain="'+x.si+':'+x.qi+'"','Chưa có lời giải')+'</label>';
+ h+='<label style="display:block;margin-top:12px"><b>＋ Thêm lời giải</b><span style="display:block;margin-top:6px">'+oneBox(q.explanation,'question','data-azed-preview-explain="'+x.si+':'+x.qi+'"','Chưa có lời giải','<textarea class="azed-onebox-edit" rows="1" data-azed-explain="'+x.si+':'+x.qi+'" placeholder="Lời giải / hướng dẫn chấm...">'+esc(q.explanation)+'</textarea>')+'</span></label>';
  if(errs.length)h+='<div class="azed-error">⚠ Câu '+no+': '+esc(errs.join('; '))+'.</div>';
  h+='</article>';
  return h;
@@ -9169,7 +9179,7 @@ function renderEditor(){
    return '<section class="azed-group"><div class="azed-group-head"><b>'+label+'</b><span class="sp"></span>'
     +'<button class="azed-btn danger" type="button" data-azed-secdel="'+si+'" aria-label="Xóa mục">🗑</button></div>'
     +'<input class="azed-group-title" value="'+esc(s.title)+'" data-azed-sectitle="'+si+'" aria-label="Tiêu đề mục">'
-    +(s.kind==='pagebreak'?'<p class="azed-muted">— Ngắt trang khi in đề —</p>':'<textarea rows="3" data-azed-sectext="'+si+'" placeholder="'+(s.kind==='attachment'?'Tên file / liên kết đính kèm...':'Nhập mô tả, hướng dẫn làm bài...')+'">'+esc(s.text||'')+'</textarea>'+mathPreview(s.text,'question','','Chưa có nội dung'))
+    +(s.kind==='pagebreak'?'<p class="azed-muted">— Ngắt trang khi in đề —</p>':oneBox(s.text,'question','','Chưa có nội dung','<textarea class="azed-onebox-edit" rows="3" data-azed-sectext="'+si+'" placeholder="'+(s.kind==='attachment'?'Tên file / liên kết đính kèm...':'Nhập mô tả, hướng dẫn làm bài...')+'">'+esc(s.text||'')+'</textarea>'))
     +'</section>';
   }
   return '<section class="azed-group"><div class="azed-group-head"><b>Tiêu đề nhóm</b>'
@@ -9194,12 +9204,12 @@ function getQ(v){var p=pos(v);return state.sections[p.si].questions[p.qi];}
 function updateMathPreview(attr,key,value,emptyText){
  var box=E('azed-sections').querySelector('[data-azed-preview-'+attr+'="'+key+'"]');if(!box)return;
  var v=String(value||'').trim();box.classList.toggle('empty',!v);box.textContent=v||emptyText;
- if(window.congTypesetMath)window.congTypesetMath(box);
+ var wrap=box.closest&&box.closest('.azed-onebox');if(window.congTypesetMath&&!(wrap&&wrap.classList.contains('editing')))window.congTypesetMath(box);
 }
 E('azed-sections').addEventListener('input',function(ev){
  var el=ev.target;if(!state)return;
  if(el.dataset.azedSectitle!=null){state.sections[+el.dataset.azedSectitle].title=el.value;state.activeSection=+el.dataset.azedSectitle;}
- else if(el.dataset.azedSectext!=null){state.sections[+el.dataset.azedSectext].text=el.value;state.activeSection=+el.dataset.azedSectext;}
+ else if(el.dataset.azedSectext!=null){state.sections[+el.dataset.azedSectext].text=el.value;state.activeSection=+el.dataset.azedSectext;var sb=el.closest&&el.closest('.azed-onebox'),sv=sb&&sb.querySelector('.azed-onebox-view');if(sv){var svv=String(el.value||'').trim();sv.classList.toggle('empty',!svv);sv.textContent=svv||sb.dataset.azedEmpty||'Chưa có nội dung';}}
  else if(el.dataset.azedQtext){getQ(el.dataset.azedQtext).text=el.value;updateMathPreview('qtext',el.dataset.azedQtext,el.value,'Chưa nhập nội dung câu hỏi');}
  else if(el.dataset.azedOption){var p=pos(el.dataset.azedOption);state.sections[p.si].questions[p.qi].options[p.j]=el.value;updateMathPreview('option',el.dataset.azedOption,el.value,'Phương án '+LETTERS[p.j]+' chưa có nội dung');}
  else if(el.dataset.azedStmt){var p2=pos(el.dataset.azedStmt);state.sections[p2.si].questions[p2.qi].statements[p2.j].text=el.value;updateMathPreview('stmt',el.dataset.azedStmt,el.value,'Ý '+'abcd'[p2.j]+') chưa có nội dung');}
@@ -9217,6 +9227,8 @@ E('azed-sections').addEventListener('change',function(ev){
  else if(el.dataset.azedStmtAns){var p2=pos(el.dataset.azedStmtAns);state.sections[p2.si].questions[p2.qi].statements[p2.j].answer=el.value==='true';renderOverview();}
 });
 E('azed-sections').addEventListener('click',function(ev){
+ var view=ev.target.closest&&ev.target.closest('.azed-onebox-view');
+ if(view){var box=view.closest('.azed-onebox'),edit=box&&box.querySelector('.azed-onebox-edit');if(edit)activateOneBox(edit,true);return;}
  var b=ev.target.closest('button');if(!b||!state)return;
  if(b.dataset.azedAnswer){var p=pos(b.dataset.azedAnswer);state.sections[p.si].questions[p.qi].answer=p.j;renderEditor();return;}
  if(b.dataset.azedAddopt){var q=getQ(b.dataset.azedAddopt);if(q.options.length<6)q.options.push('');renderEditor();return;}
@@ -9226,9 +9238,20 @@ E('azed-sections').addEventListener('click',function(ev){
  if(b.dataset.azedQdup){var p3=pos(b.dataset.azedQdup);var c=clone(state.sections[p3.si].questions[p3.qi]);c.id=uid();state.sections[p3.si].questions.splice(p3.qi+1,0,c);renderEditor();return;}
  if(b.dataset.azedQup||b.dataset.azedQdown){var p4=pos(b.dataset.azedQup||b.dataset.azedQdown);var qs=state.sections[p4.si].questions;var j=p4.qi+(b.dataset.azedQup?-1:1);if(j<0||j>=qs.length)return;var tmp=qs[p4.qi];qs[p4.qi]=qs[j];qs[j]=tmp;renderEditor();}
 });
+E('azed-sections').addEventListener('keydown',function(ev){
+ var view=ev.target.closest&&ev.target.closest('.azed-onebox-view');
+ if(view&&(ev.key==='Enter'||ev.key==='F2')){ev.preventDefault();var box=view.closest('.azed-onebox'),edit=box&&box.querySelector('.azed-onebox-edit');if(edit)activateOneBox(edit,true);return;}
+ if(ev.target.classList&&ev.target.classList.contains('azed-onebox-edit')&&ev.key==='Escape')ev.target.blur();
+});
+E('azed-sections').addEventListener('focusout',function(ev){
+ var box=ev.target.closest&&ev.target.closest('.azed-onebox');if(!box)return;
+ if(ev.relatedTarget&&box.contains(ev.relatedTarget))return;
+ closeOneBox(box);
+});
 document.addEventListener('focusin',function(ev){
  var el=ev.target;if(!el.closest||!el.closest('#azed-panel'))return;
  if(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&['file','checkbox','radio','number'].indexOf(el.type)<0))lastFocus=el;
+ if(el.classList&&el.classList.contains('azed-onebox-edit')){var ob=el.closest&&el.closest('.azed-onebox');if(ob)ob.classList.add('editing');}
  if(!state)return;
  var ds=el.dataset||{},key=ds.azedQtext||ds.azedOption||ds.azedStmt||ds.azedShort||ds.azedExplain||ds.azedQpoints||ds.azedQtype||ds.azedQlevel;
  if(key){var pp=pos(key);state.activeSection=pp.si;state.activeQuestion={si:pp.si,qi:pp.qi};}
@@ -9258,14 +9281,14 @@ E('azed-insert').onchange=function(){
  var q=blankQ(v),at=target.questions.length;
  if(state.activeQuestion&&state.activeQuestion.si===si)at=Math.min(state.activeQuestion.qi+1,target.questions.length);
  target.questions.splice(at,0,q);state.activeSection=si;state.activeQuestion={si:si,qi:at};renderEditor();
- var card=E('azed-q-'+q.id);if(card){card.scrollIntoView({behavior:'smooth',block:'center'});var ta=card.querySelector('textarea');if(ta)ta.focus();}
+ var card=E('azed-q-'+q.id);if(card){card.scrollIntoView({behavior:'smooth',block:'center'});var ta=card.querySelector('textarea');if(ta)activateOneBox(ta,true);}
 };
 E('azed-formula').onchange=function(){
  var v=this.value;this.value='';if(!v||!state)return;
  var el=lastFocus&&document.contains(lastFocus)?lastFocus:null;
  if(!el){E('azed-status').textContent='Bấm vào ô câu hỏi / phương án / lời giải trước, rồi chọn Công thức để chèn đúng vị trí con trỏ nghen.';return;}
  var a=el.selectionStart==null?el.value.length:el.selectionStart,b=el.selectionEnd==null?a:el.selectionEnd;
- el.value=el.value.slice(0,a)+v+el.value.slice(b);el.focus();
+ el.value=el.value.slice(0,a)+v+el.value.slice(b);activateOneBox(el,false);
  var ph=v.indexOf('{}');
  if(ph>=0)el.setSelectionRange(a+ph+1,a+ph+1);
  else if(v.indexOf('\\to }')>=0)el.setSelectionRange(a+v.indexOf('\\to }')+4,a+v.indexOf('\\to }')+4);
