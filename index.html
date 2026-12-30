@@ -995,7 +995,7 @@ body.in-section footer.copyright-footer,body.in-giao-bai footer.copyright-footer
 <div class="auth-row"><button class="btn alt" type="button" id="auth-close">Đóng</button></div>
 <div id="auth-admin" class="hidden">
 <h3>👑 Cấp quyền có thời hạn (chủ trang)</h3>
-<p class="auth-status">Quyền lưu trên Supabase (Firebase dự phòng), hết hạn tự ngưng. Phạm vi: thư mục chấm bài, thư mục thi, quản lý học sinh.</p>
+<p class="auth-status">Quyền lưu trên Supabase (Firebase dự phòng), hết hạn tự ngưng. Phạm vi: thư mục chấm bài, thư mục thi, quản lý học sinh. Giáo viên được cấp quyền chỉ xem tài nguyên chủ trang tạo, chỉ sửa/xóa tài nguyên họ tự tạo; chủ trang toàn quyền.</p>
 <label>Email người được cấp<input id="fb-perm-email" type="email" placeholder="giaovien@example.com"></label>
 <label>Phạm vi<select id="fb-perm-scope"><option value="scan">🗂️ Thư mục chấm bài</option><option value="exam">📁 Thư mục thi</option><option value="students">👥 Quản lý học sinh</option></select></label>
 <label>Thư mục / lớp cụ thể (để trống = tất cả)<input id="fb-perm-target" placeholder="Tên hoặc mã thư mục/lớp"></label>
@@ -1368,7 +1368,7 @@ body.in-section footer.copyright-footer,body.in-giao-bai footer.copyright-footer
 <button class="azbtn primary teacher-allow" type="button" id="az-teacher-share-btn">🔗 Mời chia sẻ trang</button>
 </div>
 </div>
-<div class="az-role-note"><b>Quyền trên trang:</b> <b>Xem</b> chỉ xem, <b>Sửa</b> tạo/chỉnh sửa, <b>Quản trị</b> toàn quyền trong phạm vi được cấp. Bên dưới cấp quyền riêng theo <b>thư mục chấm bài, thư mục thi, quản lý học sinh</b> kèm thời hạn; hết hạn tự ngưng, có gia hạn/sửa/xóa quyền. Chọn giáo viên đang dùng ở ô bên dưới để áp dụng quyền trên thiết bị này. Trang tĩnh chưa có máy chủ đăng nhập nên quyền là quy ước quản lý trên từng thiết bị, chưa phải khóa truy cập tuyệt đối như Azota thật.</div>
+<div class="az-role-note"><b>Quyền trên trang:</b> <b>Xem</b> chỉ xem, <b>Sửa</b> tạo/chỉnh sửa, <b>Quản trị</b> toàn quyền trong phạm vi được cấp. Bên dưới cấp quyền riêng theo <b>thư mục chấm bài, thư mục thi, quản lý học sinh</b> kèm thời hạn; hết hạn tự ngưng, có gia hạn/sửa/xóa quyền. Giáo viên được cấp quyền chỉ xem tài nguyên chủ trang tạo, chỉ thao tác/sửa/xóa tài nguyên họ tự tạo, không sửa tài nguyên của chủ trang hay giáo viên khác; chủ trang toàn quyền. Chọn giáo viên đang dùng ở ô bên dưới để áp dụng quyền trên thiết bị này. Trang tĩnh chưa có máy chủ đăng nhập nên quyền là quy ước quản lý trên từng thiết bị, chưa phải khóa truy cập tuyệt đối như Azota thật.</div>
 <div class="az-teacher-tools">
 <div class="azsearch"><input id="az-teacher-q" type="search" placeholder="Tìm giáo viên theo tên, email, trường"><i>⌕</i></div>
 <select id="az-teacher-role-filter" aria-label="Lọc theo quyền"><option value="">Tất cả quyền</option><option value="view">Xem</option><option value="edit">Sửa</option><option value="admin">Quản trị</option></select>
@@ -1414,7 +1414,7 @@ body.in-section footer.copyright-footer,body.in-giao-bai footer.copyright-footer
 </div>
 <div class="az-teacher-card az-perm-card teacher-admin-only" id="az-perm-card">
 <h4>🔐 Thêm quyền theo thư mục / quản lý học sinh</h4>
-<div class="note" style="margin-bottom:9px">Cấp quyền <b>Xem / Sửa / Quản trị</b> riêng cho từng phạm vi. Quyền có <b>thời gian bắt đầu – kết thúc</b>; tới hạn trang tự ngưng quyền (không cần xóa), thầy có thể <b>gia hạn, sửa hoặc xóa quyền</b> bất cứ lúc nào. Chủ trang Thầy Tâm luôn toàn quyền. Dữ liệu quyền lưu trên thiết bị này, chưa có máy chủ đăng nhập nên chưa khóa tuyệt đối như hệ thống có tài khoản/mật khẩu.</div>
+<div class="note" style="margin-bottom:9px">Cấp quyền <b>Xem / Sửa / Quản trị</b> riêng cho từng phạm vi. Quyền có <b>thời gian bắt đầu – kết thúc</b>; tới hạn trang tự ngưng quyền (không cần xóa), thầy có thể <b>gia hạn, sửa hoặc xóa quyền</b> bất cứ lúc nào. Chủ trang Thầy Tâm luôn toàn quyền. Giáo viên được cấp quyền chỉ xem tài nguyên chủ trang tạo, chỉ sửa/xóa tài nguyên họ tự tạo. Dữ liệu quyền lưu trên thiết bị này, chưa có máy chủ đăng nhập nên chưa khóa tuyệt đối như hệ thống có tài khoản/mật khẩu.</div>
 <div class="az-perm-form">
 <label>Người dùng / giáo viên *<select id="az-perm-teacher"></select></label>
 <label>Phạm vi *<select id="az-perm-scope"><option value="scan">🗂️ Thư mục chấm bài</option><option value="exam">📁 Thư mục thi</option><option value="students">👥 Quản lý học sinh</option></select></label>
@@ -6229,6 +6229,7 @@ function enforceGate(){
  else if(pendingScope&&authReady&&permsReady){var m=$('auth-modal'),gm=$('gate-notice-modal');if((m&&m.classList.contains('open'))||(gm&&gm.classList.contains('open')))openLogin(pendingScope);}
 }
 window.__gateCanOpen=canOpen;window.__gateOpenLogin=openLogin;window.__gateEnforce=enforceGate;window.__gateIsOwner=isOwner;
+window.__gateUser=function(){return user?{uid:user.uid||'',email:(user.email||'').toLowerCase(),phone:user.phone||'',displayName:user.displayName||''}:null;};
 /* Chặn mọi đường vào mục giao bài qua showView (menu, hash, quay lại) */
 if(typeof showView==='function'&&!window.__gateShowView){
  window.__gateShowView=showView;
@@ -7600,6 +7601,111 @@ if($('proctor-teacher-export'))$('proctor-teacher-export').onclick=function(){
 var oldRender=gbRender;
 gbRender=function(){oldRender();renderTeacher();syncLinkControls();};
 renderTeacher();
+})();
+</script>
+
+<script>
+/* ===== Sở hữu tài nguyên: giáo viên được cấp quyền chỉ xem tài nguyên
+   chủ trang tạo, chỉ sửa/xóa tài nguyên họ tự tạo =====
+   - Mỗi lớp/đề/bài giao/thư mục/nhóm lớp mới tạo được đóng dấu
+     ownerEmail theo tài khoản đăng nhập thật (Supabase/Firebase).
+   - Tài nguyên cũ chưa có dấu được coi là của chủ trang.
+   - Mọi lần lưu (gbSave) đều đối chiếu bản trước: giáo viên khác
+     sửa/xóa tài nguyên không phải của mình sẽ bị khôi phục nguyên
+     trạng và báo rõ. Chủ trang toàn quyền. Bài nộp của học sinh
+     (submissions) và đồng bộ quyền (teachers/permissions) không bị
+     chặn để học sinh nộp bài và quyền hết hạn vẫn tự ngưng như cũ. */
+(function(){
+"use strict";
+var COLS=['classes','exams','assignments','folders','groups'];
+var LABEL={classes:'lớp',exams:'đề thi',assignments:'bài giao',folders:'thư mục',groups:'nhóm lớp'};
+function clone(x){try{return JSON.parse(JSON.stringify(x||[]));}catch(e){return[];}}
+function me(){try{return window.__gateUser?window.__gateUser():null;}catch(e){return null;}}
+function myId(){var u=me();if(!u)return'';return (u.email||u.phone||u.uid||'').toLowerCase();}
+function isOwner(){try{return !!(window.__gateIsOwner&&window.__gateIsOwner());}catch(e){return false;}}
+function ownerOf(item){return String((item&&(item.ownerEmail||item.createdByEmail))||'').toLowerCase();}
+function canEditItem(item){
+ if(isOwner())return true;
+ var id=myId();if(!id)return false;
+ return ownerOf(item)===id;
+}
+window.__resCanEdit=canEditItem;
+window.__resOwnerOf=ownerOf;
+function snapshot(){
+ var snap={};
+ COLS.forEach(function(k){snap[k]=clone(typeof gb!=='undefined'?gb[k]:[]);});
+ return snap;
+}
+var prev=snapshot();
+function guardSave(){
+ if(typeof gb==='undefined')return;
+ var id=myId(),blocked=[];
+ if(isOwner()){
+  COLS.forEach(function(k){(gb[k]||[]).forEach(function(it){if(it&&!ownerOf(it))it.ownerEmail=(me()&&me().email)||'';});});
+ }else if(id){
+  COLS.forEach(function(k){
+   if(!Array.isArray(gb[k]))gb[k]=[];
+   var oldById={};prev[k].forEach(function(it){if(it&&it.id)oldById[it.id]=it;});
+   var seen={};
+   gb[k]=gb[k].map(function(it){
+    if(!it||!it.id)return it;
+    seen[it.id]=1;
+    var old=oldById[it.id];
+    if(!old){ /* tài nguyên mới: đóng dấu người tạo nếu chưa có */
+     if(!ownerOf(it))it.ownerEmail=id;
+     return it;
+    }
+    if(JSON.stringify(it)!==JSON.stringify(old)){
+     if(ownerOf(old)!==id){blocked.push(LABEL[k]);return clone([old])[0];}
+     if(ownerOf(it)!==id)it.ownerEmail=id; /* không chuyển chủ sở hữu */
+    }
+    return it;
+   });
+   prev[k].forEach(function(old){ /* bị xóa */
+    if(old&&old.id&&!seen[old.id]){
+     if(ownerOf(old)!==id){gb[k].push(clone([old])[0]);blocked.push(LABEL[k]);}
+    }
+   });
+  });
+ }
+ prev=snapshot();
+ if(blocked.length){
+  var kinds=blocked.filter(function(v,i){return blocked.indexOf(v)===i;}).join(', ');
+  setTimeout(function(){
+   alert('Tài khoản của thầy/cô chỉ được xem tài nguyên chủ trang tạo, chỉ sửa/xóa tài nguyên mình tự tạo nghen.\n\nThay đổi trên '+kinds+' không phải của thầy/cô đã được khôi phục nguyên trạng.');
+   try{if(typeof gbRender==='function')gbRender();}catch(e){}
+   try{if(window.azDashRender)window.azDashRender();}catch(e){}
+  },0);
+ }
+}
+if(typeof gbSave==='function'){
+ var oldSave=gbSave;
+ gbSave=function(){guardSave();return oldSave.apply(this,arguments);};
+}
+/* Chặn sớm ở nút kiểm tra quyền: sửa lớp / tải scan vào thư mục
+   không phải của mình thì báo ngay, không chờ tới lúc lưu. */
+function findRes(id){
+ if(typeof gb==='undefined'||!id||id==='*')return null;
+ for(var i=0;i<COLS.length;i++){var f=(gb[COLS[i]]||[]).find(function(x){return x&&x.id===id;});if(f)return f;}
+ return null;
+}
+var oldCan=window.azPermCan,oldRequire=window.azPermRequire;
+window.azPermCan=function(scope,need,targetId){
+ var ok=oldCan?oldCan(scope,need,targetId):false;
+ if(!ok||need==='view'||isOwner()||!myId())return ok;
+ if(scope==='students'){var c=findRes(targetId);if(c&&!canEditItem(c))return false;}
+ return ok;
+};
+window.azPermRequire=function(scope,need,targetId,label){
+ if(need!=='view'&&!isOwner()&&myId()&&(scope==='students'||scope==='scan')){
+  var res=findRes(targetId);
+  if(res&&!canEditItem(res)){
+   alert('Tài khoản của thầy/cô chỉ được xem tài nguyên chủ trang tạo, chỉ thao tác trên tài nguyên mình tự tạo nghen.\n\n'+(label||'Mục này')+' không phải của thầy/cô nên không sửa được. Thầy/cô tạo lớp/thư mục riêng của mình để thao tác nhé.');
+   return false;
+  }
+ }
+ return oldRequire?oldRequire(scope,need,targetId,label):true;
+};
 })();
 </script>
 </body>
