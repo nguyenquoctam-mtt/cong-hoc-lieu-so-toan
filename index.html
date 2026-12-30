@@ -995,9 +995,20 @@ body.in-section footer.copyright-footer,body.in-giao-bai footer.copyright-footer
 @media(max-width:768px){
  html,body{max-width:100%;overflow-x:clip}
  body{font-size:16px;line-height:1.6;-webkit-text-size-adjust:100%}
- .wrap{width:100%;max-width:100%;padding:12px 12px calc(72px + env(safe-area-inset-bottom))}
+ .wrap{width:100%;max-width:100%;padding:10px 12px calc(28px + env(safe-area-inset-bottom)) 76px}
+ .wrap:has(>#trang-chu:not(.view-hidden)){padding:10px 12px calc(28px + env(safe-area-inset-bottom)) 76px}
+ body.in-section .wrap{padding:10px 12px calc(28px + env(safe-area-inset-bottom)) 76px}
  img,video,canvas,iframe,svg{max-width:100%;height:auto}
- .hero{padding:18px 2px 8px}.hero h1{font-size:30px;line-height:1.2}.hero p{font-size:16px}
+ /* Điện thoại: không hiển thị nội dung giới thiệu (tiêu đề + dòng Thầy Tâm/trường), chỉ giữ hàng nút Cài app/Đăng nhập/Chia sẻ; máy tính giữ nguyên */
+ .hero{padding:0}
+ .hero h1,.hero-sub,.hero p{display:none!important}
+ .wrap:has(>#trang-chu:not(.view-hidden)) .hero{padding:0}
+ /* Hàng nút đầu trang chia đều, cân hai bên */
+ .auth-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
+ .auth-bar .who{grid-column:1/-1;justify-content:center;margin:0;min-height:48px}
+ .auth-bar .btn{width:100%;min-height:48px;padding:10px 6px;font-size:15px;white-space:nowrap}
+ #trang-chu{padding:0}
+ #trang-chu>h2{margin:0 0 12px;font-size:20px;text-align:left}
  h2{font-size:23px;line-height:1.3;margin:22px 0 10px}h3{font-size:19px}
  .stats{gap:8px}.stat{flex:1 1 calc(50% - 8px);min-width:0;padding:10px 12px}.stat b{font-size:21px}
  /* Thanh nút trên cùng: cuộn ngang gọn, nút đủ to để bấm */
@@ -1008,8 +1019,8 @@ body.in-section footer.copyright-footer,body.in-giao-bai footer.copyright-footer
  .menu .group.active>a.nav-main{width:76px}
  .row{gap:8px}.row>.btn,.row>button.btn,.auth-row>.btn,.auth-row>button{flex:1 1 calc(50% - 8px);min-height:50px}
  /* Trang chủ 2 cột đều, thẻ to rõ */
- #trang-chu .home-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
- #trang-chu .home-card{height:112px;min-height:112px;padding:14px 8px;gap:8px}
+ #trang-chu .home-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+ #trang-chu .home-card{height:116px;min-height:116px;padding:16px 8px;gap:10px;justify-content:center;text-align:center}
  #trang-chu .home-card .home-ic{font-size:34px}
  #trang-chu .home-card h3,#trang-chu .home-scan-card .home-card-title{font-size:16px;line-height:1.3}
  .home-grid{gap:10px}.home-card{min-height:104px}
@@ -1044,9 +1055,10 @@ body.in-section footer.copyright-footer,body.in-giao-bai footer.copyright-footer
  footer{font-size:15px;line-height:1.6;padding-bottom:env(safe-area-inset-bottom)}
 }
 @media(max-width:420px){
- .wrap{padding-left:10px;padding-right:10px}
- .hero h1{font-size:27px}
- #trang-chu .home-card{height:104px;min-height:104px}
+ .wrap,.wrap:has(>#trang-chu:not(.view-hidden)),body.in-section .wrap{padding-left:72px;padding-right:10px}
+ .auth-bar{gap:6px}.auth-bar .btn{font-size:14px;padding:10px 4px}
+ #trang-chu .home-grid{gap:10px}
+ #trang-chu .home-card{height:108px;min-height:108px}
  #trang-chu .home-card .home-ic{font-size:31px}
  #trang-chu .home-card h3,#trang-chu .home-scan-card .home-card-title{font-size:15px}
  .row>.btn,.row>button.btn{flex-basis:calc(50% - 8px)}
