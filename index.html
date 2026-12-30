@@ -6155,6 +6155,7 @@ var FIREBASE_CONFIG={apiKey:"AIzaSyCMA8oNF1ijEE46__dK4vNLYvsEhbRMZ8o",authDomain
 var SUPABASE_URL='https://nlejmclqepoxsnxuaeyh.supabase.co';
 var SUPABASE_PUBLISHABLE_KEY='sb_publishable_fpgxfnlBMShxCy4yhw7f5g_rPOBFF-u';
 var OWNER_EMAIL='nguyenthao5898144@gmail.com';
+var OWNER_DISPLAY_NAME='Nguyễn Quốc Tâm';
 (function(){
 "use strict";
 var $=function(id){return document.getElementById(id);};
@@ -6164,7 +6165,9 @@ var auth=null,db=null,user=null,myPerms=[],sbPerms=[],fbPerms=[],lastSyncHash=''
 var sb=null,sbLoading=false,sbReady=false,sbQueue=[],authProvider='',supabaseUser=null,firebaseUser=null,profileSyncedUid='';
 var authReady=false,permsReady=false,pendingScope='',authLoading=false,authLoadError='';
 function status(t){var el=$('auth-status');if(el)el.textContent=t;}
-function userLabel(u){if(!u)return'';var name=(u.displayName||'').trim(),email=(u.email||'').trim(),phone=(u.phone||'').trim();if(name&&email&&name!==email)return name+' ('+email+')';return email||name||phone||'tài khoản của bạn';}
+function isOwnerEmail(email){return String(email||'').trim().toLowerCase()===OWNER_EMAIL;}
+function displayNameOf(u){if(!u)return'';return isOwnerEmail(u.email)?OWNER_DISPLAY_NAME:String(u.displayName||'').trim();}
+function userLabel(u){if(!u)return'';var name=displayNameOf(u),email=(u.email||'').trim(),phone=(u.phone||'').trim();if(name&&email&&name!==email)return name+' ('+email+')';return email||name||phone||'tài khoản của bạn';}
 function loginSuccess(u,method){
  var label=userLabel(u);
  var msg='Xin chào '+label+' nghen!'+(u&&u.email&&u.email.toLowerCase()===OWNER_EMAIL?' Bạn là chủ trang, toàn quyền.':'');
@@ -6182,7 +6185,7 @@ function loginError(prefix,e){
 function normalizeSbUser(u){
  if(!u)return null;
  var md=u.user_metadata||{};
- return {uid:u.id,id:u.id,email:(u.email||'').toLowerCase(),phone:u.phone||'',displayName:md.full_name||md.name||md.display_name||u.phone||'',photoURL:md.avatar_url||md.picture||'',provider:'supabase',raw:u};
+ return {uid:u.id,id:u.id,email:(u.email||'').toLowerCase(),phone:u.phone||'',displayName:isOwnerEmail(u.email)?OWNER_DISPLAY_NAME:(md.full_name||md.name||md.display_name||u.phone||''),photoURL:md.avatar_url||md.picture||'',provider:'supabase',raw:u};
 }
 function normalizePerm(g,source){
  g=g||{};
@@ -6202,10 +6205,16 @@ function loadLocalProfile(u){try{return JSON.parse(localStorage.getItem(profileK
 function applyLocalProfile(u){
  if(!u)return u;
  var pr=loadLocalProfile(u);
- if(pr.displayName)u.displayName=pr.displayName;
- if(Object.prototype.hasOwnProperty.call(pr,'avatar'))u.photoURL=pr.avatar||'';
- if(pr.phone)u.profilePhone=pr.phone;
- return u;
+ var out=u;
+ /* Chủ trang luôn hiện Nguyễn Quốc Tâm, không lấy tên Google/hồ sơ cũ. */
+ var wantedName=isOwnerEmail(u.email)?OWNER_DISPLAY_NAME:(pr.displayName||'');
+ if(wantedName&&u.displayName!==wantedName){
+  try{u.displayName=wantedName;}catch(e){}
+  if(u.displayName!==wantedName)out={uid:u.uid||u.id||'',id:u.id||u.uid||'',email:(u.email||'').toLowerCase(),phone:u.phone||u.phoneNumber||'',displayName:wantedName,photoURL:u.photoURL||'',provider:u.provider||'firebase',raw:u};
+ }
+ if(Object.prototype.hasOwnProperty.call(pr,'avatar')){try{out.photoURL=pr.avatar||'';}catch(e){}}
+ if(pr.phone){try{out.profilePhone=pr.phone;}catch(e){}}
+ return out;
 }
 function initialsOf(u){
  var t=String((u&&(u.displayName||u.email||u.phone))||'?').trim();
@@ -6253,7 +6262,7 @@ function handleSupabaseSession(session,event){
    loginSuccess(u,'supabase-google');
    try{var h=sessionStorage.getItem('auth-return-hash');sessionStorage.removeItem('auth-return-hash');if(h&&location.hash!==h&&!pendingScope)location.hash=h;}catch(e){}
   }else if(!wasUser){
-   status('Xin chào '+(u.displayName||u.email)+' nghen!'+(isOwner()?' Bạn là chủ trang, toàn quyền.':''));
+   status('Xin chào '+(displayNameOf(u)||u.email)+' nghen!'+(isOwner()?' Bạn là chủ trang, toàn quyền.':''));
   }
   setTimeout(function(){pullPerms();enforceGate();},0);
  }else{
@@ -6466,7 +6475,7 @@ function renderWho(){
  if(!isOwner()){var mm=$('members-modal');if(mm)mm.classList.remove('open');}
  if(user){
   var av=user.photoURL?'<img class="auth-avatar" src="'+esc(user.photoURL)+'" alt="">':'<span class="auth-avatar" aria-hidden="true">'+esc(initialsOf(user))+'</span>';
-  who.innerHTML=av+'<span>👋 <b>'+esc(user.displayName||user.email||user.phone||'Tài khoản')+'</b>'+(isOwner()?' · 👑 Chủ trang':' · '+myPerms.filter(function(g){return permState(g)==='active';}).length+' quyền còn hạn')+'</span>';
+  who.innerHTML=av+'<span>👋 <b>'+esc(displayNameOf(user)||user.email||user.phone||'Tài khoản')+'</b>'+(isOwner()?' · 👑 Chủ trang':' · '+myPerms.filter(function(g){return permState(g)==='active';}).length+' quyền còn hạn')+'</span>';
   who.classList.remove('hidden');
   open.classList.add('hidden');out.classList.remove('hidden');
   if(adm)adm.classList.toggle('hidden',!isOwner());
@@ -6584,8 +6593,8 @@ function init(){
      if(supabaseUser){authReady=true;renderWho();pullPerms();return;}
      if(u){
       setSessionUser(u,'firebase');
-      status('Xin chào '+(u.displayName||u.email)+' nghen!'+(isOwner()?' Bạn là chủ trang, toàn quyền.':''));
-      db.collection('users').doc(u.uid).set({email:(u.email||'').toLowerCase(),name:u.displayName||'',photoURL:u.photoURL||'',role:isOwner()?'owner':'member',lastLoginAt:new Date().toISOString()},{merge:true}).catch(function(){});
+      status('Xin chào '+(displayNameOf(user)||user.email)+' nghen!'+(isOwner()?' Bạn là chủ trang, toàn quyền.':''));
+      db.collection('users').doc(u.uid).set({email:(u.email||'').toLowerCase(),name:displayNameOf(user)||'',photoURL:user.photoURL||'',role:isOwner()?'owner':'member',lastLoginAt:new Date().toISOString()},{merge:true}).catch(function(){});
       pullPerms();
      }else{
       setSessionUser(null,'');
@@ -6618,12 +6627,12 @@ function renderProfilePreview(){
 function openProfile(){
  if(!user){$('auth-modal').classList.add('open');return;}
  profilePendingAvatar=null;
- $('profile-name').value=user.displayName||'';
+ $('profile-name').value=displayNameOf(user)||'';
  $('profile-email').value=user.email||'';
  $('profile-phone').value=user.profilePhone||user.phone||'';
  $('profile-role').value=roleLabel();
  $('profile-role-badge').textContent=roleLabel();
- $('profile-head-name').textContent=user.displayName||user.email||user.phone||'Tài khoản';
+ $('profile-head-name').textContent=displayNameOf(user)||user.email||user.phone||'Tài khoản';
  $('profile-head-contact').textContent=[user.email,user.profilePhone||user.phone].filter(Boolean).join(' · ');
  profileStatus('Ảnh đại diện và tên hiển thị lưu trên thiết bị này và đồng bộ lên tài khoản đăng nhập khi kết nối được nghen.');
  renderProfilePreview();
@@ -6659,7 +6668,7 @@ if($('profile-avatar-file'))$('profile-avatar-file').onchange=function(){
 };
 if($('profile-save'))$('profile-save').onclick=function(){
  if(!user)return;
- var name=$('profile-name').value.trim(),phone=$('profile-phone').value.trim();
+ var name=isOwner()?OWNER_DISPLAY_NAME:$('profile-name').value.trim(),phone=$('profile-phone').value.trim();
  var avatar=profilePendingAvatar!==null?profilePendingAvatar:(user.photoURL||'');
  user.displayName=name||user.displayName||'';user.photoURL=avatar;user.profilePhone=phone;
  try{localStorage.setItem(profileKey(user),JSON.stringify({displayName:user.displayName,avatar:avatar,phone:phone,updatedAt:new Date().toISOString()}));}catch(e){}
@@ -6870,10 +6879,12 @@ function mergeMember(map,raw,source){
   avatar:String(raw.avatar_url||raw.photoURL||raw.picture||''),role:String(raw.role||''),
   createdAt:raw.created_at||raw.createdAt||raw.created||raw.lastLoginAt||raw.updatedAt||'',source:source||''
  };
+ if(item.email===OWNER_EMAIL)item.name=OWNER_DISPLAY_NAME;
  var k=memberKey(item);if(k==='id:')return;
  var old=map[k];
  if(!old){map[k]=item;return;}
  ['id','name','email','phone','avatar','role','createdAt'].forEach(function(f){if(!old[f]&&item[f])old[f]=item[f];});
+ if(old.email===OWNER_EMAIL)old.name=OWNER_DISPLAY_NAME;
  if(item.source&&old.source.indexOf(item.source)<0)old.source=old.source?old.source+', '+item.source:item.source;
 }
 function memberPerms(m){
