@@ -1030,6 +1030,7 @@ body.in-section footer.copyright-footer,body.in-giao-bai footer.copyright-footer
 .proctor-note{border:1px dashed rgba(87,230,255,.55);border-radius:12px;padding:10px 12px;background:rgba(8,24,48,.55)}
 .proctor-link-box{margin-top:12px;padding:12px;border:1px dashed rgba(87,230,255,.55);border-radius:14px;background:rgba(8,24,48,.55)}
 .proctor-teacher{margin:14px 0;padding:14px;border:1px solid #d7deef;border-radius:16px;background:#fff;color:#18233d;box-shadow:0 8px 24px rgba(24,35,61,.08)}
+.azon-panel .proctor-teacher{margin:12px 0 0}
 .proctor-teacher h3{margin:0 0 6px}.proctor-teacher .note{color:#66738a}.proctor-teacher-tools{display:flex;flex-wrap:wrap;gap:9px;align-items:end;margin:10px 0}
 .proctor-teacher-tools label{font-weight:700;color:#33415e}.proctor-teacher-tools select{padding:10px 11px;border:1px solid #cfd7e8;border-radius:11px;background:#fff;color:#18233d;font:inherit}
 .proctor-table-wrap{overflow:auto}.proctor-table{width:100%;border-collapse:collapse;min-width:760px}.proctor-table th,.proctor-table td{border-bottom:1px solid #e3e8f4;padding:9px;text-align:left;vertical-align:top}.proctor-table th{background:#eef4ff}
@@ -1633,6 +1634,18 @@ window.zaloShare=function(text,url,statusEl){
    <label class="azon-switch"><span>Bắt buộc đọc và xác nhận thông báo<small>Học sinh bấm “Đã hiểu” mới vào làm bài.</small></span><input id="azon-notice-confirm" type="checkbox"></label>
   </div></div>
  </div>
+ <!-- Giám sát màn hình học sinh khi thi: chỉ hiện trong Cài đặt đề thi online -->
+<section class="proctor-teacher" id="proctor-teacher-panel" aria-label="Giám sát màn hình học sinh khi thi">
+<h3>🛡️ Giám sát màn hình học sinh khi thi</h3>
+<p class="note">Xem nhật ký chuyển tab, thoát toàn màn hình, mất tiêu điểm và ảnh camera của từng bài nộp. Ảnh chỉ có khi học sinh cho phép camera. Dữ liệu chi tiết nằm trong bài nộp trên thiết bị này hoặc file JSON xuất ra; Google Sheets/Sổ điểm nhận số cảnh báo và nhật ký tóm tắt, không nhận ảnh camera.</p>
+<div class="proctor-teacher-tools">
+<label>Bài giao<select id="proctor-teacher-assignment"><option value="">Tất cả bài có giám sát</option></select></label>
+<button class="azbtn" type="button" id="proctor-teacher-refresh">↻ Làm mới</button>
+<button class="azbtn" type="button" id="proctor-teacher-export">⬇ Xuất nhật ký CSV</button>
+<span class="note" id="proctor-teacher-summary"></span>
+</div>
+<div id="proctor-teacher-list"></div>
+</section>
  <div class="azon-foot"><span class="azed-muted" id="azon-status" role="status" style="margin-right:auto"></span><button class="azed-btn" type="button" id="azon-copy-link">🔗 Copy link đề</button><button class="azed-btn" type="button" id="azon-save-draft">Lưu nháp</button><button class="azed-btn primary" type="button" id="azon-publish">Xuất bản</button></div>
 </section>
 
@@ -1648,17 +1661,6 @@ window.zaloShare=function(text,url,statusEl){
 <div class="azgrid hidden" id="az-grid" aria-label="Hiển thị lưới thư mục và đề thi"></div>
 <div class="azfolderclip hidden" id="az-exam-clip" role="status"><span id="az-exam-clip-text"></span><button type="button" id="az-exam-paste">Dán vào thư mục đang mở</button><button type="button" id="az-exam-cut-cancel">Hủy cắt</button></div>
 <div class="az-exam-detail hidden" id="az-exam-detail" aria-live="polite"></div>
-<section class="proctor-teacher" id="proctor-teacher-panel" aria-label="Giám sát màn hình học sinh khi thi">
-<h3>🛡️ Giám sát màn hình học sinh khi thi</h3>
-<p class="note">Xem nhật ký chuyển tab, thoát toàn màn hình, mất tiêu điểm và ảnh camera của từng bài nộp. Ảnh chỉ có khi học sinh cho phép camera. Dữ liệu chi tiết nằm trong bài nộp trên thiết bị này hoặc file JSON xuất ra; Google Sheets/Sổ điểm nhận số cảnh báo và nhật ký tóm tắt, không nhận ảnh camera.</p>
-<div class="proctor-teacher-tools">
-<label>Bài giao<select id="proctor-teacher-assignment"><option value="">Tất cả bài có giám sát</option></select></label>
-<button class="azbtn" type="button" id="proctor-teacher-refresh">↻ Làm mới</button>
-<button class="azbtn" type="button" id="proctor-teacher-export">⬇ Xuất nhật ký CSV</button>
-<span class="note" id="proctor-teacher-summary"></span>
-</div>
-<div id="proctor-teacher-list"></div>
-</section>
 <p class="note" id="az-dash-status" role="status" aria-live="polite" style="color:#66738a;margin-top:10px"></p>
 <div class="azfolder-menu hidden" id="az-folder-menu" role="menu" aria-label="Menu thư mục">
 <button type="button" role="menuitem" data-az-folder-action="share"><span class="ic" aria-hidden="true">⌘</span>Chia sẻ</button>
@@ -8657,7 +8659,7 @@ gbSubmitQuiz=function(auto){
  }
 };
 
-/* --- Giáo viên xem nhật ký trong Đề thi · Giao bài --- */
+/* --- Giáo viên xem nhật ký giám sát trong Cài đặt đề thi online --- */
 function proctoredSubmissions(){
  var filter=$('proctor-teacher-assignment')?$('proctor-teacher-assignment').value:'';
  return (gb.submissions||[]).filter(function(x){
@@ -8680,7 +8682,7 @@ function renderTeacher(){
  var summary=$('proctor-teacher-summary');
  if(summary)summary.textContent=rows.length+' bài nộp có giám sát · '+totalWarnings+' cảnh báo';
  if(!rows.length){
-  list.innerHTML='<p class="note">Chưa có bài nộp nào có nhật ký giám sát trên thiết bị này. Thầy bật giám sát khi giao bài hoặc ở khung Link bài giao, rồi tạo link mới gửi học sinh nghen.</p>';
+  list.innerHTML='<p class="note">Chưa có bài nộp nào có nhật ký giám sát trên thiết bị này. Thầy bật Giám sát màn hình khi thi trong Cài đặt đề thi online ở trên, xuất bản rồi tạo link mới gửi học sinh nghen.</p>';
   return;
  }
  list.innerHTML='<div class="proctor-table-wrap"><table class="proctor-table"><thead><tr><th>Học sinh</th><th>Bài thi</th><th>Điểm</th><th>Cảnh báo</th><th>Nhật ký &amp; ảnh camera</th></tr></thead><tbody>'
@@ -10443,6 +10445,11 @@ function openOnline(examId){
  E('azon-status').textContent='Đang cấu hình đề “'+exam.title+'” ('+(exam.questionCount||exam.questions.length)+' câu).';
  E('azed-panel').classList.add('hidden');E('azcreated-panel').classList.add('hidden');
  E('azon-panel').classList.remove('hidden');
+ if(window.__renderProctorTeacher){window.__renderProctorTeacher();
+  var pa=(gb.assignments||[]).filter(function(a){return a.examId===exam.id&&a.proctor&&a.proctor.enabled;}).pop();
+  var psel=E('proctor-teacher-assignment');
+  if(psel)psel.value=pa?pa.id:'';
+  window.__renderProctorTeacher();}
  E('azon-panel').scrollIntoView({behavior:'smooth',block:'start'});
 }
 window.azOpenOnlineConfig=openOnline;
