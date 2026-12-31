@@ -42,7 +42,7 @@ window.MathJax={
  function rootFor(node){
   var el=node&&node.nodeType===1?node:(node&&node.parentElement);
   if(!el||(el.closest&&el.closest('mjx-container')))return null;
-  return (el.closest&&el.closest('.azed-math-preview,.quiz-q,.opt,.dk-viewer-body,#lt-quiz,#gb-quiz,.az-detail,#azed-sections'))||el;
+  return (el.closest&&el.closest('.quiz-q,.opt,.dk-viewer-body,#lt-quiz,#gb-quiz,.az-detail'))||el;
  }
  function run(){
   timer=0;
@@ -1090,29 +1090,19 @@ body.in-section footer.copyright-footer,body.in-giao-bai footer.copyright-footer
 .dk-viewer-box{width:min(880px,100%)}.dk-viewer-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.dk-viewer-head h3{margin:0}.dk-viewer-body{line-height:1.65;margin-top:10px}.dk-viewer-body h3{margin:20px 0 8px}.dk-viewer-body p{margin:10px 0}.dk-opt{display:inline-block;min-width:22%;margin:2px 10px 2px 0;vertical-align:top}@media(max-width:640px){.dk-opt{display:block;min-width:0}}
 .dk-file{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--border,#2a3a55);border-radius:12px;margin:8px 0}.dk-file>span:first-child{flex:1;min-width:170px;font-weight:600}.dk-file .btn{padding:6px 12px}.dk-file[hidden]{display:none}.dk-file .dk-del{margin-left:auto}.dk-restore{margin-top:8px}
 
-/* ===== Soạn đề từng câu + Đã tạo đề + Cấu hình Online kiểu Azota ===== */
+/* ===== Soạn đề một ô + Đã tạo đề + Cấu hình Online kiểu Azota ===== */
 .azed-panel,.azcreated-panel,.azon-panel{background:#f5f7fb;color:#18233d;border:1px solid #dfe6f3;border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 14px 36px rgba(8,24,48,.18)}
 .azed-panel input,.azed-panel select,.azed-panel textarea,.azcreated-panel input,.azcreated-panel select,.azon-panel input,.azon-panel select,.azon-panel textarea{background:#fff;color:#18233d;border:1px solid #cfd7e8;border-radius:10px;padding:10px 12px;font:inherit;min-height:44px}
 .azed-panel textarea{width:100%;line-height:1.5;resize:vertical}
 .azed-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff;border:1px solid #e2e7f2;border-radius:14px;padding:10px 12px;margin-bottom:14px}
-.azed-top .azed-title{font-weight:900;font-size:17px;margin-right:auto;min-width:220px;flex:1}.azed-top select{max-width:190px}.azed-title-input{border:1px solid transparent!important;background:transparent!important;font-weight:900;font-size:17px;margin-right:auto;min-width:220px;flex:1;padding:9px 10px!important}.azed-title-input:focus{border-color:#cfd7e8!important;background:#fff!important;outline:2px solid #c7d7ff}.azed-seg{display:inline-flex;border:1px solid #cfd7e8;border-radius:10px;overflow:hidden;background:#fff}.azed-seg button{border:0;background:#fff;color:#24304d;font:inherit;font-weight:800;padding:10px 14px;min-height:44px;cursor:pointer}.azed-seg button.active{background:#2446d8;color:#fff}.azed-code-help{background:#fff;border:1px solid #e2e7f2;border-radius:12px;padding:11px 13px;margin:0 0 10px;color:#47546e;line-height:1.55}.azed-code-help code{background:#eef2ff;border-radius:5px;padding:1px 5px}
+.azed-top .azed-title{font-weight:900;font-size:17px;margin-right:auto;min-width:220px;flex:1}.azed-top select{max-width:190px}.azed-title-input{border:1px solid transparent!important;background:transparent!important;font-weight:900;font-size:17px;margin-right:auto;min-width:220px;flex:1;padding:9px 10px!important}.azed-title-input:focus{border-color:#cfd7e8!important;background:#fff!important;outline:2px solid #c7d7ff}.azed-code-help{background:#fff;border:1px solid #e2e7f2;border-radius:12px;padding:11px 13px;margin:0 0 10px;color:#47546e;line-height:1.55}.azed-code-help code{background:#eef2ff;border-radius:5px;padding:1px 5px}
 .azed-upload{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:#fff;border:2px dashed #9db4ef;border-radius:14px;padding:14px 16px;margin-bottom:14px;cursor:pointer;transition:.15s}.azed-upload:hover,.azed-upload.drag{border-color:#2446d8;background:#eef3ff}.azed-upload .ic{font-size:30px;line-height:1}.azed-upload b{font-size:16px}.azed-upload .grow{flex:1;min-width:220px}.azed-upload-status{flex-basis:100%;color:#47546e;font-size:13px}.azed-upload-status:empty{display:none}@media(max-width:640px){.azed-upload{align-items:flex-start}.azed-upload .azed-btn{width:100%}}
 .azed-btn{border:1px solid #cfd7e8;background:#fff;color:#24304d;border-radius:10px;padding:10px 14px;font:inherit;font-weight:800;cursor:pointer;min-height:44px}
 .azed-btn:hover{border-color:#3157d5;color:#2446b8}.azed-btn.primary{background:#2446d8;border-color:#2446d8;color:#fff}.azed-btn.danger{color:#b42318}.azed-btn:disabled{opacity:.5;cursor:not-allowed}
-.azed-grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
-.azed-group,.azed-qcard,.azed-overview,.azcreated-card,.azon-card{background:#fff;border:1px solid #e2e7f2;border-radius:16px;padding:16px;margin:0 0 14px}
-.azed-group-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}.azed-group-head b{color:#2446b8}.azed-group-head .sp{flex:1}
-.azed-group-title{width:100%;font-weight:800}.azed-check{display:inline-flex;gap:6px;align-items:center;color:#66738a;font-size:13px;font-weight:700}.azed-check input{width:18px;height:18px;min-height:0}
-.azed-qhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}.azed-qhead b{font-size:16px}.azed-qhead .sp{flex:1}.azed-qhead select,.azed-qhead input{padding:7px 9px;min-height:38px}
+.azcreated-card,.azon-card{background:#fff;border:1px solid #e2e7f2;border-radius:16px;padding:16px;margin:0 0 14px}
 .azed-badge{display:inline-flex;border-radius:999px;background:#eef2ff;color:#3157d5;padding:3px 9px;font-size:12px;font-weight:900}.azed-badge.err{background:#fee4e2;color:#b42318}.azed-badge.ok{background:#dcfae6;color:#067647}
-.azed-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.azed-opt{display:flex;gap:8px;align-items:flex-start}.azed-opt .letter{width:44px;min-height:44px;border:1px solid #cfd7e8;background:#f8fafc;border-radius:10px;font-weight:900;cursor:pointer}.azed-opt.correct .letter{background:#067647;border-color:#067647;color:#fff}.azed-opt input{flex:1;min-width:0}.azed-opt-main{flex:1;min-width:0;display:grid;gap:6px}.azed-opt-main input{width:100%}
-.azed-math-preview{background:#f8fafc;border:1px dashed #c7d2e6;border-radius:10px;padding:9px 11px;min-height:44px;line-height:1.55;overflow-x:auto;overflow-y:hidden;word-break:break-word}.azed-math-preview.question{margin-top:8px;background:#fbfcff}.azed-math-preview.option{display:flex;align-items:center}.azed-math-preview.empty{color:#98a2b3;font-style:italic}.azed-opt.correct .azed-math-preview{border-color:#75d6a4;background:#ecfdf3}.azed-preview-label{display:block;color:#66738a;font-size:12px;font-weight:800;margin-top:8px}
 mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle}mjx-container svg{max-width:100%}.opt mjx-container,.dk-opt mjx-container,.quiz-q mjx-container{margin:0 .08em}
-.azed-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.azed-muted{color:#66738a;font-size:13px}.azed-error{color:#b42318;font-weight:800;margin-top:10px}
-.azed-overview{position:sticky;top:12px}.azed-overview h3{margin:0}.azed-overview .head{display:flex;justify-content:space-between;gap:10px;align-items:start}
-.azed-alert{background:#d92d20;color:#fff;border-radius:10px;padding:11px 12px;font-weight:900;margin:12px 0}.azed-alert.ok{background:#067647}
-.azed-chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}.azed-chip{width:44px;height:44px;border-radius:9px;border:1px solid #cfd7e8;background:#fff;font-weight:900;cursor:pointer}.azed-chip.err{background:#d92d20;border-color:#d92d20;color:#fff}.azed-chip.ok{background:#ecfdf3;border-color:#75d6a4;color:#067647}
-.azed-secname{font-weight:900;margin-top:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.azed-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.azed-muted{color:#66738a;font-size:13px}
 .azed-modal{position:fixed;inset:0;z-index:4000;background:rgba(15,23,42,.55);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 14px}
 .azed-modal.hidden{display:none}.azed-modal-box{background:#fff;color:#18233d;width:min(760px,100%);border-radius:18px;padding:22px;box-shadow:0 24px 70px rgba(0,0,0,.35)}
 .azed-modal-box h3{margin:0;font-size:22px}.azed-steps{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}.azed-step{border-top:4px solid #d0d5dd;padding-top:10px;color:#66738a}.azed-step.active{border-color:#2446d8;color:#2446b8;font-weight:900}
@@ -1123,37 +1113,19 @@ mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:mi
 .azon-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.azon-card{margin:0}.azon-card h4{margin-top:0}.azon-fields{display:grid;gap:12px}.azon-fields label{display:grid;gap:6px;font-weight:800}.azon-fields .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .azon-switch{display:flex!important;grid-template-columns:1fr auto;align-items:center;gap:12px;border:1px solid #e2e7f2;border-radius:12px;padding:11px 12px;background:#fbfcff}.azon-switch small{display:block;color:#66738a;font-weight:600;margin-top:3px;line-height:1.4}.azon-switch input{width:22px;height:22px;min-height:0}
 .azon-foot{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;background:#fff;border:1px solid #e2e7f2;border-radius:14px;padding:12px;margin-top:14px}
-@media(max-width:900px){.azed-grid{grid-template-columns:1fr}.azed-overview{position:static;order:-1}.azon-grid{grid-template-columns:1fr}}
-@media(max-width:640px){.azed-panel,.azcreated-panel,.azon-panel{padding:12px}.azed-opts,.azed-form,.azon-types{grid-template-columns:1fr}.azed-form .wide{grid-column:auto}.azed-top .azed-title{flex-basis:100%}.azed-btn{flex:1 1 auto}.azon-fields .two{grid-template-columns:1fr}}
+@media(max-width:900px){.azon-grid{grid-template-columns:1fr}}
+@media(max-width:640px){.azed-panel,.azcreated-panel,.azon-panel{padding:12px}.azed-form,.azon-types{grid-template-columns:1fr}.azed-form .wide{grid-column:auto}.azed-top .azed-title{flex-basis:100%}.azed-btn{flex:1 1 auto}.azon-fields .two{grid-template-columns:1fr}}
 /* Bố cục gọn kiểu Azota: ít khoảng trống, thanh công cụ dính trên cùng */
 .azed-panel,.azcreated-panel,.azon-panel{padding:10px;border-radius:14px;margin:10px 0}
 .azed-top{position:sticky;top:6px;z-index:30;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding:7px 8px;margin-bottom:9px;scrollbar-width:thin}
 .azed-top>*{flex:0 0 auto}.azed-top .azed-title-input{flex:1 1 220px;min-width:180px;padding:7px 9px!important}
-.azed-top select,.azed-top .azed-btn,.azed-seg button{min-height:40px;padding:8px 11px}
+.azed-top select,.azed-top .azed-btn{min-height:40px;padding:8px 11px}
 .azed-upload{padding:9px 12px;margin-bottom:9px;gap:9px}.azed-upload .ic{font-size:23px}.azed-upload .azed-btn{min-height:40px;padding:8px 12px}
-.azed-grid{grid-template-columns:minmax(0,1fr) 300px;gap:11px}
-.azed-group,.azed-qcard,.azed-overview,.azcreated-card,.azon-card{padding:12px;margin-bottom:10px;border-radius:13px}
-.azed-group-head,.azed-qhead{margin-bottom:7px;gap:6px}.azed-qhead select,.azed-qhead input{min-height:36px;padding:6px 8px}
-.azed-panel textarea{padding:9px 11px}.azed-opts{gap:8px;margin-top:8px}.azed-opt .letter{width:40px;min-height:40px}
-.azed-math-preview{min-height:38px;padding:7px 10px}.azed-preview-label{margin-top:6px}.azed-row{gap:7px;margin-top:9px}
-.azed-overview .azed-alert{padding:9px 10px;margin:9px 0}.azed-chips{gap:6px;margin:6px 0 11px}.azed-chip{width:39px;height:39px}
-.azed-secname{margin-top:10px}.azed-overview{top:64px}.azcreated-head{padding:12px;margin-bottom:12px}.azcreated-panel h4,.azon-panel h4{margin:14px 0 6px}
+.azcreated-card,.azon-card{padding:12px;margin-bottom:10px;border-radius:13px}
+.azed-panel textarea{padding:9px 11px}
+
 .azon-types{gap:9px;margin:9px 0}.azon-type{padding:12px}.azon-grid{gap:11px}.azon-fields{gap:9px}.azon-switch{padding:9px 11px}
-@media(max-width:900px){.azed-grid{grid-template-columns:1fr}.azed-overview{position:static}}
-@media(max-width:640px){.azed-panel,.azcreated-panel,.azon-panel{padding:8px}.azed-top{top:4px}.azed-top .azed-title-input{flex-basis:190px}.azed-upload .grow{min-width:180px}.azed-group,.azed-qcard,.azed-overview,.azcreated-card,.azon-card{padding:10px}}
-/* Nội dung + hiển thị như học sinh thấy trong CÙNG 1 ô: xem rendered, bấm vào sửa ngay trong ô đó, không tách 2 ô trùng nội dung */
-.azed-onebox{position:relative;background:#fff;border:1px solid #cfd7e8;border-radius:10px;overflow:hidden}
-.azed-onebox:focus-within{border-color:#3157d5;outline:2px solid #c7d7ff;outline-offset:0}
-.azed-onebox .azed-math-preview{border:0;background:transparent;margin:0;border-radius:0}
-.azed-onebox-view{min-height:42px;padding:9px 30px 9px 11px;cursor:text;line-height:1.55;white-space:pre-wrap}
-.azed-onebox-view::after{content:"✎";position:absolute;top:7px;right:10px;color:#98a2b3;font-size:13px;pointer-events:none}
-.azed-onebox-view:focus{outline:none}
-.azed-onebox-edit{display:none!important;width:100%;border:0!important;background:transparent!important;border-radius:0!important;padding:9px 11px!important;min-height:42px;line-height:1.55}
-.azed-onebox.editing .azed-onebox-view{display:none}
-.azed-onebox.editing .azed-onebox-edit{display:block!important}
-.azed-opt.correct .azed-onebox{border-color:#75d6a4;background:#ecfdf3}
-.azed-opt-main .azed-onebox{width:100%}
-@media(max-width:640px){.azed-onebox-view,.azed-onebox-edit{min-height:48px}}
+@media(max-width:640px){.azed-panel,.azcreated-panel,.azon-panel{padding:8px}.azed-top{top:4px}.azed-top .azed-title-input{flex-basis:190px}.azed-upload .grow{min-width:180px}.azcreated-card,.azon-card{padding:10px}}
 </style>
 
 <style id="mobile-easy-20261230">
@@ -1557,15 +1529,14 @@ window.zaloShare=function(text,url,statusEl){
 </div>
 <div class="note" id="az-qe-status" style="color:#47546e;margin-top:10px"></div>
 </div>
-<!-- Soạn đề từng câu kiểu Azota: nhóm Phần I/II/III, tổng quan, lưu đề -->
-<section class="azed-panel hidden" id="azed-panel" aria-label="Soạn đề thi từng câu">
+<!-- Soạn đề một ô kiểu Azota: tải file / sửa nội dung trong cùng một ô, lưu đề -->
+<section class="azed-panel hidden" id="azed-panel" aria-label="Soạn đề thi">
  <div class="azed-top">
   <button class="azed-btn" type="button" id="azed-back">‹ Quay lại</button>
-  <input class="azed-title-input" id="azed-heading" aria-label="Tên đề thi" placeholder="Đề thi mới — soạn từng câu" title="Bấm để sửa tên đề">
+  <input class="azed-title-input" id="azed-heading" aria-label="Tên đề thi" placeholder="Đề thi mới" title="Bấm để sửa tên đề">
   <select id="azed-insert" aria-label="Chèn"><option value="">＋ Chèn</option><option value="single">Câu trắc nghiệm 1 đáp án</option><option value="truefalse">Câu đúng / sai</option><option value="short">Câu trả lời ngắn</option><option value="essay">Câu tự luận</option><option value="section">Tiêu đề nhóm</option><option value="description">Mô tả / hướng dẫn</option><option value="pagebreak">Ngắt trang</option><option value="attachment">File đính kèm</option></select>
   <select id="azed-formula" aria-label="Công thức"><option value="">Σ Công thức</option><option value="\(x^{}\)">Lũy thừa xⁿ</option><option value="\(x_{}\)">Chỉ số xₙ</option><option value="\(\frac{}{}\)">Phân số</option><option value="\(\sqrt{}\)">Căn bậc hai</option><option value="\(\sqrt[3]{}\)">Căn bậc ba</option><option value="\(\overrightarrow{}\)">Vectơ</option><option value="\(\overline{}\)">Gạch trên</option><option value="\(\cup\)">Hợp ∪</option><option value="\(\cap\)">Giao ∩</option><option value="\(\in\)">Thuộc ∈</option><option value="\(\notin\)">Không thuộc ∉</option><option value="\(\subset\)">Tập con ⊂</option><option value="\(\forall\)">Với mọi ∀</option><option value="\(\exists\)">Tồn tại ∃</option><option value="\(\ne\)">Khác ≠</option><option value="\(\le\)">Nhỏ hơn hoặc bằng ≤</option><option value="\(\ge\)">Lớn hơn hoặc bằng ≥</option><option value="\(\approx\)">Xấp xỉ ≈</option><option value="\(\pi\)">Pi π</option><option value="\(\alpha\)">Alpha α</option><option value="\(\beta\)">Beta β</option><option value="\(\Delta\)">Delta Δ</option><option value="\(\infty\)">Vô cực ∞</option><option value="\(\lim_{x\to }\)">Giới hạn</option><option value="\(\sum_{}^{}\)">Tổng Σ</option><option value="\(\int_{}^{} f(x)\,dx\)">Tích phân</option><option value="\(\log_{}\)">Lôgarit</option><option value="\(\ln\)">Ln</option><option value="\(\sin\)">Sin</option><option value="\(\cos\)">Cos</option><option value="\(\tan\)">Tan</option><option value="\(\angle\)">Góc ∠</option><option value="\(\triangle\)">Tam giác △</option><option value="\(\perp\)">Vuông góc ⊥</option><option value="\(\parallel\)">Song song ∥</option><option value="\(^\circ\)">Độ °</option><option value="\(\begin{cases} \\ \end{cases}\)">Hệ phương trình</option><option value="\(\begin{pmatrix} & \\ & \end{pmatrix}\)">Ma trận</option></select>
   <select id="azed-tools" aria-label="Công cụ"><option value="">🔧 Công cụ</option><option value="template">Mẫu 12 + 4 + 3</option><option value="blank">Đề trống 1 câu</option><option value="upload">⬆ Tải lên file đề</option><option value="import">Nhập nhanh bằng văn bản</option><option value="findreplace">Tìm và thay thế</option><option value="duplicates">Kiểm tra trùng đáp án</option><option value="divide">Chia điểm tự động</option><option value="download">Tải file gốc / mã đề</option><option value="clear">Xóa toàn bộ câu hỏi</option></select>
-  <span class="azed-seg" role="group" aria-label="Chế độ soạn đề"><button type="button" id="azed-mode-card" class="active" aria-pressed="true">▤ Thẻ</button><button type="button" id="azed-mode-code" aria-pressed="false">&lt;/&gt; Mã</button></span>
   <button class="azed-btn" type="button" id="azed-draft">Lưu nháp</button>
   <button class="azed-btn" type="button" id="azed-cancel">Hủy</button>
   <button class="azed-btn primary" type="button" id="azed-next">Tiếp tục</button>
@@ -1577,11 +1548,7 @@ window.zaloShare=function(text,url,statusEl){
   <input class="hidden" id="azed-upload-file" type="file" accept=".docx,.pdf,.xlsx,.xls,.csv,.txt,.tex,.json,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv,text/plain,application/json">
   <span class="azed-upload-status" id="azed-upload-status" role="status" aria-live="polite"></span>
  </div>
- <div id="azed-code-wrap" class="hidden"><div class="azed-code-help"><b>Mã đề (văn bản)</b> — sửa trực tiếp toàn bộ đề rồi bấm <b>Áp dụng mã</b>. Giữ tên đề, khối, môn, mục đích, thời gian, tiêu đề nhóm, mức độ và điểm từng câu. Ví dụ: <code># Tên đề: Đề Toán 10</code> · <code>Câu 1 [NB] [0,25 điểm]: ...</code> · <code>Câu 1 [Đúng/Sai] [TH] [1 điểm]: ...</code></div><label><span class="hidden">Mã đề văn bản</span><textarea id="azed-code" style="min-height:420px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace" spellcheck="false" placeholder="# Tên đề: Đề minh họa Toán 10&#10;# Khối: Toán 10&#10;# Thời gian: 45 phút&#10;&#10;PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn (3,0 điểm).&#10;Câu 1 [NB] [0,25 điểm]: ...&#10;A. ...&#10;B. ...&#10;C. ...&#10;D. ...&#10;Đáp án: A&#10;Lời giải: ..."></textarea></label><div class="azed-row"><button class="azed-btn primary" type="button" id="azed-code-apply">Áp dụng mã</button><button class="azed-btn" type="button" id="azed-code-download">⬇ Tải mã đề .txt</button><span class="azed-muted" id="azed-code-status" role="status"></span></div></div>
- <div class="azed-grid" id="azed-main">
-  <div id="azed-sections"></div>
-  <aside class="azed-overview" id="azed-overview" aria-label="Tổng quan đề"></aside>
- </div>
+ <div id="azed-code-wrap"><div class="azed-code-help"><b>Nội dung đề (một ô)</b> — sửa trực tiếp toàn bộ đề trong ô này rồi bấm <b>Tiếp tục</b> để lưu. Giữ tên đề, khối, môn, mục đích, thời gian, tiêu đề nhóm, mức độ và điểm từng câu. Ví dụ: <code># Tên đề: Đề Toán 10</code> · <code>Câu 1 [NB] [0,25 điểm]: ...</code> · <code>Câu 1 [Đúng/Sai] [TH] [1 điểm]: ...</code></div><label><span class="hidden">Mã đề văn bản</span><textarea id="azed-code" style="min-height:420px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace" spellcheck="false" placeholder="# Tên đề: Đề minh họa Toán 10&#10;# Khối: Toán 10&#10;# Thời gian: 45 phút&#10;&#10;PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn (3,0 điểm).&#10;Câu 1 [NB] [0,25 điểm]: ...&#10;A. ...&#10;B. ...&#10;C. ...&#10;D. ...&#10;Đáp án: A&#10;Lời giải: ..."></textarea></label><div class="azed-row"><button class="azed-btn primary" type="button" id="azed-code-apply">Áp dụng mã</button><button class="azed-btn" type="button" id="azed-code-download">⬇ Tải mã đề .txt</button><span class="azed-muted" id="azed-code-status" role="status"></span></div></div>
  <div class="azed-muted" id="azed-status" role="status"></div>
 </section>
 
@@ -9049,7 +9016,7 @@ dkRenderDeleted();setInterval(dkRenderDeleted,1500);
 window.addEventListener('storage',e=>{if(e.key===DK_DELETED_KEY)dkRenderDeleted();});
 </script>
 <script>
-/* ===== Soạn đề từng câu + Đã tạo đề + Cấu hình Online kiểu Azota =====
+/* ===== Soạn đề một ô + Đã tạo đề + Cấu hình Online kiểu Azota =====
    Chỉ thêm vào Đề thi · Giao bài. Giữ nguyên tài nguyên đã có mỗi lần
    cập nhật: đề cũ không bị đổi cấu trúc, chỉ khi thầy lưu đề trong
    trình soạn này mới ghi thêm sections/subject/purpose/description/
@@ -9124,7 +9091,7 @@ function qErrors(q){
  if(!String(q.text||'').trim())e.push('chưa nhập nội dung câu hỏi');
  if(q.type==='single'){
   if(q.options.length<2||q.options.some(function(o){return !String(o||'').trim();}))e.push('phương án còn trống');
-  if(q.answer<0||q.answer>=q.options.length)e.push('chưa chọn đáp án đúng (bấm chữ A/B/C/D)');
+  if(q.answer<0||q.answer>=q.options.length)e.push('chưa chọn đáp án đúng');
  }else if(q.type==='truefalse'){
   if(!q.statements.length||q.statements.some(function(s){return !String(s.text||'').trim();}))e.push('ý a/b/c/d còn trống');
  }else if(q.type==='short'){
@@ -9160,16 +9127,39 @@ function dividePoints(preserveExplicit){
 function gradeToKhoi(g){return 'Khối '+String(g||'').replace(/[^0-9]/g,'');}
 function khoiToGrade(k){return 'Toán '+String(k||'').replace(/[^0-9]/g,'');}
 
-function setEditorMode(code){
- if(!state)return;state.codeMode=!!code;
- E('azed-code-wrap').classList.toggle('hidden',!state.codeMode);
- E('azed-main').classList.toggle('hidden',state.codeMode);
- E('azed-mode-card').classList.toggle('active',!state.codeMode);
- E('azed-mode-code').classList.toggle('active',state.codeMode);
- E('azed-mode-card').setAttribute('aria-pressed',state.codeMode?'false':'true');
- E('azed-mode-code').setAttribute('aria-pressed',state.codeMode?'true':'false');
- if(state.codeMode){E('azed-code').value=codeTextFromState();E('azed-code-status').textContent='';setTimeout(function(){E('azed-code').focus();},30);}
- else renderEditor();
+function refreshEditorCode(){
+ if(!state)return;
+ if(document.activeElement!==E('azed-heading'))E('azed-heading').value=state.title||'';
+ E('azed-code').value=codeTextFromState();
+}
+function setEditorMode(){
+ if(!state)return;state.codeMode=true;
+ E('azed-code-wrap').classList.remove('hidden');
+ refreshEditorCode();
+}
+/* Doc lai o noi dung duy nhat vao state truoc khi luu/chia diem/tim thay,
+   giu id cau/nhom cu theo thu tu de khong doi tai nguyen da co. */
+function syncCodeToState(){
+ if(!state)return false;
+ var sections=parseUploadedText(E('azed-code').value);
+ var count=sections.reduce(function(n,sec){return n+sec.questions.length;},0);
+ if(!count){E('azed-code-status').textContent='Chưa đọc được câu nào. Kiểm tra mẫu “Câu 1 [NB] [0,25 điểm]: ...” nghen.';return false;}
+ var oldSecs=state.sections||[],oldFlat=[];
+ oldSecs.forEach(function(sec){sec.questions.forEach(function(q){oldFlat.push(q.id);});});
+ var flat=[];sections.forEach(function(sec,si){if(oldSecs[si])sec.id=oldSecs[si].id;sec.questions.forEach(function(q){flat.push(q);});});
+ if(flat.length===oldFlat.length)flat.forEach(function(q,i){q.id=oldFlat[i];});
+ var meta=sections.meta||{},headingTitle=E('azed-heading').value.trim();
+ state.sections=sections;
+ if(meta.title&&state.titleSource!=='heading')state.title=meta.title;
+ else if(headingTitle)state.title=headingTitle;
+ if(meta.grade)state.grade=meta.grade;
+ if(meta.subject)state.subject=meta.subject;
+ if(meta.purpose)state.purpose=meta.purpose;
+ if(meta.description)state.description=meta.description;
+ if(meta.duration!=null)state.duration=meta.duration;
+ if(!sections.hasExplicitPoints)dividePoints(true);
+ state.activeSection=0;state.activeQuestion=null;
+ return true;
 }
 function openEditor(examId,opts){
  opts=opts||{};
@@ -9189,191 +9179,53 @@ function openEditor(examId,opts){
   folderId:exam?(exam.folderId||''):((folder&&folder.id)||''),
   duration:exam?(exam.duration==null?45:exam.duration):45,
   sections:exam?normalizeSections(exam):templateSections(),
-  codeMode:false,activeSection:0,activeQuestion:null,sourceFile:null
+  codeMode:true,activeSection:0,activeQuestion:null,sourceFile:null
  };
  E('az-quick-exam-form').classList.add('hidden');
  E('azcreated-panel').classList.add('hidden');
  E('azon-panel').classList.add('hidden');
  E('azed-panel').classList.remove('hidden');
- setEditorMode(false);
+ setEditorMode();
  uploadStatus('');
- renderEditor();
  E('azed-panel').scrollIntoView({behavior:'smooth',block:'start'});
 }
 window.azOpenExamEditor=openEditor;
 
-function oneBox(value,cls,attrs,emptyText,editHtml){var v=String(value||'').trim();return '<div class="azed-onebox" data-azed-empty="'+esc(emptyText||'Chưa có nội dung')+'"><div class="azed-math-preview azed-onebox-view '+(cls||'')+(v?'':' empty')+'" '+(attrs||'')+' tabindex="0" role="textbox" aria-readonly="true" title="Bấm để sửa ngay trong ô này" aria-label="'+esc(emptyText||'Nội dung')+' — bấm để sửa">'+(v?esc(v):esc(emptyText||'Chưa có nội dung'))+'</div>'+editHtml+'</div>';}
-function activateOneBox(edit,caretEnd){if(!edit)return;var box=edit.closest&&edit.closest('.azed-onebox');if(box)box.classList.add('editing');edit.focus();if(caretEnd&&edit.setSelectionRange){var n=edit.value.length;try{edit.setSelectionRange(n,n);}catch(e){}}}
-function closeOneBox(box){if(!box||!box.classList.contains('editing'))return;var edit=box.querySelector('.azed-onebox-edit'),view=box.querySelector('.azed-onebox-view');box.classList.remove('editing');if(edit&&view){var v=String(edit.value||'').trim();view.classList.toggle('empty',!v);view.textContent=v||box.dataset.azedEmpty||'Chưa có nội dung';if(window.congTypesetMath)window.congTypesetMath(view);}}
-function qCard(x){
- var q=x.q,no=displayNo(x.si,x.qi),errs=qErrors(q);
- var h='<article class="azed-qcard" id="azed-q-'+esc(q.id)+'">';
- h+='<div class="azed-qhead"><b>Câu '+no+'.</b><span class="azed-muted">Nhập điểm</span>'
-  +'<input type="number" min="0" step="0.05" value="'+esc(q.points)+'" data-azed-qpoints="'+x.si+':'+x.qi+'" aria-label="Điểm câu '+no+'" style="width:86px">'
-  +'<select data-azed-qtype="'+x.si+':'+x.qi+'" aria-label="Loại câu hỏi">'+Object.keys(TYPE_LABEL).map(function(t){return '<option value="'+t+'"'+(q.type===t?' selected':'')+'>'+TYPE_LABEL[t]+'</option>';}).join('')+'</select>'
-  +'<select data-azed-qlevel="'+x.si+':'+x.qi+'" aria-label="Mức độ">'+['NB','TH','VD','VDC'].map(function(l){return '<option'+(q.level===l?' selected':'')+'>'+l+'</option>';}).join('')+'</select>'
-  +(errs.length?'<span class="azed-badge err">'+errs.length+' lỗi</span>':'<span class="azed-badge ok">Đã đủ</span>')
-  +'<span class="sp"></span>'
-  +'<button class="azed-btn" type="button" data-azed-qdup="'+x.si+':'+x.qi+'">⧉ Nhân bản</button>'
-  +'<button class="azed-btn" type="button" data-azed-qup="'+x.si+':'+x.qi+'" aria-label="Đưa câu lên">↑</button>'
-  +'<button class="azed-btn" type="button" data-azed-qdown="'+x.si+':'+x.qi+'" aria-label="Đưa câu xuống">↓</button>'
-  +'<button class="azed-btn danger" type="button" data-azed-qdel="'+x.si+':'+x.qi+'" aria-label="Xóa câu">🗑</button></div>';
- h+=oneBox(q.text,'question','data-azed-preview-qtext="'+x.si+':'+x.qi+'"','Chưa nhập nội dung câu hỏi','<textarea class="azed-onebox-edit" rows="2" data-azed-qtext="'+x.si+':'+x.qi+'" placeholder="Nhập nội dung câu hỏi...">'+esc(q.text)+'</textarea>');
- if(q.type==='single'){
-  h+='<div class="azed-opts">'+q.options.map(function(o,j){
-   return '<div class="azed-opt'+(q.answer===j?' correct':'')+'"><button class="letter" type="button" data-azed-answer="'+x.si+':'+x.qi+':'+j+'" title="Chọn đáp án đúng '+LETTERS[j]+'">'+LETTERS[j]+'</button>'
-    +'<span class="azed-opt-main">'+oneBox(o,'option','data-azed-preview-option="'+x.si+':'+x.qi+':'+j+'"','Phương án '+LETTERS[j]+' chưa có nội dung','<input class="azed-onebox-edit" value="'+esc(o)+'" data-azed-option="'+x.si+':'+x.qi+':'+j+'" placeholder="Phương án '+LETTERS[j]+'">')+'</span></div>';
-  }).join('')+'</div><div class="azed-row"><button class="azed-btn" type="button" data-azed-addopt="'+x.si+':'+x.qi+'">＋ Thêm đáp án</button><span class="azed-muted">Bấm chữ A/B/C/D để chốt đáp án đúng.</span></div>';
- }else if(q.type==='truefalse'){
-  h+='<div style="display:grid;gap:10px;margin-top:10px">'+q.statements.map(function(s,j){
-   return '<div class="azed-opt"><span class="letter" style="display:grid;place-items:center">'+'abcd'[j]+')</span><span class="azed-opt-main">'+oneBox(s.text,'option','data-azed-preview-stmt="'+x.si+':'+x.qi+':'+j+'"','Ý '+'abcd'[j]+') chưa có nội dung','<input class="azed-onebox-edit" value="'+esc(s.text)+'" data-azed-stmt="'+x.si+':'+x.qi+':'+j+'" placeholder="Ý '+'abcd'[j]+')...">')+'</span>'
-    +'<select data-azed-stmt-ans="'+x.si+':'+x.qi+':'+j+'" aria-label="Đúng sai ý '+'abcd'[j]+'"><option value="true"'+(s.answer?' selected':'')+'>Đúng</option><option value="false"'+(!s.answer?' selected':'')+'>Sai</option></select></div>';
-  }).join('')+'</div>';
- }else if(q.type==='short'){
-  h+='<div class="azed-row"><label style="flex:1;min-width:220px"><b>Đáp án trả lời ngắn</b><span style="display:block;margin-top:6px">'+oneBox(q.shortAnswer,'option','data-azed-preview-short="'+x.si+':'+x.qi+'"','Chưa nhập đáp án trả lời ngắn','<input class="azed-onebox-edit" value="'+esc(q.shortAnswer)+'" data-azed-short="'+x.si+':'+x.qi+'" placeholder="Ví dụ: 2,5">')+'</span></label></div>';
- }else{
-  h+='<p class="azed-muted">Câu tự luận: học sinh trình bày bài giải chi tiết; giáo viên chấm và nhập điểm sau.</p>';
- }
- h+='<label style="display:block;margin-top:12px"><b>＋ Thêm lời giải</b><span style="display:block;margin-top:6px">'+oneBox(q.explanation,'question','data-azed-preview-explain="'+x.si+':'+x.qi+'"','Chưa có lời giải','<textarea class="azed-onebox-edit" rows="1" data-azed-explain="'+x.si+':'+x.qi+'" placeholder="Lời giải / hướng dẫn chấm...">'+esc(q.explanation)+'</textarea>')+'</span></label>';
- if(errs.length)h+='<div class="azed-error">⚠ Câu '+no+': '+esc(errs.join('; '))+'.</div>';
- h+='</article>';
- return h;
-}
-function renderOverview(){
- var t=totals(),box=E('azed-overview');if(!box||!state)return;
- var h='<div class="head"><div><h3>Tổng quan đề</h3><div class="azed-muted">'+t.count+' câu · '+fmt(t.points)+' điểm</div></div>'
-  +'<button class="azed-btn" type="button" id="azed-divide">Chia điểm</button></div>';
- if(t.errors.length)h+='<div class="azed-alert">Chưa lưu được. Sửa câu '+t.errors.slice(0,6).map(function(x){return x.no;}).join(', ')+(t.errors.length>6?' và '+(t.errors.length-6)+' câu khác':'')+'.</div>';
- else h+='<div class="azed-alert ok">Đề đã đủ nội dung, bấm Tiếp tục để lưu nghen.</div>';
- h+='<div class="azed-row" style="margin-top:0"><span class="azed-badge '+(t.errors.length?'err':'ok')+'">ⓘ '+t.errors.length+' Lỗi</span><span class="azed-badge">▱ '+t.missingExplain+' Thiếu lời giải</span></div>';
- state.sections.forEach(function(s,si){
-  h+='<div class="azed-secname" title="'+esc(s.title)+'">📌 '+esc(s.title)+'</div><div class="azed-chips">'
-   +s.questions.map(function(q,qi){var err=qErrors(q).length;return '<button class="azed-chip '+(err?'err':'ok')+'" type="button" data-azed-goto="'+esc(q.id)+'">'+displayNo(si,qi)+'</button>';}).join('')
-   +'</div>';
- });
- box.innerHTML=h;
- var d=E('azed-divide');if(d)d.onclick=function(){dividePoints();renderEditor();};
- box.querySelectorAll('[data-azed-goto]').forEach(function(b){b.onclick=function(){var el=E('azed-q-'+b.dataset.azedGoto);if(el)el.scrollIntoView({behavior:'smooth',block:'center'});};});
-}
-function renderEditor(){
- if(!state)return;
- if(document.activeElement!==E('azed-heading'))E('azed-heading').value=state.title||'';
- E('azed-sections').innerHTML=state.sections.map(function(s,si){
-  if(s.kind&&s.kind!=='questions'){
-   var label=s.kind==='pagebreak'?'Ngắt trang':(s.kind==='attachment'?'File đính kèm':'Mô tả / hướng dẫn');
-   return '<section class="azed-group"><div class="azed-group-head"><b>'+label+'</b><span class="sp"></span>'
-    +'<button class="azed-btn danger" type="button" data-azed-secdel="'+si+'" aria-label="Xóa mục">🗑</button></div>'
-    +'<input class="azed-group-title" value="'+esc(s.title)+'" data-azed-sectitle="'+si+'" aria-label="Tiêu đề mục">'
-    +(s.kind==='pagebreak'?'<p class="azed-muted">— Ngắt trang khi in đề —</p>':oneBox(s.text,'question','','Chưa có nội dung','<textarea class="azed-onebox-edit" rows="3" data-azed-sectext="'+si+'" placeholder="'+(s.kind==='attachment'?'Tên file / liên kết đính kèm...':'Nhập mô tả, hướng dẫn làm bài...')+'">'+esc(s.text||'')+'</textarea>'))
-    +'</section>';
-  }
-  return '<section class="azed-group"><div class="azed-group-head"><b>Tiêu đề nhóm</b>'
-   +'<label class="azed-check"><input type="checkbox" data-azed-fixed="'+si+'"'+(s.fixed?' checked':'')+'> Cố định câu hỏi trong nhóm</label>'
-   +'<span class="azed-muted">🎙 Audio</span><span class="sp"></span>'
-   +'<button class="azed-btn danger" type="button" data-azed-secdel="'+si+'" aria-label="Xóa nhóm">🗑</button></div>'
-   +'<input class="azed-group-title" value="'+esc(s.title)+'" data-azed-sectitle="'+si+'" aria-label="Tiêu đề nhóm">'
-   +'<div style="height:14px"></div>'
-   +s.questions.map(function(q,qi){return qCard({s:s,si:si,q:q,qi:qi});}).join('')
-   +'<div class="azed-row"><button class="azed-btn" type="button" data-azed-addq="'+si+':single">＋ Câu trắc nghiệm</button>'
-   +'<button class="azed-btn" type="button" data-azed-addq="'+si+':truefalse">＋ Câu đúng/sai</button>'
-   +'<button class="azed-btn" type="button" data-azed-addq="'+si+':short">＋ Trả lời ngắn</button>'
-   +'<button class="azed-btn" type="button" data-azed-addq="'+si+':essay">＋ Tự luận</button></div></section>';
- }).join('')+'<button class="azed-btn primary" type="button" id="azed-add-section">＋ Thêm tiêu đề nhóm</button>';
- renderOverview();
- if(window.congTypesetMath)window.congTypesetMath(E('azed-sections'));
- var add=E('azed-add-section');if(add)add.onclick=function(){state.sections.push(section('Tiêu đề nhóm mới','single',1));renderEditor();};
-}
-function pos(v){var p=String(v).split(':').map(Number);return {si:p[0],qi:p[1],j:p[2]};}
-function getQ(v){var p=pos(v);return state.sections[p.si].questions[p.qi];}
-
-function updateMathPreview(attr,key,value,emptyText){
- var box=E('azed-sections').querySelector('[data-azed-preview-'+attr+'="'+key+'"]');if(!box)return;
- var v=String(value||'').trim();box.classList.toggle('empty',!v);box.textContent=v||emptyText;
- var wrap=box.closest&&box.closest('.azed-onebox');if(window.congTypesetMath&&!(wrap&&wrap.classList.contains('editing')))window.congTypesetMath(box);
-}
-E('azed-sections').addEventListener('input',function(ev){
- var el=ev.target;if(!state)return;
- if(el.dataset.azedSectitle!=null){state.sections[+el.dataset.azedSectitle].title=el.value;state.activeSection=+el.dataset.azedSectitle;}
- else if(el.dataset.azedSectext!=null){state.sections[+el.dataset.azedSectext].text=el.value;state.activeSection=+el.dataset.azedSectext;var sb=el.closest&&el.closest('.azed-onebox'),sv=sb&&sb.querySelector('.azed-onebox-view');if(sv){var svv=String(el.value||'').trim();sv.classList.toggle('empty',!svv);sv.textContent=svv||sb.dataset.azedEmpty||'Chưa có nội dung';}}
- else if(el.dataset.azedQtext){getQ(el.dataset.azedQtext).text=el.value;updateMathPreview('qtext',el.dataset.azedQtext,el.value,'Chưa nhập nội dung câu hỏi');}
- else if(el.dataset.azedOption){var p=pos(el.dataset.azedOption);state.sections[p.si].questions[p.qi].options[p.j]=el.value;updateMathPreview('option',el.dataset.azedOption,el.value,'Phương án '+LETTERS[p.j]+' chưa có nội dung');}
- else if(el.dataset.azedStmt){var p2=pos(el.dataset.azedStmt);state.sections[p2.si].questions[p2.qi].statements[p2.j].text=el.value;updateMathPreview('stmt',el.dataset.azedStmt,el.value,'Ý '+'abcd'[p2.j]+') chưa có nội dung');}
- else if(el.dataset.azedShort){getQ(el.dataset.azedShort).shortAnswer=el.value;updateMathPreview('short',el.dataset.azedShort,el.value,'Chưa nhập đáp án trả lời ngắn');}
- else if(el.dataset.azedExplain){getQ(el.dataset.azedExplain).explanation=el.value;updateMathPreview('explain',el.dataset.azedExplain,el.value,'Chưa có lời giải');}
- else if(el.dataset.azedQpoints){var qq=getQ(el.dataset.azedQpoints);qq.points=parsePointValue(el.value);qq.pointsExplicit=true;}
- else return;
- renderOverview();
-});
-E('azed-sections').addEventListener('change',function(ev){
- var el=ev.target;if(!state)return;
- if(el.dataset.azedFixed!=null)state.sections[+el.dataset.azedFixed].fixed=el.checked;
- else if(el.dataset.azedQtype){var q=getQ(el.dataset.azedQtype);var keep={id:q.id,text:q.text,explanation:q.explanation,level:q.level};var nq=blankQ(el.value);Object.assign(nq,keep);var p=pos(el.dataset.azedQtype);state.sections[p.si].questions[p.qi]=nq;renderEditor();}
- else if(el.dataset.azedQlevel){getQ(el.dataset.azedQlevel).level=el.value;}
- else if(el.dataset.azedStmtAns){var p2=pos(el.dataset.azedStmtAns);state.sections[p2.si].questions[p2.qi].statements[p2.j].answer=el.value==='true';renderOverview();}
-});
-E('azed-sections').addEventListener('click',function(ev){
- var view=ev.target.closest&&ev.target.closest('.azed-onebox-view');
- if(view){var box=view.closest('.azed-onebox'),edit=box&&box.querySelector('.azed-onebox-edit');if(edit)activateOneBox(edit,true);return;}
- var b=ev.target.closest('button');if(!b||!state)return;
- if(b.dataset.azedAnswer){var p=pos(b.dataset.azedAnswer);state.sections[p.si].questions[p.qi].answer=p.j;renderEditor();return;}
- if(b.dataset.azedAddopt){var q=getQ(b.dataset.azedAddopt);if(q.options.length<6)q.options.push('');renderEditor();return;}
- if(b.dataset.azedAddq){var pp=b.dataset.azedAddq.split(':');state.sections[+pp[0]].questions.push(blankQ(pp[1]));renderEditor();return;}
- if(b.dataset.azedSecdel!=null){if(state.sections.length<=1)return alert('Đề cần ít nhất một nhóm câu hỏi nghen.');if(confirm('Xóa nhóm này cùng các câu trong nhóm?')){state.sections.splice(+b.dataset.azedSecdel,1);renderEditor();}return;}
- if(b.dataset.azedQdel){var p2=pos(b.dataset.azedQdel);if(confirm('Xóa câu này?')){state.sections[p2.si].questions.splice(p2.qi,1);renderEditor();}return;}
- if(b.dataset.azedQdup){var p3=pos(b.dataset.azedQdup);var c=clone(state.sections[p3.si].questions[p3.qi]);c.id=uid();state.sections[p3.si].questions.splice(p3.qi+1,0,c);renderEditor();return;}
- if(b.dataset.azedQup||b.dataset.azedQdown){var p4=pos(b.dataset.azedQup||b.dataset.azedQdown);var qs=state.sections[p4.si].questions;var j=p4.qi+(b.dataset.azedQup?-1:1);if(j<0||j>=qs.length)return;var tmp=qs[p4.qi];qs[p4.qi]=qs[j];qs[j]=tmp;renderEditor();}
-});
-E('azed-sections').addEventListener('keydown',function(ev){
- var view=ev.target.closest&&ev.target.closest('.azed-onebox-view');
- if(view&&(ev.key==='Enter'||ev.key==='F2')){ev.preventDefault();var box=view.closest('.azed-onebox'),edit=box&&box.querySelector('.azed-onebox-edit');if(edit)activateOneBox(edit,true);return;}
- if(ev.target.classList&&ev.target.classList.contains('azed-onebox-edit')&&ev.key==='Escape')ev.target.blur();
-});
-E('azed-sections').addEventListener('focusout',function(ev){
- var box=ev.target.closest&&ev.target.closest('.azed-onebox');if(!box)return;
- if(ev.relatedTarget&&box.contains(ev.relatedTarget))return;
- closeOneBox(box);
-});
 document.addEventListener('focusin',function(ev){
  var el=ev.target;if(!el.closest||!el.closest('#azed-panel'))return;
  if(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&['file','checkbox','radio','number'].indexOf(el.type)<0))lastFocus=el;
- if(el.classList&&el.classList.contains('azed-onebox-edit')){var ob=el.closest&&el.closest('.azed-onebox');if(ob)ob.classList.add('editing');}
- if(!state)return;
- var ds=el.dataset||{},key=ds.azedQtext||ds.azedOption||ds.azedStmt||ds.azedShort||ds.azedExplain||ds.azedQpoints||ds.azedQtype||ds.azedQlevel;
- if(key){var pp=pos(key);state.activeSection=pp.si;state.activeQuestion={si:pp.si,qi:pp.qi};}
- else if(ds.azedSectitle!=null||ds.azedSectext!=null){state.activeSection=+(ds.azedSectitle!=null?ds.azedSectitle:ds.azedSectext);state.activeQuestion=null;}
 });
-E('azed-heading').addEventListener('input',function(){if(state)state.title=this.value;});
+E('azed-heading').addEventListener('input',function(){if(state){state.title=this.value;state.titleSource='heading';}});
+E('azed-code').addEventListener('input',function(){if(state)state.titleSource='code';});
 
 function closeEditor(){E('azed-panel').classList.add('hidden');state=null;if(typeof azDashRender==='function')azDashRender();}
 E('azed-back').onclick=closeEditor;E('azed-cancel').onclick=function(){if(confirm('Hủy soạn đề? Nội dung chưa lưu sẽ mất nghen.'))closeEditor();};
 E('azed-insert').onchange=function(){
  var v=this.value;this.value='';if(!v||!state)return;
- var si=Math.min(Math.max(state.activeSection||0,0),state.sections.length-1);
- if(v==='section'||v==='description'||v==='pagebreak'||v==='attachment'){
-  var sec=section(v==='section'?'Tiêu đề nhóm mới':(v==='description'?'Mô tả / hướng dẫn':(v==='pagebreak'?'Ngắt trang':'File đính kèm')),'single',0);
-  sec.kind=v==='section'?'questions':v;sec.questions=[];if(v==='attachment')sec.text=prompt('Tên file hoặc liên kết đính kèm:','')||'';
-  if(v==='section')sec.questions=[blankQ('single')];
-  state.sections.splice(si+1,0,sec);state.activeSection=si+1;state.activeQuestion=null;renderEditor();
-  var titles=E('azed-sections').querySelectorAll('[data-azed-sectitle]');if(titles[si+1]){titles[si+1].focus();titles[si+1].select();}
-  return;
- }
- var target=state.sections[si];
- if(!target||target.kind!=='questions'){
-  target=state.sections.slice(si+1).find(function(x){return !x.kind||x.kind==='questions';})||state.sections.slice().reverse().find(function(x){return !x.kind||x.kind==='questions';});
-  if(!target){target=section('PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn.','single',0);state.sections.push(target);}
-  si=state.sections.indexOf(target);
- }
- var q=blankQ(v),at=target.questions.length;
- if(state.activeQuestion&&state.activeQuestion.si===si)at=Math.min(state.activeQuestion.qi+1,target.questions.length);
- target.questions.splice(at,0,q);state.activeSection=si;state.activeQuestion={si:si,qi:at};renderEditor();
- var card=E('azed-q-'+q.id);if(card){card.scrollIntoView({behavior:'smooth',block:'center'});var ta=card.querySelector('textarea');if(ta)activateOneBox(ta,true);}
+ var snippets={
+  single:'Câu 1 [NB] [0,25 điểm]: \nA. \nB. \nC. \nD. \nĐáp án: A\nLời giải: ',
+  truefalse:'Câu 1 [Đúng/Sai] [TH] [1 điểm]: \na) \nb) \nc) \nd) \nĐáp án: a) Đúng, b) Sai, c) Đúng, d) Sai\nLời giải: ',
+  short:'Câu 1 [Trả lời ngắn] [TH] [1 điểm]: \nĐáp án: \nLời giải: ',
+  essay:'Câu 1 [Tự luận] [VD] [1 điểm]: \nLời giải: ',
+  section:'PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn (3,0 điểm). Thí sinh trả lời từ câu 1 đến câu 12. Mỗi câu hỏi thí sinh chỉ chọn một phương án.',
+  description:'[Mô tả]: Mô tả / hướng dẫn\n',
+  pagebreak:'[Ngắt trang]',
+  attachment:'[File đính kèm]: '
+ };
+ var el=E('azed-code'),txt=snippets[v]||'';
+ var a=el.selectionStart==null?el.value.length:el.selectionStart,bb=el.selectionEnd==null?a:el.selectionEnd;
+ var before=el.value.slice(0,a),after=el.value.slice(bb);
+ var pre=before&&!/\n\n$/.test(before)?'\n\n':'',post=after&&!/^\n/.test(after)?'\n':'';
+ el.value=before+pre+txt+post+after;el.focus();
+ var caret=(before+pre+txt).length;try{el.setSelectionRange(caret,caret);}catch(e){}
+ if(state)state.titleSource='code';
+ E('azed-status').textContent='Đã chèn mẫu vào ô nội dung đề, thầy sửa trực tiếp trong ô này nghen.';
 };
 E('azed-formula').onchange=function(){
  var v=this.value;this.value='';if(!v||!state)return;
- var el=lastFocus&&document.contains(lastFocus)?lastFocus:null;
- if(!el){E('azed-status').textContent='Bấm vào ô câu hỏi / phương án / lời giải trước, rồi chọn Công thức để chèn đúng vị trí con trỏ nghen.';return;}
+ var el=(lastFocus&&document.contains(lastFocus)&&lastFocus.closest&&lastFocus.closest('#azed-panel'))?lastFocus:E('azed-code');
  var a=el.selectionStart==null?el.value.length:el.selectionStart,b=el.selectionEnd==null?a:el.selectionEnd;
- el.value=el.value.slice(0,a)+v+el.value.slice(b);activateOneBox(el,false);
+ el.value=el.value.slice(0,a)+v+el.value.slice(b);el.focus();
  var ph=v.indexOf('{}');
  if(ph>=0)el.setSelectionRange(a+ph+1,a+ph+1);
  else if(v.indexOf('\\to }')>=0)el.setSelectionRange(a+v.indexOf('\\to }')+4,a+v.indexOf('\\to }')+4);
@@ -9381,11 +9233,12 @@ E('azed-formula').onchange=function(){
  el.dispatchEvent(new Event('input',{bubbles:true}));
 };
 
-/* Tải lên file đề ngay trong trình soạn từng câu: đọc file trên trình
+/* Tải lên file đề ngay trong trình soạn một ô: đọc file trên trình
    duyệt rồi thay nội dung đang soạn (có hỏi trước nếu đang có nội dung),
    không tự lưu và không đụng tài nguyên/dữ liệu đã có của trang. */
 function uploadStatus(msg){var el=E('azed-upload-status');if(el)el.textContent=msg||'';}
 function editorHasContent(){
+ if(state&&E('azed-code')&&E('azed-code').value.trim()!==codeTextFromState().trim())return true;
  return !!(state&&state.sections.some(function(s){return String(s.text||'').trim()||s.questions.some(function(q){
   return String(s.text||'').trim()||String(q.text||'').trim()||q.options.some(function(o){return String(o||'').trim();})||
    q.statements.some(function(x){return String(x.text||'').trim();})||String(q.shortAnswer||'').trim();
@@ -10180,14 +10033,14 @@ async function handleUploadedExamFile(file){
   if(meta.description)state.description=meta.description;
   if(meta.duration!=null)state.duration=meta.duration;
   if(!preservePoints)dividePoints(true);
-  setEditorMode(false);
+  setEditorMode();
   var t=totals(),folder=(state.folderId&&typeof azFolderById==='function')?azFolderById(state.folderId):null;
   var answered=0;state.sections.forEach(function(s){s.questions.forEach(function(q){
    if(q.type==='single'&&q.answer>=0)answered++;
    else if(q.type==='short'&&String(q.shortAnswer||'').trim())answered++;
    else if(q.type==='truefalse')answered++;
   });});
-  var msg='Đã tải “'+file.name+'”: tên đề “'+state.title+'”, đọc được '+t.count+' câu, đã gắn đáp án '+answered+'/'+t.count+' câu'+(sections.answerCount?' từ bảng đáp án cuối file':'')+', công thức hiển thị đẹp bằng MathJax'+(t.errors.length?', còn '+t.errors.length+' câu thiếu nội dung/đáp án báo đỏ trong Tổng quan đề':'')+(folder?', đề sẽ lưu trong thư mục '+folder.name:'')+'. Kiểm tra lại rồi bấm Tiếp tục để lưu nghen.';
+  var msg='Đã tải “'+file.name+'”: tên đề “'+state.title+'”, đọc được '+t.count+' câu, đã gắn đáp án '+answered+'/'+t.count+' câu'+(sections.answerCount?' từ bảng đáp án cuối file':'')+', công thức hiển thị đẹp bằng MathJax'+(t.errors.length?', còn '+t.errors.length+' câu thiếu nội dung/đáp án, thầy sửa ngay trong ô nội dung đề':'')+(folder?', đề sẽ lưu trong thư mục '+folder.name:'')+'. Kiểm tra lại rồi bấm Tiếp tục để lưu nghen.';
   uploadStatus(msg);E('azed-status').textContent=msg;
   E('azed-upload').scrollIntoView({behavior:'smooth',block:'start'});
  }catch(err){
@@ -10214,12 +10067,13 @@ function downloadEditorCode(){
 }
 E('azed-tools').onchange=function(){
  var v=this.value;this.value='';if(!v||!state)return;
- if(v==='template'){if(!editorHasContent()||confirm('Thay nội dung đang soạn bằng mẫu Phần I 12 câu, Phần II 4 câu, Phần III 3 câu?')){state.sections=templateSections();setEditorMode(false);}}
- else if(v==='blank'){if(!editorHasContent()||confirm('Thay nội dung đang soạn bằng đề trống 1 câu?')){state.sections=[section('PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn.','single',1,1)];setEditorMode(false);}}
- else if(v==='divide'){dividePoints(false);if(state.codeMode)E('azed-code').value=codeTextFromState();else renderEditor();E('azed-status').textContent='Đã chia điểm tự động theo từng phần / toàn đề nghen.';}
+ if(v==='template'){if(!editorHasContent()||confirm('Thay nội dung đang soạn bằng mẫu Phần I 12 câu, Phần II 4 câu, Phần III 3 câu?')){state.sections=templateSections();setEditorMode();}}
+ else if(v==='blank'){if(!editorHasContent()||confirm('Thay nội dung đang soạn bằng đề trống 1 câu?')){state.sections=[section('PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn.','single',1,1)];setEditorMode();}}
+ else if(v==='divide'){if(!syncCodeToState())return;dividePoints(false);refreshEditorCode();E('azed-status').textContent='Đã chia điểm tự động theo từng phần / toàn đề nghen.';}
  else if(v==='upload'){E('azed-upload-file').click();}
- else if(v==='import'){setEditorMode(true);}
+ else if(v==='import'){E('azed-code').focus();E('azed-status').textContent='Thầy dán nội dung đề vào ô này rồi bấm Tiếp tục để lưu nghen.';}
  else if(v==='findreplace'){
+  if(!syncCodeToState())return;
   var find=prompt('Tìm nội dung:','');if(!find)return;
   var repl=prompt('Thay bằng:','');if(repl==null)return;
   var n=0;function swap(obj,key){if(typeof obj[key]==='string'&&obj[key].indexOf(find)>=0){n+=obj[key].split(find).length-1;obj[key]=obj[key].split(find).join(repl);}}
@@ -10229,10 +10083,11 @@ E('azed-tools').onchange=function(){
    q.options=q.options.map(function(o){if(o.indexOf(find)>=0)n+=o.split(find).length-1;return o.split(find).join(repl);});
    q.statements.forEach(function(st){swap(st,'text');});
   });});
-  if(state.codeMode)E('azed-code').value=codeTextFromState();else renderEditor();
+  refreshEditorCode();
   E('azed-status').textContent=n?'Đã thay '+n+' chỗ “'+find+'” thành “'+repl+'”.':'Không tìm thấy “'+find+'” trong đề nghen.';
  }
  else if(v==='duplicates'){
+  if(!syncCodeToState())return;
   var issues=[],seen={};
   allQuestions().forEach(function(x){
    var no=displayNo(x.si,x.qi),opts={};
@@ -10249,31 +10104,17 @@ E('azed-tools').onchange=function(){
  }
  else if(v==='clear'){
   if(confirm('Xóa toàn bộ câu hỏi đang soạn? Đề và dữ liệu đã lưu trên trang vẫn giữ nguyên.')){
-   state.sections=[section('PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn.','single',1,1)];state.activeSection=0;state.activeQuestion=null;setEditorMode(false);
+   state.sections=[section('PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn.','single',1,1)];state.activeSection=0;state.activeQuestion=null;setEditorMode();
   }
  }
 };
-E('azed-mode-card').onclick=function(){if(state&&state.codeMode)E('azed-code-apply').click();else setEditorMode(false);};
-E('azed-mode-code').onclick=function(){setEditorMode(true);};
 E('azed-code-download').onclick=downloadEditorCode;
 E('azed-code-apply').onclick=function(){
- if(!state)return;
- var sections=parseUploadedText(E('azed-code').value);
- var count=sections.reduce(function(n,sec){return n+sec.questions.length;},0);
- if(!count){E('azed-code-status').textContent='Chưa đọc được câu nào. Kiểm tra mẫu “Câu 1 [NB] [0,25 điểm]: ...” nghen.';return;}
- var meta=sections.meta||{};
- state.sections=sections;
- if(meta.title)state.title=meta.title;
- if(meta.grade)state.grade=meta.grade;
- if(meta.subject)state.subject=meta.subject;
- if(meta.purpose)state.purpose=meta.purpose;
- if(meta.description)state.description=meta.description;
- if(meta.duration!=null)state.duration=meta.duration;
- if(!sections.hasExplicitPoints)dividePoints(true);
- state.activeSection=0;state.activeQuestion=null;
- setEditorMode(false);
+ if(!state||!syncCodeToState())return;
+ refreshEditorCode();
  var t=totals();
- E('azed-status').textContent='Đã áp dụng mã: '+t.count+' câu · '+fmt(t.points)+' điểm'+(t.errors.length?', còn '+t.errors.length+' câu lỗi báo đỏ trong Tổng quan đề':'')+'. Tên đề, mức độ NB/TH/VD/VDC và điểm từng câu đã giữ nguyên nghen.';
+ E('azed-code-status').textContent='';
+ E('azed-status').textContent='Đã áp dụng nội dung: '+t.count+' câu · '+fmt(t.points)+' điểm'+(t.errors.length?', còn '+t.errors.length+' câu lỗi, thầy sửa ngay trong ô nội dung đề':'')+'. Tên đề, mức độ NB/TH/VD/VDC và điểm từng câu đã giữ nguyên nghen.';
 };
 function flattenSingles(){
  var out=[];state.sections.forEach(function(s){s.questions.forEach(function(q){
@@ -10295,11 +10136,12 @@ function persistExam(draft){
  return exam;
 }
 function openSaveModal(){
+ if(!syncCodeToState())return;
+ refreshEditorCode();
  var t=totals();
  if(t.errors.length){
-  renderOverview();
-  var first=E('azed-q-'+t.errors[0].q.id);if(first)first.scrollIntoView({behavior:'smooth',block:'center'});
-  E('azed-status').textContent='Chưa lưu được: còn '+t.errors.length+' câu lỗi. Sửa các câu báo đỏ trong Tổng quan đề nghen.';
+  E('azed-status').textContent='Chưa lưu được: còn '+t.errors.length+' câu lỗi ('+t.errors.slice(0,6).map(function(x){return 'Câu '+x.no+': '+x.errors.join(', ');}).join('; ')+(t.errors.length>6?'; …':'')+'). Thầy sửa ngay trong ô nội dung đề nghen.';
+  E('azed-code').focus();
   return;
  }
  if(typeof azFillFolderSelects==='function')azFillFolderSelects();
@@ -10326,10 +10168,11 @@ function readSaveInfo(){
 }
 E('azed-next').onclick=openSaveModal;
 E('azed-draft').onclick=function(){
+ if(!syncCodeToState())return;
  if(!state.title)state.title='Đề nháp '+new Date().toLocaleString('vi-VN');
  var exam=persistExam(true);
  E('azed-status').textContent='Đã lưu nháp đề “'+exam.title+'” ('+exam.questionCount+' câu). Thầy soạn tiếp rồi bấm Tiếp tục để lưu chính thức nghen.';
- renderEditor();
+ refreshEditorCode();
 };
 function closeSave(){E('azed-save-modal').classList.add('hidden');}
 E('azed-save-close').onclick=closeSave;E('azed-save-cancel1').onclick=closeSave;
