@@ -645,7 +645,7 @@ table.aztable td{padding:8px 10px}
 .azfolder{font-size:18px}.aznamecell{min-width:150px}
 .azfolder-dots{width:30px;height:30px;font-size:17px}
 .aztag{padding:1px 8px;font-size:11.5px}
-#az-dash-status{font-size:12.5px;margin-top:6px!important}
+#az-dash-status{font-size:12.5px;margin-top:6px!important}#az-dash-status:empty{display:none}
 .azquick,.azclassform,.az-group-panel{padding:12px;margin:8px 0;border-radius:12px}
 .azquick h3,.azclassform h3{font-size:16px}
 .azquick p,.azclassform p{margin-bottom:8px}
@@ -1659,7 +1659,7 @@ window.zaloShare=function(text,url,statusEl){
 </div>
 <div id="proctor-teacher-list"></div>
 </section>
-<p class="note" id="az-dash-status" style="color:#66738a;margin-top:10px">Bấm thư mục để mở thư mục con, bấm ⋮ ở đề để Xem nội dung đề, Danh sách đã làm, Sao chép link, Chia sẻ, Cài đặt, Chỉnh sửa, Xuất bản, Thống kê, Bảng xếp hạng, Sao chép, Cắt, Xóa; mục Xem thêm có Xem trước, Chuyển vào thư mục, Tạo bản sao, Chia sẻ, Di chuyển lên/xuống, Xem mã nhúng, Tạo bài tập về nhà, Xóa đề. Bấm tiêu đề cột để sắp xếp bảng, bấm ☰/▦ để đổi Danh sách/Lưới. Dữ liệu lấy từ đề, lớp và bài nộp đã lưu trên trình duyệt này.</p>
+<p class="note" id="az-dash-status" role="status" aria-live="polite" style="color:#66738a;margin-top:10px"></p>
 <div class="azfolder-menu hidden" id="az-folder-menu" role="menu" aria-label="Menu thư mục">
 <button type="button" role="menuitem" data-az-folder-action="share"><span class="ic" aria-hidden="true">⌘</span>Chia sẻ</button>
 <hr>
@@ -3150,7 +3150,7 @@ function azDashRender(){azNormalizeExams();azFillFolderSelects();
  const eclip=$('az-exam-clip'),cutExam=examById(gb.cutExamId);
  if(eclip){eclip.classList.toggle('hidden',!cutExam);if(cutExam)$('az-exam-clip-text').textContent='✂ Đã cắt đề “'+cutExam.title+'”.';}
  document.querySelectorAll('[data-az-owner-folder]').forEach(b=>b.onclick=()=>{azCloseFolderMenu();azOwnerFolder=b.dataset.azOwnerFolder;azDashFolder='';azGradeFilter='';$('az-dash-q').value='';
-  $('az-dash-status').textContent='📁 Thư mục '+azOwnerName(azOwnerFolder)+' — '+azOwnerFolderLabel(azOwnerFolder)+'. Bấm “Tất cả” để quay lại danh sách thư mục người sở hữu.';
+  $('az-dash-status').textContent='';
   azDashRender();});
  document.querySelectorAll('[data-az-folder]').forEach(b=>b.onclick=()=>{azCloseFolderMenu();
   if(window.azPermRequire&&!window.azPermRequire('exam','view',b.dataset.azFolder,'thư mục thi này'))return;
@@ -3159,8 +3159,7 @@ function azDashRender(){azNormalizeExams();azFillFolderSelects();
   if(!target)return;
   azOwnerFolder=azResOwnerKey(target);
   azDashFolder=target.id;
-  const hasChildren=azFolders().some(x=>x.parentId===target.id);
-  $('az-dash-status').textContent='📂 Đang ở thư mục '+target.name+'. '+(hasChildren?'Bấm thư mục con để vào tiếp, hoặc bấm “＋ Tạo đề thi” để tạo/tải đề trong thư mục này.':'Bấm “＋ Tạo đề thi” để soạn hoặc tải lên file đề ngay trong thư mục này nghen.');
+  $('az-dash-status').textContent='';
   azDashRender();
   ['az-qe-folder','gb-exam-folder','az-v-folder','azed-save-folder'].forEach(id=>{const el=$(id);if(el&&[...el.options].some(o=>o.value===target.id)){el.value=target.id;delete el.dataset.touched;}});
   const gm=target.name.match(/(?:TO|TOÁN)\s*(10|11|12)/i);if(gm){const g='Toán '+gm[1];['az-qe-grade','gb-exam-grade'].forEach(id=>{const el=$(id);if(el)el.value=g;});}});
@@ -3285,7 +3284,7 @@ gbRender=function(){azGbRenderBase();window.azSetGradeFilter=function(grade){
  // Form tạo lớp/tạo đề mặc định đúng khối đang xem.
  if(grade){['az-nc-grade','gb-class-grade','gb-exam-grade','az-qe-grade'].forEach(id=>{const el=$(id);if(el)el.value='Toán '+grade;});}
  azDashRender();azClassDashRender();
- const st=$('az-dash-status');if(st)st.textContent=grade?('Đang chỉ hiển thị đề Toán '+grade+'. Bấm menu Đề thi · Giao bài để xem tất cả.'):'Bấm thư mục để lọc đề, bấm tên đề để giao đề đó cho lớp.';
+ const st=$('az-dash-status');if(st)st.textContent=grade?('Đang chỉ hiển thị đề Toán '+grade+'.'):'';
 };
 azDashRender();azClassDashRender();
 if(typeof gradeForHash==='function'&&gradeForHash(location.hash)&&viewForHash(location.hash)==='giao-bai')window.azSetGradeFilter(gradeForHash(location.hash));};
